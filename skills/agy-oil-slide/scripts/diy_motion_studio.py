@@ -14,7 +14,9 @@ Supported engines (all strictly 2*pi periodic for zero-seam looping):
   6. laser-reticle      - Sunlit plaster wall + precision target reticle + drifting laser beam
   7. split-worlds       - WebGL 2 raymarched 50/50 split screen (mix & match 6 3D worlds!)
   8. kinetic-grid       - Precision Swiss architectural grid + glowing traveling light pulses
-  9. custom-glsl        - Freeform GLSL ES 3.00 fragment shader (+ 5 built-in shader starters)
+  9. titanium-horizon   - Pure obsidian top quiet zone + Apple-grade luminous eclipse horizon arc
+ 10. obsidian-bevel     - Pure obsidian center stage + machined titanium/sapphire edge bevel sweeps
+ 11. custom-glsl        - Freeform GLSL ES 3.00 fragment shader (+ 5 built-in shader starters)
 """
 from __future__ import annotations
 
@@ -366,6 +368,35 @@ ENGINE_CATALOG: list[dict[str, Any]] = [
             "bg_color": "#0C111B",
             "color_a": "#2B5CFF",
             "color_b": "#E5231B",
+            "scale": 1.0,
+            "intensity": 1.0,
+        },
+    },
+    {
+        "id": "titanium-horizon",
+        "name": "钛金日蚀地平线（零噪点暗场）",
+        "desc": "上方 65% 纯黑安静文字区 + 底部三分之一冷蓝到熔金光学日蚀弧光，无灰雾噪点",
+        "controls": ["bg_color", "color_a", "color_b", "color_c", "pos_y", "scale", "intensity"],
+        "defaults": {
+            "bg_color": "#000000",
+            "color_a": "#2997FF",
+            "color_b": "#FF7A2F",
+            "color_c": "#F8FAFC",
+            "pos_y": 0.34,
+            "scale": 1.0,
+            "intensity": 1.0,
+        },
+    },
+    {
+        "id": "obsidian-bevel",
+        "name": "黑曜石钛金光学折角（零遮罩内容暗底）",
+        "desc": "中央 85% 纯黑高对比内容舞台 + 右上与左下极简钛金属折角高光掠过",
+        "controls": ["bg_color", "color_a", "color_b", "color_c", "scale", "intensity"],
+        "defaults": {
+            "bg_color": "#000000",
+            "color_a": "#2997FF",
+            "color_b": "#E86A33",
+            "color_c": "#C8D8EC",
             "scale": 1.0,
             "intensity": 1.0,
         },
@@ -1019,6 +1050,68 @@ vec3 renderScene() {
   return clamp(col, 0.0, 1.0);
 }
 """,
+    "titanium-horizon": r"""
+vec3 renderScene() {
+  // Pure obsidian upper quiet zone (top ~65%) + razor-sharp curved titanium eclipse horizon
+  float asp = uRes.x / uRes.y;
+  float R = 2.35 / max(0.5, uScale);
+  vec2 center = vec2(0.5, uPos.y - R);
+  vec2 p = (uv - center) * vec2(asp, 1.0);
+  float d = length(p) - R;
+
+  // Dual-tone Apple Keynote sapphire-to-molten-copper spectral gradient along the arc
+  float drift = 0.07 * sin(uPhase);
+  float t = smoothstep(0.16, 0.84, uv.x + drift);
+  vec3 rimTint = mix(uColA, uColB, t);
+
+  // Crisp optical core line + controlled atmospheric bloom strictly hugging the horizon
+  float core = exp(-pow(d / 0.0055, 2.0));
+  float innerGlow = exp(-max(0.0, -d) * 7.5) * smoothstep(0.02, -0.002, d) * 0.48;
+  float outerCorona = exp(-max(0.0, d) * 26.0) * smoothstep(-0.002, 0.012, d) * 0.34;
+  float zenith = exp(-pow((uv.x - 0.50 - 0.04 * cos(uPhase)) / 0.19, 2.0));
+  float breathe = 0.90 + 0.10 * cos(uPhase);
+
+  vec3 col = uBg;
+  col += rimTint * (innerGlow + outerCorona) * uIntensity * breathe;
+  col += mix(rimTint, uColC, 0.55 + 0.35 * zenith) * core * 1.35 * uIntensity * breathe;
+
+  // Clamp upper 60% strictly quiet so headline typography sits on pure obsidian
+  float quiet = smoothstep(0.46, 0.34, uv.y);
+  col = mix(uBg, col, 1.0 - quiet * 0.0);
+  if (d > 0.18) col = uBg;
+  return clamp(col, 0.0, 1.0);
+}
+""",
+    "obsidian-bevel": r"""
+vec3 renderScene() {
+  // Pure obsidian central stage (85%+ quiet) with razor-sharp corner titanium bevel glints
+  float asp = uRes.x / uRes.y;
+  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+
+  // Diagonal architectural chamfer lines strictly hugging upper-right & lower-left corners
+  float trLine = (p.x * 0.55 + p.y * 0.83) - (0.76 / max(0.65, uScale));
+  float blLine = (-p.x * 0.55 - p.y * 0.83) - (0.78 / max(0.65, uScale));
+
+  float trRim = exp(-pow(trLine / 0.009, 2.0));
+  float trRim2 = exp(-pow((trLine - 0.048) / 0.007, 2.0));
+  float trBody = smoothstep(-0.005, 0.09, trLine) * 0.14;
+
+  float blRim = exp(-pow(blLine / 0.009, 2.0));
+  float blBody = smoothstep(-0.005, 0.09, blLine) * 0.12;
+
+  // Periodic optical specular sweep running cleanly along the machined titanium chamfers
+  float sweep = sin(uPhase) * 0.28;
+  float trSpec = exp(-pow((p.x - 0.42 - sweep) / 0.24, 2.0));
+  float trWarm = exp(-pow((p.x - 0.72 + sweep * 0.5) / 0.14, 2.0));
+  float blSpec = exp(-pow((p.x + 0.58 + sweep * 0.8) / 0.24, 2.0));
+
+  vec3 col = uBg;
+  col += vec3(0.18, 0.21, 0.27) * (trBody + blBody);
+  col += mix(uColA, uColC, 0.45) * (trRim * (0.45 + 0.85 * trSpec) + blRim * (0.35 + 0.75 * blSpec)) * uIntensity;
+  col += mix(uColC, uColB, 0.65) * trRim2 * (0.30 + 0.90 * trWarm) * uIntensity;
+  return clamp(col, 0.0, 1.0);
+}
+""",
 }
 
 
@@ -1147,7 +1240,14 @@ def _fallback_pillow_frames(spec: dict[str, Any], w: int, h: int, n_frames: int)
     return frames
 
 
-def save_seamless_gif(frames: list[Image.Image], out_path: Path, *, fps: int = 16, colors: int = 144) -> dict[str, Any]:
+def save_seamless_gif(
+    frames: list[Image.Image],
+    out_path: Path,
+    *,
+    fps: int = 16,
+    colors: int = 240,
+    dither: str = "none",
+) -> dict[str, Any]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     duration_ms = max(20, int(round(1000.0 / max(1, fps))))
     n = len(frames)
@@ -1156,7 +1256,10 @@ def save_seamless_gif(frames: list[Image.Image], out_path: Path, *, fps: int = 1
     for row, idx in enumerate(sample_idx):
         strip.paste(frames[idx], (0, row * frames[0].height))
     pal = strip.quantize(colors=max(16, min(256, colors)), method=Image.Quantize.MEDIANCUT)
-    q_frames = [f.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for f in frames]
+    # Default dither="none" prevents ugly Floyd-Steinberg salt-and-pepper speckling
+    # on smooth dark obsidian gradients when scaled to 1920x1080 in WPS/PowerPoint.
+    dither_mode = Image.Dither.FLOYDSTEINBERG if str(dither).lower() in ("floyd", "fs", "floydsteinberg") else Image.Dither.NONE
+    q_frames = [f.quantize(palette=pal, dither=dither_mode) for f in frames]
     q_frames[0].save(
         out_path,
         save_all=True,
@@ -1171,6 +1274,7 @@ def save_seamless_gif(frames: list[Image.Image], out_path: Path, *, fps: int = 1
         "path": str(out_path),
         "frames": n,
         "fps": fps,
+        "dither": "floyd" if dither_mode == Image.Dither.FLOYDSTEINBERG else "none",
         "size": [frames[0].width, frames[0].height],
         "bytes": out_path.stat().st_size,
     }
@@ -1179,11 +1283,12 @@ def save_seamless_gif(frames: list[Image.Image], out_path: Path, *, fps: int = 1
 def bake_diy_gif(spec: dict[str, Any], out_path: Path, *, force_pillow: bool = False) -> dict[str, Any]:
     """Bake a custom DIY motion spec into a WPS-universal seamless looping animated GIF."""
     engine = str(spec.get("engine") or "swiss-orb").strip().lower()
-    w = max(160, min(1280, int(spec.get("width", 720))))
-    h = max(90, min(720, int(spec.get("height", 405))))
+    w = max(160, min(1280, int(spec.get("width", 960))))
+    h = max(90, min(720, int(spec.get("height", 540))))
     n_frames = max(8, min(60, int(spec.get("frames", 28))))
     fps = max(8, min(24, int(spec.get("fps", 16))))
-    colors = max(32, min(256, int(spec.get("colors", 144))))
+    colors = max(32, min(256, int(spec.get("colors", 240))))
+    dither = str(spec.get("dither") or "none").strip().lower()
     shader_code = str(spec.get("shader_code") or "")
     if engine == "custom-glsl" and not shader_code.strip():
         starter = str(spec.get("glsl_starter") or "black-hole")
@@ -1252,7 +1357,7 @@ def bake_diy_gif(spec: dict[str, Any], out_path: Path, *, force_pillow: bool = F
         frames = _fallback_pillow_frames(spec, w, h, n_frames)
         renderer = "pillow-fallback"
 
-    res = save_seamless_gif(frames, out_path, fps=fps, colors=colors)
+    res = save_seamless_gif(frames, out_path, fps=fps, colors=colors, dither=dither)
     res["engine"] = engine
     res["renderer"] = renderer
     return res
@@ -1284,11 +1389,12 @@ def main() -> int:
     parser.add_argument("--pos-y", type=float, default=None)
     parser.add_argument("--scale", type=float, default=1.0)
     parser.add_argument("--intensity", type=float, default=1.0)
-    parser.add_argument("--width", type=int, default=720)
-    parser.add_argument("--height", type=int, default=405)
+    parser.add_argument("--width", type=int, default=960)
+    parser.add_argument("--height", type=int, default=540)
     parser.add_argument("--frames", type=int, default=28)
     parser.add_argument("--fps", type=int, default=16)
-    parser.add_argument("--colors", type=int, default=144)
+    parser.add_argument("--colors", type=int, default=240)
+    parser.add_argument("--dither", choices=["none", "floyd"], default="none", help="GIF quantization dither mode (default: none to avoid dark-gradient speckles)")
     parser.add_argument("--out", help="Output .gif path")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -1337,6 +1443,7 @@ def main() -> int:
                 "frames": args.frames,
                 "fps": args.fps,
                 "colors": args.colors,
+                "dither": args.dither,
             }
         )
 

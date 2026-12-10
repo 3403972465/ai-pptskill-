@@ -63,54 +63,60 @@ KEYNOTE_SCIENCE_CSS = """
   display: flex; align-items: center; justify-content: space-between;
   font-family: var(--font-body); font-size: 13px;
 }
-.ak-footer.dark { color: #6E6E73; }
-.ak-footer.light { color: #86868B; }
+.ak-footer.dark { color: #A1A1A6; }
+.ak-footer.dark .dc-source {
+  background: rgba(0, 0, 0, 0.72);
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+.ak-footer.light { color: #64748B; }
 .ak-footer .dc-page { font-family: var(--font-mono); font-size: 13px; }
 
 .ak-bento-dark {
-  background: #14161B;
-  border: 1px solid #2A2E38;
+  background: rgba(13, 17, 25, 0.86);
+  border: 1px solid rgba(148, 179, 224, 0.20);
   border-radius: 22px;
   padding: 26px 30px;
   box-sizing: border-box;
 }
 .ak-bento-glass {
-  background: rgba(16, 18, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 24, 0.82);
+  border: 1px solid rgba(180, 206, 240, 0.22);
   border-radius: 22px;
   padding: 28px 32px;
   box-sizing: border-box;
 }
 .ak-bento-light {
-  background: #FFFFFF;
-  border: 1px solid #E5E5EA;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 22px;
   padding: 24px 28px;
   box-sizing: border-box;
 }
 
 .ak-table {
-  width: 100%; border-collapse: collapse; background: #FFFFFF;
+  width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.94);
   border-radius: 18px; overflow: hidden;
-  border-top: 2px solid #1D1D1F; border-bottom: 1.5px solid #D2D2D7;
+  border-top: 2px solid #0F172A; border-bottom: 1.5px solid #CBD5E1;
   font-size: 16.5px; color: #1D1D1F;
 }
 .ak-table th {
-  text-align: left; font-weight: 600; font-size: 15px; color: #6E6E73;
-  padding: 16px 18px; border-bottom: 1px solid #E5E5EA; background: #FAFAFC;
+  text-align: left; font-weight: 600; font-size: 15px; color: #475569;
+  padding: 16px 18px; border-bottom: 1px solid #E2E8F0; background: #F8FAFC;
 }
 .ak-table td {
-  padding: 16px 18px; border-bottom: 1px solid #F0F0F5; line-height: 1.48; vertical-align: middle;
+  padding: 16px 18px; border-bottom: 1px solid #F1F5F9; line-height: 1.48; vertical-align: middle;
 }
 .ak-table th.hl { color: #0052A5; background: #EEF5FF; }
-.ak-table td.hl { background: #F5F9FF; color: #1D1D1F; font-weight: 500; }
+.ak-table td.hl { background: #F5F9FF; color: #0F172A; font-weight: 500; }
 
 .ak-strip-dark {
-  background: #14161B; border: 1px solid #2A2E38; border-radius: 16px;
+  background: rgba(13, 17, 25, 0.88); border: 1px solid rgba(148, 179, 224, 0.22);
+  border-left: 3px solid #2997FF; border-radius: 16px;
   padding: 16px 28px; display: flex; align-items: center; gap: 22px; box-sizing: border-box;
 }
 .ak-strip-light {
-  background: #1D1D1F; border-radius: 16px;
+  background: #0F172A; border-left: 4px solid #2997FF; border-radius: 16px;
   padding: 16px 28px; display: flex; align-items: center; gap: 22px; box-sizing: border-box;
 }
 .ak-strip-tag {

@@ -321,10 +321,18 @@ def _attach_alpha(element: Any, alpha: float) -> None:
 
 def _clear_shape_shadow(shape: Any) -> None:
     shape.shadow.inherit = False
-    sp_pr = shape._element.spPr
+    el = shape._element
+    sp_pr = el.spPr
     for eff in sp_pr.findall(qn("a:effectLst")):
         sp_pr.remove(eff)
     etree.SubElement(sp_pr, qn("a:effectLst"))
+    # Zero out <p:style><a:effectRef idx="2"> so LibreOffice / WPS / PowerPoint
+    # do not inherit the theme's heavy default drop-shadow onto clean flat cards.
+    style_el = el.find(qn("p:style"))
+    if style_el is not None:
+        eff_ref = style_el.find(qn("a:effectRef"))
+        if eff_ref is not None:
+            eff_ref.set("idx", "0")
 
 
 def _apply_outer_shadow(shape: Any, shadow_spec: dict[str, Any] | None) -> bool:
@@ -355,7 +363,13 @@ def _apply_outer_shadow(shape: Any, shadow_spec: dict[str, Any] | None) -> bool:
     hex_rgb = f"{rgb[0]:02X}{rgb[1]:02X}{rgb[2]:02X}"
 
     shape.shadow.inherit = False
-    sp_pr = shape._element.spPr
+    el = shape._element
+    sp_pr = el.spPr
+    style_el = el.find(qn("p:style"))
+    if style_el is not None:
+        eff_ref = style_el.find(qn("a:effectRef"))
+        if eff_ref is not None:
+            eff_ref.set("idx", "0")
     for eff in sp_pr.findall(qn("a:effectLst")):
         sp_pr.remove(eff)
     eff_lst = etree.SubElement(sp_pr, qn("a:effectLst"))

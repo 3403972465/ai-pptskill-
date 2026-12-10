@@ -649,6 +649,60 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertEqual(res["findings_count"], 2)
 
+    def test_v23_background_craft_and_ooxml_shadow_hygiene(self):
+        from pptx import Presentation
+        from pptx.dml.color import RGBColor
+
+        # 1. DIY Motion Studio v2.3.0 ships crisp optical engines & dither-free dark baking
+        cat = diy_motion_studio.get_catalog()
+        engine_ids = {e["id"] for e in cat["engines"]}
+        self.assertTrue({"titanium-horizon", "obsidian-bevel"}.issubset(engine_ids))
+        self.assertGreaterEqual(len(engine_ids), 11)
+        for eng in ("titanium-horizon", "obsidian-bevel"):
+            shader = diy_motion_studio.build_fragment_shader(eng)
+            self.assertIn("renderScene", shader)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gif_out = Path(tmp) / "horizon.gif"
+            res = diy_motion_studio.bake_diy_gif(
+                {
+                    "engine": "titanium-horizon",
+                    "width": 320,
+                    "height": 180,
+                    "frames": 8,
+                    "fps": 12,
+                    "dither": "none",
+                },
+                gif_out,
+                force_pillow=True,
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["dither"], "none")
+            self.assertTrue(gif_out.exists() and gif_out.stat().st_size > 200)
+
+        # 2. OOXML shadow hygiene: add_native_shape must zero <a:effectRef idx="0">
+        #    so LibreOffice / WPS never leak heavy PowerPoint theme drop shadows onto flat cards.
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        html_to_pptx.add_native_shape(
+            slide,
+            100,
+            100,
+            400,
+            240,
+            fill_rgba=(RGBColor(255, 255, 255), 0.92),
+            border_rgba=(RGBColor(148, 163, 184), 0.28),
+            border_width_px=1.0,
+            radius_px=22.0,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            out_p = Path(tmp) / "flat_card.pptx"
+            prs.save(str(out_p))
+            with zipfile.ZipFile(out_p) as zf:
+                sxml = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+                self.assertIn('effectRef idx="0"', sxml)
+                self.assertNotIn('effectRef idx="2"', sxml)
+
 
 if __name__ == "__main__":
     unittest.main()

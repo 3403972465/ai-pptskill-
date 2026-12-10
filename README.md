@@ -38,7 +38,7 @@
 ![WPS Universal Dynamic PPTX](assets/showcase-wps-motion.png)
 
 ### 5. 本地 WebGL 2 动态 DIY 工坊（Oil Slide Studio）
-内置 9 大 `2π` 无缝循环引擎、6 种 3D 世界自由分屏混搭与实时可编辑 GLSL 着色器工坊（黑洞引力透镜 / 东方水墨 / 液态钛金属 / 精密等高线 / 暗夜雨幕），60fps 所见即所得预览并一键烘焙进 WPS 原生 `.pptx`：
+内置 **11 大** `2π` 无缝循环引擎（含 v2.3.0 新增零噪点暗场引擎 `titanium-horizon` 钛金日蚀地平线与 `obsidian-bevel` 黑曜石钛金光学折角，默认 `960×540` / `240` 色 / `--dither none` 彻底杜绝暗场抖动雪花点）、6 种 3D 世界自由分屏混搭与实时可编辑 GLSL 着色器工坊，60fps 所见即所得预览并一键烘焙进 WPS 原生 `.pptx`：
 
 ![Live WebGL 2 DIY Motion Studio](assets/showcase-diy-studio.png)
 
@@ -59,7 +59,7 @@
 | **Windows 轻字重映射** | CSS 字体栈易误选 macOS 专属 `Hiragino Sans GB` | `html_to_pptx.py` 自动跳过非 macOS 平台的苹果字体，优先映射 `Noto Sans SC` / `Microsoft YaHei Light`，保住纤细高级感 |
 | **去字净板与配额保护** | 全部依赖 AI 重绘净板，耗配额且易漂移 | 新增 **`local_clean_plate.py`**：文字在安静区时 0.2s 本地无缝纹理平铺去字，零配额、0.0 ΔE、零几何漂移 |
 | **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 10 套高审美 **Style Packs**（含苹果风、大创国金与 `keynote-science-cinema` 苹果剧场×科研双极风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
-| **WPS / 跨平台动态特效** | 静态底图 + 基础淡入 | `html_to_pptx.py` 自动保留多帧动图 `<p:pic>` 防冻结 + 全套标准 ECMA-376 原生转场（`zoom`/`split`/`wipe`/`pull`/`push`/`morph`）+ 9 引擎 WebGL 2 `diy_motion_studio.py` |
+| **WPS / 跨平台动态与 2K 底板** | 静态底图 + 基础淡入 | 2K 影棚级无损底板四件套规范（像素安全区零遮挡 + 零灰黑蒙版）+ `<a:effectRef idx="0">` 清除 LibreOffice/WPS 陈旧卡片重阴影 + 11 引擎无噪点 `--dither none` WebGL 2 `diy_motion_studio.py` + 全套标准 ECMA-376 原生转场 |
 | **企业母版 DNA 提取** | 无 | 借鉴 `agent-slides` / `PPTAgent`：新增 **`template_dna.py`**，自动解析任意 `.pptx` 企业/高校母版的主题色、字体与占位区，一键沉淀为 Style Pack |
 | **叙事与 PPTEval 质检** | 仅像素核验 | 借鉴 Penn State Assertion-Evidence / McKinsey / PPTAgent：新增 **`story_gate.py`**（`general` / `dachuang` / **`srtp`** 三模式 + `backup` 备答页计时豁免），机械校验行动标题、字词密度与三维 PPTEval 评分 |
 | **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & *Storytelling With Data*：新增 **`native_chart.py`**（`data-pptx-chart`），支持 **`highlight_index` / `bar_colors` 前注意单柱聚焦、自定义 `palette` 与暗场深灰网格线**，编译为 WPS/PowerPoint 可双击改数的原生 `<c:chart>` |

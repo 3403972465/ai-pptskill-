@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 
@@ -54,7 +54,11 @@ python <skill>/scripts/doctor.py
 - **可复用 Style Packs（无品牌或系列汇报加速）**：运行 `python <skill>/scripts/style_pack.py list` 查看内置高审美风格包（`editorial-sky-mist`、`midnight-slate-amber`、`prussian-cyanotype`、`swiss-alabaster-ink`、`apple-keynote-dark`、`apple-ceramic-light`、`last-boring-editorial`）或用户保存的自定义风格包；用 `apply <id> --deck <dir>` 一键生成 `web/theme.json` 并读取锁定 `style_dna`，完稿后可用 `save` 沉淀成个人风格包。
 - **苹果发布会风与 WPS 通用动态背景**：
   - 网页与 Keynote/PowerPoint：在 `web/theme.json`（或单页 `<!-- slide: {...} -->`）设置 `"bg_motion": "titanium-sheen" | "apple-aurora" | "obsidian-mesh" | "ceramic-prism"` 开启 GPU 60fps 呼吸光场；配合 `"motion": "cinematic"` 与 `data-morph-id` 实现苹果「神奇移动（Magic Move）」。真视频背景可运行 `python <skill>/scripts/generate_motion_bg.py --preset titanium-sheen --out assets/plates/bg-loop.mp4 [--embed-pptx dist/deck.pptx]`。
-  - **WPS 演示 100% 通用动态 PPTX 与自由 DIY 工坊**：优先选用 `last-boring-editorial` 风格包配合 `scripts/wps_motion_scenes.py` 或自由参数化引擎 **`scripts/diy_motion_studio.py`**（支持 9 大零缝循环引擎：瑞士几何焦点、苹果流光极光、平流层云海、落日波光海面、嵌套画框递归、光影靶心扫描、6 种 3D 世界自由混搭的 WebGL 双世界分屏、精密脉冲网格，以及支持黑洞/水墨/液态钛/等高线/雨夜模板与任意自定义代码的 **GLSL 着色器工坊**）。用户亦可在 `studio_workbench.py` 的「**动态 DIY**」标签中实时 60fps 调色、混搭世界、编辑 GLSL，一键烘焙为 WPS 动图并应用到当前页与导出 `.pptx`。`html_to_pptx.py` 自动以全出血底层 `<p:pic>` 保留动图循环并支持全套标准 ECMA-376 原生转场（`fade`/`push`/`zoom`/`split`/`wipe`/`pull`/`morph`）。
+  - **WPS 演示 100% 通用动态 PPTX 与自由 DIY 工坊**：优先选用 `last-boring-editorial` 风格包配合 `scripts/wps_motion_scenes.py` 或自由参数化引擎 **`scripts/diy_motion_studio.py`**（支持 11 大零缝循环引擎：瑞士几何焦点、苹果流光极光、平流层云海、落日波光海面、嵌套画框递归、光影靶心扫描、6 种 3D 世界自由混搭的 WebGL 双世界分屏、精密脉冲网格、**钛金日蚀地平线 `titanium-horizon`**、**黑曜石钛金光学折角 `obsidian-bevel`**，以及支持黑洞/水墨/液态钛/等高线/雨夜模板与任意自定义代码的 **GLSL 着色器工坊**；默认 `960×540`、`240` 色、`--dither none` 零噪点烘焙，杜绝暗场雪花点）。用户亦可在 `studio_workbench.py` 的「**动态 DIY**」标签中实时 60fps 调色、混搭世界、编辑 GLSL，一键烘焙为 WPS 动图并应用到当前页与导出 `.pptx`。`html_to_pptx.py` 自动以全出血底层 `<p:pic>` 保留动图循环，同时清除 `<a:effectRef idx="2">` 防止 LibreOffice/WPS 给极简卡片强加脏阴影，并支持全套标准 ECMA-376 原生转场（`fade`/`push`/`zoom`/`split`/`wipe`/`pull`/`morph`）。
+  - **旗舰答辩与发布会 2K 影棚级底板红线（Background Studio Red Lines）**：
+    1. **严禁拉伸低清强抖动暗雾 GIF 当旗舰封面/内容底图**（`720p` + 256 色 Floyd-Steinberg 抖动拉满 1080p 会产生明显灰雾颗粒感）；旗舰封面、暗场内容页、亮场科研页与收尾页必须使用 **`image-generator` 生成 4 张统一材质语言的 2K 影棚级无损 16:9 PNG 底板**（如：左侧纯黑右侧硬核雕塑封面、中央纯黑边缘微钛折角暗底、苹果陶瓷白建筑光面亮底、上黑下弧日蚀地平线尾页），`python-pptx` 自动按内容哈希去重（全套 15 页仅 ~3 MB）。
+    2. **实测像素安静区 + 严禁全屏灰黑蒙版（Zero Muddy Veil）**：生成底板后先用像素亮度扫描定位视觉主体的精确 `x`/`y` 边界，文字与卡片严格排布在原生安静区（`lum <= 5`），绝不在 2K 影棚底板上叠盖 `rgba(0,0,0,0.45–0.65)` 全屏灰罩糊掉光影层次。
+    3. **拒绝死板纯灰亮底**：亮色科研页禁用大面积死灰 `#F5F5F7` 平铺，改用淡雅冷瓷白建筑光面 2K 底板 + 透明白瓷无重阴影 Bento 卡片。
 
 ### 门禁 3：多源真实素材优先与旧稿翻新
 - **旧 PPT 翻新与企业母版 DNA 提取**：
