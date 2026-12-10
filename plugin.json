@@ -1,0 +1,21 @@
+{
+  "name": "agy-oil-slide",
+  "displayName": "Oil Slide for Antigravity",
+  "version": "1.1.0",
+  "description": "Studio-grade presentation and visual card engine tailored for Antigravity: interactive scoping, browser brand audits, multi-direction visual plates, zero-quota local clean plates, reusable Style Packs, live WebGL 2 DIY Motion Studio, WPS-universal animated PPTX, and verified native HTML/PPTX delivery.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "帮我做一套 6 页的 16:9 产品或科普演示 PPT，导出可编辑 PPTX 和网页版",
+    "把一份现有 PPT 或 Markdown 文档翻新成独立设计工作室水准的演示文稿",
+    "做一套 WPS 演示能直接播放动态背景的电影感 PPT，并打开工作台让我自己 DIY 动效"
+  ],
+  "author": {
+    "name": "3403972465",
+    "url": "https://github.com/3403972465"
+  },
+  "homepage": "https://github.com/3403972465/ai-pptskill-",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/3403972465/ai-pptskill-.git"
+  }
+}

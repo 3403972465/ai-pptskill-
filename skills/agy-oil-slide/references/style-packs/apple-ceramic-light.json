@@ -1,0 +1,39 @@
+{
+  "id": "apple-ceramic-light",
+  "name": "陶瓷白苹果产品风",
+  "name_en": "Apple Cupertino Ceramic Light",
+  "category": "product / design / launch / clean",
+  "polarity": "light",
+  "finale_dark_bg": "#06080D",
+  "palette": {
+    "bg": "#F5F5F7",
+    "surface": "#FFFFFF",
+    "ink": "#1D1D1F",
+    "muted": "#6E6E73",
+    "hairline": "#D2D2D7",
+    "accent": "#0071E3"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 500,
+    "body_weight": 400,
+    "kpi_weight": 600
+  },
+  "art_direction": {
+    "genre": "库比蒂诺陶瓷白极简产品摄影与玻璃光泽",
+    "texture": "丝滑陶瓷冷白底面带极轻盈的折射天光呼吸感，零发黄做旧与重边框",
+    "lighting": "通透均匀的柔和顶光搭配极轻贴地接触阴影",
+    "accent_rule": "苹果蓝（#0071E3）仅用于核心数字、单行重点强调或关键产品亮点，其余严守石墨黑与中性灰"
+  },
+  "style_dna_zh": "库比蒂诺陶瓷白极简产品视觉风：清透干净的陶瓷冷白底面（#F5F5F7）附带几乎察觉不到的银蓝天光微动，搭配纯白柔和卡片或开放画布大留白。画面主角为端正利落的棚拍产品、真实界面或极简 Bento 信息格，配柔和贴地阴影，零花哨渐变与胶囊标签。文字采用修长克制的石墨黑与静谧灰无衬线体，唯一强调色为克制的苹果蓝。",
+  "style_dna_en": "Cupertino ceramic-white product keynote aesthetic: luminous alabaster ground (#F5F5F7) with whisper-soft silver-sky prism drift, crisp studio-lit subjects or real UI framed with ultra-clean whitespace and soft contact shadows, zero cluttered badges. Deep graphite (#1D1D1F) and quiet grey (#6E6E73) slender grotesque typography with disciplined Apple blue (#0071E3) accent.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "light",
+    "bg": "#F5F5F7",
+    "ink": "#1D1D1F",
+    "accent": "#0071E3",
+    "motion": "refined",
+    "bg_motion": "ceramic-prism"
+  }
+}

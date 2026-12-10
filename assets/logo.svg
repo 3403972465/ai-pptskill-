@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256" fill="none">
+  <!-- Outer safe margin ~10% (14px..114px) for crisp rendering on both light and dark UI cards -->
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="#141D26"/>
+  <rect x="14.75" y="14.75" width="98.5" height="98.5" rx="21.25" stroke="#2D3D4E" stroke-width="1.5"/>
+
+  <!-- Back layered slide card (cool mist paper tone) -->
+  <rect x="30" y="34" width="60" height="40" rx="6" fill="#223140" stroke="#475E75" stroke-width="1.5"/>
+
+  <!-- Front primary 16:9 slide frame -->
+  <rect x="36" y="42" width="64" height="46" rx="7" fill="#F1F5F8"/>
+
+  <!-- Minimal Swiss editorial typography lines inside front slide -->
+  <rect x="45" y="53" width="26" height="4" rx="2" fill="#141D26"/>
+  <rect x="45" y="61" width="18" height="2.5" rx="1.25" fill="#7D8E9F"/>
+
+  <!-- Precision architectural horizon rule + aviation signal orange focal geometry -->
+  <line x1="45" y1="76" x2="91" y2="76" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M77 52 L91 66 L77 66 Z" fill="#E85324"/>
+  <circle cx="88" cy="54" r="3.5" fill="#E85324"/>
+
+  <!-- Subtle bottom filmstrip progress markers -->
+  <rect x="46" y="96" width="14" height="3.5" rx="1.75" fill="#E85324"/>
+  <rect x="64" y="96" width="8" height="3.5" rx="1.75" fill="#475E75"/>
+  <rect x="76" y="96" width="8" height="3.5" rx="1.75" fill="#475E75"/>
+</svg>

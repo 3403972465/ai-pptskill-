@@ -1,0 +1,39 @@
+{
+  "id": "apple-keynote-dark",
+  "name": "深钛黑苹果发布会风",
+  "name_en": "Apple Keynote Obsidian Titanium",
+  "category": "keynote / launch / hardware / flagship",
+  "polarity": "dark",
+  "finale_dark_bg": "#000000",
+  "palette": {
+    "bg": "#06080D",
+    "surface": "#12161F",
+    "ink": "#F5F5F7",
+    "muted": "#86868B",
+    "hairline": "#262B36",
+    "accent": "#2997FF"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 500,
+    "body_weight": 400,
+    "kpi_weight": 600
+  },
+  "art_direction": {
+    "genre": "苹果发布会深空棚拍与极简硬件光影",
+    "texture": "极深黑曜石哑光暗棚搭配克制钛金属扫光与柔和呼吸极光，零廉价赛博网格",
+    "lighting": "单向棚拍轮廓边缘光（Rim Light）勾勒核心产品或几何隐喻",
+    "accent_rule": "发布会冰蓝（#2997FF）或极柔和钛金属高光仅用于唯一核心词、核心 KPI 或关键收束点，收尾页可用 Bento 便当盒汇总"
+  },
+  "style_dna_zh": "苹果发布会深空暗棚视觉风：极致纯净的深黑曜石底面（#06080D）配以克制缓慢的钛金属微光或极光暗涌，摒弃紫蓝赛博网格与廉价霓虹发光球。每页只打一个视觉重拳——单件硬件棚拍轮廓光主体、超大核心指标或极简 Bento 便当盒网格，四周保留大片沉静暗区。字体采用修长克制的现代无衬线体（400–500 字重），高对比冷白主标题配 Apple 灰副标，唯一强调色为发布会冰蓝。",
+  "style_dna_en": "Apple Park obsidian keynote aesthetic: ultra-clean deep obsidian dark stage (#06080D) with whisper-slow brushed titanium sheen or subtle breathing aurora, zero cheesy neon cyberpunk grids. One commanding hero per slide — crisp studio rim-lit object, monumental KPI, or clean Bento summary grid with generous dark breathing space. Slender modern grotesque typography in crisp #F5F5F7 and #86868B with restrained keynote azure (#2997FF) accent.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "dark",
+    "bg": "#06080D",
+    "ink": "#F5F5F7",
+    "accent": "#2997FF",
+    "motion": "cinematic",
+    "bg_motion": "titanium-sheen"
+  }
+}

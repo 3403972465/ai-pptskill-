@@ -1,0 +1,40 @@
+{
+  "id": "last-boring-editorial",
+  "name": "瑞士选框电影动态风（WPS 通用）",
+  "name_en": "Last Boring Slide Editorial Motion (WPS Universal)",
+  "category": "keynote / storytelling / tech / flagship",
+  "polarity": "light",
+  "finale_dark_bg": "#0B0D12",
+  "palette": {
+    "bg": "#F7F7F5",
+    "surface": "#FFFFFF",
+    "ink": "#111318",
+    "muted": "#5E6472",
+    "hairline": "#D8DCE3",
+    "accent": "#2B5CFF",
+    "secondary_accent": "#E62017"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 500,
+    "body_weight": 400,
+    "kpi_weight": 700
+  },
+  "art_direction": {
+    "genre": "瑞士极简编辑排版 × 建筑电影实景动态画面 × 设计工具选框符号",
+    "texture": "冷白美术纸与电影实景交替，无模板卡片堆砌，极简高反差",
+    "lighting": "自然日光、高空云海天光与金色海面逆光交替",
+    "accent_rule": "工具选框钴蓝（#2B5CFF，带 8 个方形缩放锚点与顶部旋转柄）贯穿聚焦核心命题；瑞士朱红（#E62017）仅用于开场几何焦点与指数曲线"
+  },
+  "style_dna_zh": "瑞士极简编辑排版与电影动态场景交织风：在纯粹博物馆冷白纸面（#F7F7F5）与沉浸式建筑/自然电影动态背景（高空云海、日落海面纸船、递归波纹、建筑光线标靶、黑白与翠绿山谷分屏）之间形成强烈呼吸反差。全套贯穿极具辨识度的设计工具选框钴蓝（#2B5CFF，含细线框、四角方形缩放手柄与顶部旋转手柄）框选核心命题，搭配瑞士朱红（#E62017）点睛与右下角等宽微页码，原生支持 WPS 平滑/劈裂/缩放转场、错峰入场动画与零解码风险的无缝循环动态 GIF 背景。",
+  "style_dna_en": "Swiss editorial minimalism interleaved with atmospheric cinematic living scenes: sharp contrast between gallery off-white paper (#F7F7F5) and full-bleed animated scenes (stratosphere clouds, golden sunset sea, recursive ripples, studio target beam, split monochrome/alpine bay), unified by the signature #2B5CFF design-tool selection bounding box with square resize handles, #E62017 vermilion focal accents, monospace HUD counters, and WPS-universal looping animated GIF motion + OOXML transitions.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "light",
+    "bg": "#F7F7F5",
+    "ink": "#111318",
+    "accent": "#2B5CFF",
+    "motion": "cinematic",
+    "bg_motion": "none"
+  }
+}

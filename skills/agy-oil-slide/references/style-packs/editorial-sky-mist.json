@@ -1,0 +1,38 @@
+{
+  "id": "editorial-sky-mist",
+  "name": "晴空冷雾编辑颗粒风",
+  "name_en": "Editorial Sky-Mist Grain",
+  "category": "science / product / editorial",
+  "polarity": "light",
+  "finale_dark_bg": "#141D26",
+  "palette": {
+    "bg": "#F1F5F8",
+    "surface": "#FFFFFF",
+    "ink": "#16212C",
+    "muted": "#546270",
+    "hairline": "#CFD8E1",
+    "accent": "#E25328"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 400,
+    "body_weight": 400,
+    "kpi_weight": 700
+  },
+  "art_direction": {
+    "genre": "现代编辑颗粒平涂插画",
+    "texture": "冷色调美术纸肌理与细腻丝网/胶片微颗粒",
+    "lighting": "清澈通透的高空斜上方冷调漫射光",
+    "accent_rule": "航空信号橙仅用于单一核心视觉锚点（如关键大数字、基准线、一行高亮或物件点睛）"
+  },
+  "style_dna_zh": "现代编辑颗粒平涂插画（带精密测绘感）：平涂哑光色块与利落几何剪影构成画面，整页带有极细腻的丝网印刷微颗粒与冷色调美术纸肌理，无塑料渐变与多余发光。底色为清爽通透的晴空冷雾灰白，主墨色为深石板青黑与冷雾蓝灰中性灰阶，唯一强调色为航空信号橙（仅点缀于最核心的单一视觉焦点）。中文字形修长克制、笔画轻盈纤细（300–500 轻至常规字重），不厚重。",
+  "style_dna_en": "Modern editorial grainy flat illustration with architectural precision: matte flat color blocks and crisp geometric silhouettes coated in ultra-fine screenprint grain and cool-toned art paper tooth, zero glossy gradients or glow. Cool misty sky-white ground, deep slate charcoal and cool mist-grey neutral ink scale, and a single aviation signal orange accent reserved strictly for one focal point. Slender, restrained light-to-regular sans-serif typography.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "light",
+    "bg": "#F1F5F8",
+    "ink": "#16212C",
+    "accent": "#E25328",
+    "motion": "none"
+  }
+}

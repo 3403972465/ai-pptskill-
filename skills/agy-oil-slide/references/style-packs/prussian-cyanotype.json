@@ -1,0 +1,38 @@
+{
+  "id": "prussian-cyanotype",
+  "name": "普鲁士蓝晒测绘风",
+  "name_en": "Prussian Blueprint Cyanotype",
+  "category": "research / mechanism / academic / nature",
+  "polarity": "dark",
+  "finale_dark_bg": "#0F2445",
+  "palette": {
+    "bg": "#15315B",
+    "surface": "#1B3C6D",
+    "ink": "#F4F6FA",
+    "muted": "#A6BCD9",
+    "hairline": "#35588A",
+    "accent": "#F06430"
+  },
+  "typography": {
+    "font_style": "serif",
+    "headline_weight": 400,
+    "body_weight": 400,
+    "kpi_weight": 600
+  },
+  "art_direction": {
+    "genre": "蓝晒印相与精密测绘",
+    "texture": "骨白棉纸纹理叠加普鲁士蓝晒显影微粒",
+    "lighting": "平光接触印相，清晰高反差白色剪影与测绘细线",
+    "accent_rule": "朱砂信号橙仅用于标定极少数关键测量点或核心结论数据"
+  },
+  "style_dna_zh": "普鲁士蓝晒与精密测绘编辑画风：整幅以沉静醇厚的普鲁士蓝印相纸面为底，保留细腻纸张纤维齿感与显影颗粒，视觉主体以干净锐利的骨白色负空间剪影与精细测绘线稿呈现，偶尔以极克制的一笔朱砂信号橙点明关键数据或标记。文字采用修长典雅的常规字重衬线体或细无衬线体，克制规整。",
+  "style_dna_en": "Prussian blue cyanotype and precision drafting editorial aesthetic: rich matte Prussian blue sensitised cotton-paper ground with subtle fiber tooth and grain, subjects rendered as crisp bone-white negative silhouettes and fine technical linework, with a tiny vermilion-orange callout strictly for key readings. Restrained regular-weight serif or slender sans typography.",
+  "theme_defaults": {
+    "font_style": "serif",
+    "polarity": "dark",
+    "bg": "#15315B",
+    "ink": "#F4F6FA",
+    "accent": "#F06430",
+    "motion": "none"
+  }
+}

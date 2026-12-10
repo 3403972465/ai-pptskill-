@@ -1,0 +1,38 @@
+{
+  "id": "midnight-slate-amber",
+  "name": "深石板暗场琥珀光",
+  "name_en": "Midnight Slate & Single Amber",
+  "category": "keynote / engineering / vision / serious",
+  "polarity": "dark",
+  "finale_dark_bg": "#0B1118",
+  "palette": {
+    "bg": "#111822",
+    "surface": "#182230",
+    "ink": "#ECF1F6",
+    "muted": "#8B9AA9",
+    "hairline": "#2A3848",
+    "accent": "#F08A24"
+  },
+  "typography": {
+    "font_style": "tech",
+    "headline_weight": 400,
+    "body_weight": 400,
+    "kpi_weight": 600
+  },
+  "art_direction": {
+    "genre": "颗粒剪影插画 / 银盐暗场",
+    "texture": "细密胶片银盐颗粒与哑光深石板质感",
+    "lighting": "深暗环境中的唯一一处克制暖琥珀光束或点光源",
+    "accent_rule": "暖琥珀金仅用于画面唯一光源、北极星数字或关键刻度细线"
+  },
+  "style_dna_zh": "颗粒剪影与银盐暗场编辑画风：深邃哑光的深石板夜蓝底色覆着细腻胶片颗粒，主体以克制利落的剪影与冷灰反光轮廓呈现，整页仅有一处温暖克制的琥珀光作为唯一强调色，绝不堆砌霓虹紫蓝光晕。正文采用通透冷雾白与浅石板灰，中文字形修长纤巧（轻至常规字重），留白深邃安静。",
+  "style_dna_en": "Grainy silhouette and silver-halide darkroom editorial illustration: deep matte midnight-slate blue ground overlaid with fine film grain, crisp silhouettes with cool grey edge contours, and one restrained warm amber light as the sole accent. No neon cyberpunk purple/blue glows. Crisp cool mist-white and light slate typography in slender light-to-regular weight.",
+  "theme_defaults": {
+    "font_style": "tech",
+    "polarity": "dark",
+    "bg": "#111822",
+    "ink": "#ECF1F6",
+    "accent": "#F08A24",
+    "motion": "none"
+  }
+}

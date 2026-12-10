@@ -1,1 +1,167 @@
-# ai-pptskill-
+<p align="center">
+  <img src="assets/logo.svg" alt="Oil Slide for Antigravity" width="88" height="88" />
+</p>
+
+<h1 align="center">Oil Slide for Antigravity</h1>
+
+<p align="center">
+  <strong>面向 Google Antigravity 深度重构的高审美演示文稿与图文卡片插件</strong><br/>
+  品牌实测 · 多流派视觉设计稿 · 零配额本地去字净板 · 瑞士编辑风预览台 · 原生可编辑 PPTX 双端终审
+</p>
+
+<p align="center">
+  基于开源项目 <a href="https://github.com/oil-oil/oil-slide">oil-oil/oil-slide</a>（MIT）二次适配与跨平台工程增强
+</p>
+
+---
+
+## 视觉效果实拍
+
+### 1. 五页完整演示总览（16:9 现代编辑颗粒平涂风）
+统一视觉世界（晴空冷雾纸纹 + 深石板灰 + 单一航空信号橙强调色）× 五页完全不重样的构图与镜头切换（全景封面 → 巨数垂直剖面 → 细节特写 → 纯排版瑞士账本表 → 深底正上方俯视收尾）：
+
+![5-Slide Studio Overview](assets/showcase-overview.png)
+
+### 2. 参考设计稿 vs 原生可编辑 HTML 像素级还原对比
+左侧为阶段一设计稿，右侧为阶段二 100% 原生可编辑 HTML（随后直编译为 325 KB 原生可编辑 `.pptx`，含 5 页演讲者备注）：
+
+![Reference vs Editable HTML Visual Parity](assets/showcase-parity.png)
+
+### 3. HTML vs Windows 原生 PPTX（LibreOffice + pypdfium2）双端终审实拍
+全 5 页像素差异控制在 `2.98% – 6.18%`，中文轻字重、无框瑞士账本表格与暗底收尾在 PowerPoint / LibreOffice 下零错位、零意外折行：
+
+![HTML vs Native PPTX Visual Parity](assets/showcase-html-vs-pptx.png)
+
+### 4. WPS 演示 100% 通用动态 PPTX（*The Last Boring Slide* 瑞士编辑动态风）
+内置无缝循环动画 GIF 底层防冻结（`<p:pic>`）+ 全套标准 ECMA-376 原生转场（`fade` / `zoom` / `pull` / `wipe` / `push` / `split` / `morph`）+ WebGL 2 光线步进分屏场景，全 7 页 HTML vs PPTX 视觉差异仅 `2.21% – 8.83%`：
+
+![WPS Universal Dynamic PPTX](assets/showcase-wps-motion.png)
+
+### 5. 本地 WebGL 2 动态 DIY 工坊（Oil Slide Studio）
+内置 9 大 `2π` 无缝循环引擎、6 种 3D 世界自由分屏混搭与实时可编辑 GLSL 着色器工坊（黑洞引力透镜 / 东方水墨 / 液态钛金属 / 精密等高线 / 暗夜雨幕），60fps 所见即所得预览并一键烘焙进 WPS 原生 `.pptx`：
+
+![Live WebGL 2 DIY Motion Studio](assets/showcase-diy-studio.png)
+
+---
+
+## 相比原版做了哪些关键增强？
+
+| 维度 | 原版 `oil-slide` | `agy-oil-slide`（Antigravity 插件版） |
+| --- | --- | --- |
+| **插件形态** | 松散 Skill 文件 | 标准 Antigravity 插件包（`plugin.json` + `skills/` + `rules/` + `agents/` + `assets/logo.svg`），一键启用/停用 |
+| **交互与原生工具** | 纯文字反问、偏外部脚本 | 原生对接 `ask_question` 交互选择卡、`browser` 品牌实测、`image-generator` 自动落盘（`stage_artifact_image.py`）与专用子 Agent（`slide-researcher` / `slide-coder`） |
+| **Windows 端 PPTX 终审** | 查 `soffice.exe` 且强依赖 `pdftoppm`，Windows 无法自动拼出对比图 | 优先调用阻塞同步的 `soffice.com`，内置纯 Python **`pypdfium2` / PyMuPDF 回退**，Windows 也能开箱输出 `compare-html-vs-pptx.png` |
+| **Windows 轻字重映射** | CSS 字体栈易误选 macOS 专属 `Hiragino Sans GB` | `html_to_pptx.py` 自动跳过非 macOS 平台的苹果字体，优先映射 `Noto Sans SC` / `Microsoft YaHei Light`，保住纤细高级感 |
+| **去字净板与配额保护** | 全部依赖 AI 重绘净板，耗配额且易漂移 | 新增 **`local_clean_plate.py`**：文字在安静区时 0.2s 本地无缝纹理平铺去字，零配额、0.0 ΔE、零几何漂移 |
+| **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 7 套高审美 **Style Packs**（含苹果风与 *The Last Boring Slide* 瑞士编辑动态风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
+| **WPS / 跨平台动态特效** | 静态底图 + 基础淡入 | `html_to_pptx.py` 自动保留多帧动图 `<p:pic>` 防冻结 + 全套 WPS 原生转场（`zoom`/`split`/`wipe`/`uncover`/`push`/`morph`）+ `wps_motion_scenes.py`（WebGL 2 无缝循环 GIF 电影底板）与 `generate_motion_bg.py`（苹果流体 `.mp4`） |
+| **本地预览工作台** | 仅媒体槽位填图 | 新增零依赖瑞士暗调 **`studio_workbench.py`**：胶片导览、Ref vs HTML 实时对照、改文案/演讲备注/动效、一键导出 PPTX & PDF |
+| **环境自检** | 手动排查依赖 | 新增 **`doctor.py`**：一键检查 Python、Playwright、Chromium、LibreOffice、`pypdfium2`、Node 与中文字体 |
+
+---
+
+## 快速安装
+
+### Windows（PowerShell）
+
+```powershell
+# 1. 下载或 clone 本仓库后进入目录
+.\scripts\install.ps1 -InstallDeps -RemoveLegacySkill
+```
+
+### macOS / Linux
+
+```bash
+chmod +x ./scripts/install.sh
+./scripts/install.sh --install-deps --remove-legacy-skill
+```
+
+> 安装脚本会自动把插件复制到 `~/.gemini/config/plugins/agy-oil-slide/` 并执行 `doctor.py` 环境体检。打开 Antigravity 即可自动发现并启用插件（如需安装 LibreOffice 做 PPTX 视觉核验：Windows 运行 `winget install --id TheDocumentFoundation.LibreOffice`，macOS 运行 `brew install --cask libreoffice`）。
+
+---
+
+## 内置高审美 Style Packs
+
+通过 `style_pack.py` 一键查看、套用或沉淀自己的品牌风格包：
+
+| ID | 名称 | 极性 | 主色板（底 / 墨 / 强调） | 适用场景 |
+| --- | --- | --- | --- | --- |
+| `editorial-sky-mist` | 晴空冷雾编辑颗粒风 | Light | `#F1F5F8` / `#16212C` / `#E25328` | 科普、产品解读、设计感汇报 |
+| `midnight-slate-amber` | 深石板暗场琥珀光 | Dark | `#111822` / `#ECF1F6` / `#F08A24` | 发布会、工程架构、严肃演讲 |
+| `prussian-cyanotype` | 普鲁士蓝晒测绘风 | Dark | `#15315B` / `#F4F6FA` / `#F06430` | 科研答辩、机制拆解、自然科学 |
+| `swiss-alabaster-ink` | 瑞士冷白精密报告风 | Light | `#F7F9FC` / `#111827` / `#1D4ED8` | 商业咨询、工作汇报、数据传阅 |
+| `apple-keynote-dark` | 深钛黑苹果发布会风 | Dark | `#06080D` / `#F5F5F7` / `#2997FF` | 苹果风发布会、硬件亮眼发布、Bento 总览（自带 `titanium-sheen` 动态光场 + `cinematic` Morph） |
+| `apple-ceramic-light` | 陶瓷白苹果产品风 | Light | `#F5F5F7` / `#1D1D1F` / `#0071E3` | 极简产品演示、设计评审（自带 `ceramic-prism` 天光微动） |
+| `last-boring-editorial` | 终结无聊幻灯片 · 瑞士编辑动态风 | Hybrid | `#F7F7F5` / `#111318` / `#2B5CFF`（辅以 `#E5231B` 朱红焦点） | 电影感演讲、WPS 通用动态 PPT（自带钴蓝选中框视觉语言 + 无缝循环动图 + 物理转场） |
+
+```bash
+# 列出全部风格包
+python skills/agy-oil-slide/scripts/style_pack.py list
+
+# 一键套用到演示工程
+python skills/agy-oil-slide/scripts/style_pack.py apply editorial-sky-mist --deck ./my-deck --title "我的汇报"
+
+# 把调好的演示主题保存为个人自定义风格包
+python skills/agy-oil-slide/scripts/style_pack.py save --deck ./my-deck --id my-brand-pack --name "我的品牌规范"
+```
+
+---
+
+## 常用本地工具命令
+
+```bash
+# 1. 环境与字体一键体检
+python skills/agy-oil-slide/scripts/doctor.py
+
+# 2. 导入 Markdown / Word / HTML / PDF 提取大纲、表格与指标
+python skills/agy-oil-slide/scripts/import_source.py ./notes.docx --out ./brief.json --json
+
+# 3. 零配额本地去字净板提取（安静区文字）
+python skills/agy-oil-slide/scripts/local_clean_plate.py --src assets/reference/s2.png --out assets/plates/s2-bg.png --coord-space 1920x1080 --wipe 0,0,1240,1080 --json
+
+# 4. 启动本地瑞士编辑风预览与实时微调工作台（支持动态背景实时预览）
+python skills/agy-oil-slide/scripts/studio_workbench.py ./my-deck
+
+# 5. 生成无缝循环苹果流体光影 .mp4 动态背景（可选同步嵌入原生 PPTX 底层）
+python skills/agy-oil-slide/scripts/generate_motion_bg.py --preset titanium-sheen --out ./my-deck/assets/plates/bg-titanium.mp4 --embed-pptx ./my-deck/dist/deck.pptx --json
+
+# 6. 生成 WPS 演示 100% 通用无缝循环电影动态 GIF 背景包（含 WebGL 2 光线步进分屏）
+python skills/agy-oil-slide/scripts/wps_motion_scenes.py --out-dir ./my-deck/assets/motion --json
+
+# 7. 自由 DIY 任意动态背景并烘焙为 WPS 通用动图（9 大引擎 / 6 种 3D 双世界混搭 / 自定义 GLSL）
+python skills/agy-oil-slide/scripts/diy_motion_studio.py --engine split-worlds --world-left desert-dunes --world-right deep-cosmos --split-x 0.50 --out ./my-deck/assets/motion/diy_split.gif --json
+python skills/agy-oil-slide/scripts/diy_motion_studio.py --engine custom-glsl --preset black-hole --color-a "#FF7A1A" --color-b "#2B5CFF" --out ./my-deck/assets/motion/diy_blackhole.gif --json
+```
+
+---
+
+## 插件目录结构
+
+```text
+agy-oil-slide/
+├── plugin.json                     # Antigravity 插件清单
+├── assets/
+│   ├── logo.svg                    # 插件矢量图标（深浅主题自适应）
+│   ├── showcase-overview.png       # 实拍 5 页总览样例
+│   └── showcase-parity.png         # 实拍 Ref vs HTML 还原对比
+├── rules/AGENTS.md                 # 插件常驻规则（轻量路由与审美守则）
+├── agents/
+│   ├── slide-researcher.md         # 品牌与事实调研子 Agent
+│   └── slide-coder.md              # 并行分页 HTML 还原子 Agent
+├── skills/agy-oil-slide/
+│   ├── SKILL.md                    # 核心工作流说明
+│   ├── references/                 # 视觉流派、提示词编译、设计基线与 Style Packs
+│   └── scripts/                    # 全部 Python/Node 工程脚本
+├── scripts/
+│   ├── install.ps1                 # Windows 一键安装脚本
+│   └── install.sh                  # macOS / Linux 一键安装脚本
+└── tests/test_agy_oil_slide.py     # 跨平台自动化单元测试
+```
+
+---
+
+## 致谢与开源协议
+
+本插件基于 [oil-oil/oil-slide](https://github.com/oil-oil/oil-slide)（MIT License）构建，保留原项目的核心视觉工作流、设计基线实验成果与脚本基础，并针对 Google Antigravity 生态与 Windows/跨平台体验进行了系统重构与功能扩展。
+
+采用 [MIT License](LICENSE) 开源发布。

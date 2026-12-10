@@ -1,0 +1,38 @@
+{
+  "id": "swiss-alabaster-ink",
+  "name": "瑞士冷白精密报告风",
+  "name_en": "Swiss Alabaster Consulting",
+  "category": "business / consulting / report / defense",
+  "polarity": "light",
+  "finale_dark_bg": "#0F172A",
+  "palette": {
+    "bg": "#F7F9FC",
+    "surface": "#FFFFFF",
+    "ink": "#111827",
+    "muted": "#526071",
+    "hairline": "#D4DCE6",
+    "accent": "#1D4ED8"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 500,
+    "body_weight": 400,
+    "kpi_weight": 700
+  },
+  "art_direction": {
+    "genre": "瑞士国际主义网格与概念色块静物",
+    "texture": "极清透冷白美术卡纸微齿感，拒绝发黄做旧",
+    "lighting": "清晰利落的冷白自然棚光与贴地柔影",
+    "accent_rule": "克莱因钴蓝仅用于最高优先级结论指标、柱图主柱与单条重点基准线"
+  },
+  "style_dna_zh": "瑞士国际主义网格与克制编辑视觉风：通透清冽的冷白美术纸底面，零发黄、零杂乱装饰；版面以严格左对齐、1px 极细水平账本线与大面积呼吸留白建立秩序，重点锚点页配以干净冷调平光概念静物或精密统计图表，唯一强调色为克莱因钴蓝。中文字形端正修长（轻至中等字重），传阅不讲也能一眼看懂。",
+  "style_dna_en": "Swiss international grid and restrained editorial visual style: crisp cool alabaster art-paper ground, strict left alignment, 1px horizontal ledger hairlines, generous breathing whitespace, paired with clean matte conceptual still-life or precision data charts on anchor slides. Cobalt blue is the sole accent. Slender light-to-medium sans-serif typography.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "light",
+    "bg": "#F7F9FC",
+    "ink": "#111827",
+    "accent": "#1D4ED8",
+    "motion": "none"
+  }
+}
