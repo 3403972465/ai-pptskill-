@@ -255,12 +255,13 @@ def run_doctor() -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check agy-oil-slide runtime dependencies.")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output.")
+    parser.add_argument("--no-fail", action="store_true", help="Always exit 0 (useful for informational CI steps).")
     args = parser.parse_args()
 
     report = run_doctor()
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 0 if report["core_ready"] else 1
+        return 0 if (args.no_fail or report["core_ready"]) else 1
 
     print("Oil Slide for Antigravity — Environment Doctor")
     print("=" * 64)
@@ -277,7 +278,7 @@ def main() -> int:
         print("Status: CORE READY (HTML & PPTX build ready; optional audit tools missing)")
     else:
         print("Status: ACTION NEEDED (install required dependencies above)")
-    return 0 if report["core_ready"] else 1
+    return 0 if (args.no_fail or report["core_ready"]) else 1
 
 
 if __name__ == "__main__":
