@@ -1275,7 +1275,7 @@ def add_native_textbox(
 
 MANIFEST_VERSION = 1
 _VALID_MANIFEST_ITEM_KINDS = frozenset(
-    {"box", "table", "transformed_visual", "gradient_box", "svg", "img", "text"}
+    {"box", "table", "chart", "transformed_visual", "gradient_box", "svg", "img", "text"}
 )
 
 
@@ -3714,6 +3714,7 @@ def _build_slide_from_extracted(
     counts = {
         "box": 0,
         "table": 0,
+        "chart": 0,
         "gradient_box": 0,
         "transformed": 0,
         "img": 0,
@@ -3791,6 +3792,29 @@ def _build_slide_from_extracted(
             if _emit_table_item(slide, item, font_profile=font_profile) is not None:
                 counts["table"] += 1
                 fg_emitted += 1
+        elif kind == "chart":
+            r = item["rect"]
+            spec = item.get("spec") or {}
+            try:
+                if str(Path(__file__).resolve().parent) not in sys.path:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import native_chart as _nc
+
+                if (
+                    _nc.add_native_pptx_chart(
+                        slide,
+                        px_emu(r["x"]),
+                        px_emu(r["y"]),
+                        px_emu(r["w"]),
+                        px_emu(r["h"]),
+                        spec,
+                    )
+                    is not None
+                ):
+                    counts["chart"] += 1
+                    fg_emitted += 1
+            except Exception:
+                pass
         elif kind == "transformed_visual":
             r = item["rect"]
             cid = str(item.get("captureId") or "")

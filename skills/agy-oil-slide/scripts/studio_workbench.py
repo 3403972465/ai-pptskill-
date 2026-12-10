@@ -34,6 +34,7 @@ VERIFY_DECK = SCRIPT_DIR / "verify_deck.py"
 STYLE_PACK_SCRIPT = SCRIPT_DIR / "style_pack.py"
 MOTION_BG_SCRIPT = SCRIPT_DIR / "generate_motion_bg.py"
 DIY_MOTION_SCRIPT = SCRIPT_DIR / "diy_motion_studio.py"
+STORY_GATE_SCRIPT = SCRIPT_DIR / "story_gate.py"
 
 SLIDE_FILE_RE = re.compile(r"^s(\d+)\.html$", re.IGNORECASE)
 SLIDE_META_RE = re.compile(r"<!--\s*slide:\s*(\{.*?\})\s*-->", re.DOTALL)
@@ -642,7 +643,9 @@ textarea.glsl-code { min-height: 148px; font-size: 11.5px; line-height: 1.45; re
       <button class="primary" onclick="exportPptx()">编译原生 .pptx（含审核）</button>
       <button onclick="exportPdf()">导出 .pdf（LibreOffice）</button>
       <button onclick="generateMotionVideo()">生成当前预设循环 .mp4 动态背景</button>
+      <button onclick="runStoryGate()">叙事与 PPTEval 质检（Ghost Deck）</button>
       <button onclick="runVerify()">运行快速 HTML 视觉核验</button>
+      <div id="storyGateBox" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;line-height:1.55;"></div>
     </div>
 
     <div class="status-bar" id="statusBar">Ready.</div>
@@ -699,7 +702,7 @@ function renderPacks() {
     card.className = "pack-card";
     const pal = p.palette || {};
     card.innerHTML = `
-      <div>
+      <div style="min-width:0;flex:1;">
         <div style="font-weight:500;">${p.name}</div>
         <div style="font-size:11px;color:var(--muted);">${p.id} · ${p.polarity}</div>
       </div>
@@ -707,8 +710,20 @@ function renderPacks() {
         <span class="swatch" style="background:${pal.bg || '#fff'}"></span>
         <span class="swatch" style="background:${pal.ink || '#000'}"></span>
         <span class="swatch" style="background:${pal.accent || '#e85324'}"></span>
-      </div>`;
+      </div>
+      <button style="padding:4px 8px;font-size:11px;" onclick="applyStylePack('${p.id}')">套用</button>`;
     host.appendChild(card);
+  }
+}
+
+async function applyStylePack(packId) {
+  setStatus(`Applying Style Pack '${packId}' & rebuilding...`);
+  const res = await api("/api/apply-style-pack", { pack_id: packId });
+  if (res.ok) {
+    setStatus(`Style Pack '${packId}' applied & rebuilt!`, true);
+    await loadState();
+  } else {
+    setStatus(`Style Pack failed: ${res.error}`);
   }
 }
 
@@ -1127,6 +1142,23 @@ async function runVerify() {
   setStatus(res.ok ? "HTML visual verification PASSED!" : `Verify issues: ${res.error}`, !!res.ok);
 }
 
+async function runStoryGate() {
+  setStatus("Running Storyline & PPTEval mechanical quality gate...");
+  const res = await api("/api/story-gate", {});
+  const box = document.getElementById("storyGateBox");
+  if (!res.ok) {
+    setStatus("Story gate error: " + (res.error || "failed"));
+    return;
+  }
+  const ev = res.ppteval || {};
+  const badge = res.passed ? '<span style="color:#22C55E;font-weight:600;">PASSED</span>' : '<span style="color:#F59E0B;font-weight:600;">NEEDS REVISION</span>';
+  const ghost = (res.ghost_deck || []).map(l => `<div style="color:var(--muted);">${l}</div>`).join("");
+  const warns = [...(res.issues || []), ...(res.warnings || [])].map(w => `<div style="color:#FCA5A5;margin-top:4px;">• ${w}</div>`).join("");
+  box.style.display = "block";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>PPTEval ${ev.overall}/100</strong>${badge}</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:8px;">Content ${ev.content} · Design ${ev.design} · Coherence ${ev.coherence}</div><div style="font-size:11px;margin-bottom:4px;color:var(--ink);">Ghost Deck 标题流：</div>${ghost}${warns}`;
+  setStatus(`PPTEval: ${ev.overall}/100 (${res.passed ? "PASSED" : "NEEDS REVISION"})`, !!res.passed);
+}
+
 window.addEventListener("keydown", e => {
   if (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT") return;
   if (e.key === "ArrowLeft") stepSlide(-1);
@@ -1366,6 +1398,46 @@ def make_handler(deck_dir: Path, csrf_token: str):
             if path == "/api/export-pdf":
                 ok, out, pdf_out = export_deck_pdf(deck_root)
                 self._send_json({"ok": ok, "out": pdf_out, "error": None if ok else out})
+                return
+
+            if path == "/api/apply-style-pack":
+                pack_id = str(data.get("pack_id") or "").strip()
+                if not pack_id or not STYLE_PACK_SCRIPT.is_file():
+                    self._send_json({"ok": False, "error": "Missing pack_id or style_pack.py"}, 400)
+                    return
+                env = dict(os.environ, PYTHONIOENCODING="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, str(STYLE_PACK_SCRIPT), "apply", pack_id, "--deck", str(deck_root), "--json"],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    env=env,
+                    timeout=30,
+                )
+                if proc.returncode != 0:
+                    self._send_json({"ok": False, "error": (proc.stderr or proc.stdout)[-400:]})
+                    return
+                ok, out = rebuild_deck_html(deck_root)
+                self._send_json({"ok": ok, "output": out, "error": None if ok else out})
+                return
+
+            if path == "/api/story-gate":
+                if not STORY_GATE_SCRIPT.is_file():
+                    self._send_json({"ok": False, "error": "story_gate.py not found"}, 500)
+                    return
+                env = dict(os.environ, PYTHONIOENCODING="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, str(STORY_GATE_SCRIPT), str(deck_root), "--json"],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    env=env,
+                    timeout=30,
+                )
+                try:
+                    self._send_json(json.loads(proc.stdout))
+                except Exception:
+                    self._send_json({"ok": False, "error": (proc.stderr or proc.stdout)[-400:]})
                 return
 
             if path == "/api/verify-html":

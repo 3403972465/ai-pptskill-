@@ -819,6 +819,22 @@
           continue;
         }
 
+        if (el.hasAttribute('data-pptx-chart') && isVisibleRect(r)) {
+          try {
+            const chartSpec = JSON.parse(el.getAttribute('data-pptx-chart') || '{}');
+            el.setAttribute('data-h2p-native-chart', '1');
+            pushItem({
+              kind: 'chart',
+              rect: r,
+              spec: chartSpec,
+              stackPath,
+              domOrder: ++domOrder,
+              motion,
+            }, stackInfo);
+            return;
+          } catch (_e) {}
+        }
+
         if (tag === 'TABLE' && isVisibleRect(r)) {
           const hasNestedMedia = Boolean(el.querySelector('table, svg, img, canvas'));
           const rowEls = Array.from(el.rows || []).filter((tr) => {
@@ -1471,6 +1487,7 @@
       if (!parentEl || isControlOrIgnored(parentEl)) continue;
       if (parentEl.closest('svg')) continue;
       if (parentEl.closest('table[data-h2p-native-table="1"]')) continue;
+      if (parentEl.closest('[data-h2p-native-chart="1"]')) continue;
       if (isHiddenTree(parentEl)) continue;
 
       const pcs = getComputedStyle(parentEl);

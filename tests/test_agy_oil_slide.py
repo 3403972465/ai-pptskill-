@@ -26,9 +26,12 @@ import generate_motion_bg  # noqa: E402
 import html_to_pptx  # noqa: E402
 import import_source  # noqa: E402
 import local_clean_plate  # noqa: E402
+import native_chart  # noqa: E402
 import stage_artifact_image  # noqa: E402
+import story_gate  # noqa: E402
 import studio_workbench  # noqa: E402
 import style_pack  # noqa: E402
+import template_dna  # noqa: E402
 import verify_deck  # noqa: E402
 import wps_motion_scenes  # noqa: E402
 
@@ -420,6 +423,93 @@ class TestDiyMotionStudio(unittest.TestCase):
             finally:
                 srv.shutdown()
                 srv.server_close()
+
+
+class TestV2EcosystemUpgrades(unittest.TestCase):
+    def test_template_dna_extracts_corporate_pptx_style_pack(self):
+        from pptx import Presentation
+        from pptx.dml.color import RGBColor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            tpl = tmp_dir / "AcmeCorp.pptx"
+            prs = Presentation()
+            prs.slide_width = 12192000
+            prs.slide_height = 6858000
+            s = prs.slides.add_slide(prs.slide_layouts[0])
+            s.background.fill.solid()
+            s.background.fill.fore_color.rgb = RGBColor(0x10, 0x18, 0x28)
+            prs.save(str(tpl))
+
+            dna = template_dna.extract_template_dna(tpl)
+            self.assertTrue(dna["ok"])
+            self.assertEqual(dna["canvas"]["ratio"], "16:9")
+            self.assertEqual(dna["polarity"], "dark")
+            self.assertEqual(dna["style_pack"]["palette"]["bg"], "#101828")
+            self.assertGreater(dna["layouts_count"], 0)
+
+    def test_story_gate_action_titles_and_ppteval_scoring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "deck"
+            (deck / "web" / "slides").mkdir(parents=True)
+            (deck / "web" / "slides" / "s01.html").write_text(
+                '<!-- slide: {"slide_number": 1, "polarity": "light"} -->\n<h1>每 3.6 个月能力翻倍</h1><p>2026 Q4 达到 40 小时自主任务。</p>',
+                encoding="utf-8",
+            )
+            (deck / "web" / "slides" / "s02.html").write_text(
+                '<!-- slide: {"slide_number": 2, "polarity": "dark"} -->\n<h1>背景</h1><p>这是一些泛泛的说明。</p>',
+                encoding="utf-8",
+            )
+            rep_strict = story_gate.audit_deck_story(deck, strict=True)
+            self.assertTrue(rep_strict["ok"])
+            self.assertFalse(rep_strict["passed"])
+            self.assertEqual(len(rep_strict["issues"]), 1)
+            self.assertIn("背景", rep_strict["issues"][0])
+            self.assertIn("overall", rep_strict["ppteval"])
+
+            # Fix slide 2 into a crisp action title -> gate passes!
+            (deck / "web" / "slides" / "s02.html").write_text(
+                '<!-- slide: {"slide_number": 2, "polarity": "dark"} -->\n<h1>偏离一度将在 100 万公里处放大至 17,450 公里</h1><p>对齐精度决定指数级结果差异。</p>',
+                encoding="utf-8",
+            )
+            rep_ok = story_gate.audit_deck_story(deck, strict=True)
+            self.assertTrue(rep_ok["passed"])
+            self.assertGreaterEqual(rep_ok["ppteval"]["overall"], 85.0)
+
+    def test_native_chart_dual_end_svg_and_ooxml_pptx(self):
+        from pptx import Presentation
+
+        spec = {
+            "type": "column",
+            "title": "自主任务时长演进",
+            "categories": ["2023", "2024", "2025", "2026 Q4"],
+            "series": [{"name": "小时", "values": [0.1, 1.2, 8.5, 40.0], "color": "#E5231B"}],
+            "unit": "h",
+        }
+        # 1. HTML hydration via deck_shell.py
+        chart_div = f'<div class="oil-chart" style="position:absolute;left:100px;top:240px;width:900px;height:460px;" data-pptx-chart=\'{json.dumps(spec, ensure_ascii=False)}\'></div>'
+        html_out = deck_shell.assemble_deck_html(
+            slides=[{"slide_number": 1, "bg": "#F7F7F5", "html": f"<h1>Chart</h1>\n{chart_div}"}],
+            theme={"title": "Chart Test"},
+            ratio="16:9",
+        )
+        self.assertIn("<svg ", html_out)
+        self.assertIn("自主任务时长演进", html_out)
+        self.assertIn("PRESENTER HUD (P)", html_out)
+
+        # 2. Genuine editable OOXML <c:chart> via python-pptx
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        gf = native_chart.add_native_pptx_chart(slide, 914400, 914400, 7315200, 4114800, spec)
+        self.assertIsNotNone(gf)
+        self.assertTrue(gf.has_chart)
+        with tempfile.TemporaryDirectory() as tmp:
+            out_p = Path(tmp) / "chart.pptx"
+            prs.save(str(out_p))
+            with zipfile.ZipFile(out_p) as zf:
+                chart_xmls = [n for n in zf.namelist() if n.startswith("ppt/charts/chart")]
+                self.assertEqual(len(chart_xmls), 1)
+                self.assertIn("自主任务时长演进", zf.read(chart_xmls[0]).decode("utf-8"))
 
 
 if __name__ == "__main__":

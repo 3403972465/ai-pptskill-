@@ -54,7 +54,11 @@
 | **Windows 轻字重映射** | CSS 字体栈易误选 macOS 专属 `Hiragino Sans GB` | `html_to_pptx.py` 自动跳过非 macOS 平台的苹果字体，优先映射 `Noto Sans SC` / `Microsoft YaHei Light`，保住纤细高级感 |
 | **去字净板与配额保护** | 全部依赖 AI 重绘净板，耗配额且易漂移 | 新增 **`local_clean_plate.py`**：文字在安静区时 0.2s 本地无缝纹理平铺去字，零配额、0.0 ΔE、零几何漂移 |
 | **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 7 套高审美 **Style Packs**（含苹果风与 *The Last Boring Slide* 瑞士编辑动态风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
-| **WPS / 跨平台动态特效** | 静态底图 + 基础淡入 | `html_to_pptx.py` 自动保留多帧动图 `<p:pic>` 防冻结 + 全套 WPS 原生转场（`zoom`/`split`/`wipe`/`uncover`/`push`/`morph`）+ `wps_motion_scenes.py`（WebGL 2 无缝循环 GIF 电影底板）与 `generate_motion_bg.py`（苹果流体 `.mp4`） |
+| **WPS / 跨平台动态特效** | 静态底图 + 基础淡入 | `html_to_pptx.py` 自动保留多帧动图 `<p:pic>` 防冻结 + 全套标准 ECMA-376 原生转场（`zoom`/`split`/`wipe`/`pull`/`push`/`morph`）+ 9 引擎 WebGL 2 `diy_motion_studio.py` |
+| **企业母版 DNA 提取** | 无 | 借鉴 `agent-slides` / `PPTAgent`：新增 **`template_dna.py`**，自动解析任意 `.pptx` 企业/高校母版的主题色、字体与占位区，一键沉淀为 Style Pack |
+| **叙事与 PPTEval 质检** | 仅像素核验 | 借鉴 `Mck-ppt-design-skill` / `academic-pptx-skill` / `PPTAgent`：新增 **`story_gate.py`**，机械校验 Ghost Deck 行动标题、字词密度与三维 PPTEval 评分 |
+| **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & `Presenton`：新增 **`native_chart.py`**（`data-pptx-chart`），HTML 呈瑞士 SVG，PPTX 自动编译为可双击改数据的原生 `<c:chart>` |
+| **演讲者模式（Presenter HUD）** | 仅翻页键 | 借鉴 `Slidev` / `frontend-slides`：网页版按 **`P`** 键呼出演讲者计时器与下一页预览；工作台支持一键切换 Style Pack 实时试妆 |
 | **本地预览工作台** | 仅媒体槽位填图 | 新增零依赖瑞士暗调 **`studio_workbench.py`**：胶片导览、Ref vs HTML 实时对照、改文案/演讲备注/动效、一键导出 PPTX & PDF |
 | **环境自检** | 手动排查依赖 | 新增 **`doctor.py`**：一键检查 Python、Playwright、Chromium、LibreOffice、`pypdfium2`、Node 与中文字体 |
 
@@ -131,6 +135,12 @@ python skills/agy-oil-slide/scripts/wps_motion_scenes.py --out-dir ./my-deck/ass
 # 7. 自由 DIY 任意动态背景并烘焙为 WPS 通用动图（9 大引擎 / 6 种 3D 双世界混搭 / 自定义 GLSL）
 python skills/agy-oil-slide/scripts/diy_motion_studio.py --engine split-worlds --world-left desert-dunes --world-right deep-cosmos --split-x 0.50 --out ./my-deck/assets/motion/diy_split.gif --json
 python skills/agy-oil-slide/scripts/diy_motion_studio.py --engine custom-glsl --preset black-hole --color-a "#FF7A1A" --color-b "#2B5CFF" --out ./my-deck/assets/motion/diy_blackhole.gif --json
+
+# 8. 从任意企业/高校 .pptx 模板提取品牌 DNA 并保存为可复用 Style Pack
+python skills/agy-oil-slide/scripts/template_dna.py ./company-template.pptx --save-pack ./my-brand-pack.json --json
+
+# 9. 运行 Ghost Deck 结论标题检查 + 麦肯锡/学术密度门禁 + PPTEval 三维评分
+python skills/agy-oil-slide/scripts/story_gate.py ./my-deck --json
 ```
 
 ---

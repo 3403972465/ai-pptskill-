@@ -1,8 +1,8 @@
 {
   "name": "agy-oil-slide",
   "displayName": "Oil Slide for Antigravity",
-  "version": "1.1.0",
-  "description": "Studio-grade presentation and visual card engine tailored for Antigravity: interactive scoping, browser brand audits, multi-direction visual plates, zero-quota local clean plates, reusable Style Packs, live WebGL 2 DIY Motion Studio, WPS-universal animated PPTX, and verified native HTML/PPTX delivery.",
+  "version": "2.0.0",
+  "description": "Next-gen presentation and visual card engine for Antigravity: corporate PPTX template DNA extraction, McKinsey/PPTEval storyline gate, native editable Office charts, Slidev-style Presenter HUD, live WebGL 2 DIY Motion Studio, WPS-universal animated PPTX, and verified dual-end HTML/PPTX delivery.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "帮我做一套 6 页的 16:9 产品或科普演示 PPT，导出可编辑 PPTX 和网页版",

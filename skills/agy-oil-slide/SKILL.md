@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 
@@ -57,8 +57,13 @@ python <skill>/scripts/doctor.py
   - **WPS 演示 100% 通用动态 PPTX 与自由 DIY 工坊**：优先选用 `last-boring-editorial` 风格包配合 `scripts/wps_motion_scenes.py` 或自由参数化引擎 **`scripts/diy_motion_studio.py`**（支持 9 大零缝循环引擎：瑞士几何焦点、苹果流光极光、平流层云海、落日波光海面、嵌套画框递归、光影靶心扫描、6 种 3D 世界自由混搭的 WebGL 双世界分屏、精密脉冲网格，以及支持黑洞/水墨/液态钛/等高线/雨夜模板与任意自定义代码的 **GLSL 着色器工坊**）。用户亦可在 `studio_workbench.py` 的「**动态 DIY**」标签中实时 60fps 调色、混搭世界、编辑 GLSL，一键烘焙为 WPS 动图并应用到当前页与导出 `.pptx`。`html_to_pptx.py` 自动以全出血底层 `<p:pic>` 保留动图循环并支持全套标准 ECMA-376 原生转场（`fade`/`push`/`zoom`/`split`/`wipe`/`pull`/`morph`）。
 
 ### 门禁 3：多源真实素材优先与旧稿翻新
-- **旧 PPT 翻新**：先跑 `scripts/extract_pptx.py` 拆出文字、表格、演讲备注与嵌入原图到 `assets/media/` 复用。
+- **旧 PPT 翻新与企业母版 DNA 提取**：
+  - 拆解旧稿内容：先跑 `scripts/extract_pptx.py` 拆出文字、表格、演讲备注与嵌入原图到 `assets/media/` 复用。
+  - **提取公司/学校专属 `.pptx` 母版 DNA（借鉴 `agent-slides` & `PPTAgent`）**：运行 `python <skill>/scripts/template_dna.py company-template.pptx --save-pack references/style-packs/my-brand.json --json`，自动解析 `clrScheme` 主题色、`fontScheme` 字体与母版占位符区域，一键沉淀为可复用 Style Pack！
 - **文档直转 PPT（MD / TXT / HTML / DOCX / PDF）**：先跑 `scripts/import_source.py <file> --out brief.json --json`，自动提取标题层级、要点、表格与真实数据指标，不丢失任何原始数字。
+- **原生双端可编辑数据图表（借鉴 Anthropic pptx skill & Presenton）**：在 `sNN.html` 中直接写 `<div class="oil-chart" data-pptx-chart='{"type":"column|bar|line|doughnut|pie","title":"...","categories":[...],"series":[...]}'></div>`，`deck_shell.py` 自动渲染瑞士编辑风 SVG，`html_to_pptx.py` 自动编译为 **WPS/PowerPoint 可双击改数的原生 `<c:chart>` 图表**！
+- **叙事结构与 PPTEval 机械质检门禁（借鉴 McKinsey & PPTAgent）**：组装完单页后运行 `python <skill>/scripts/story_gate.py <deck_dir> --json`，自动跑 Ghost Deck 结论标题检查、单页字词密度预算、版式节奏多样性与 Content/Design/Coherence 三维 PPTEval 评分。
+- **内置演讲者控制台（借鉴 Slidev）**：打开导出的 `web/index.html` 按 **`P`** 键即可呼出瑞士暗调 Presenter HUD（实时计时器、当前页与下一页标题预览，自动在核验截图与打印模式隐藏）。
 - **真实产品截图智能留位**：有真实图直接入画；需展示自家软件界面但暂未提供截图时，阶段一留素净圆角画板（零假界面/假仪表盘），阶段二写标准 `data-media-slot`，交付后可用 `scripts/fill_media_slot.py` 或 `scripts/studio_workbench.py` 本地填图重编。
 
 ### 门禁 4：Antigravity 原生生图与落盘接管
@@ -128,6 +133,9 @@ python <skill>/scripts/studio_workbench.py <deck_dir>
 | `generate_motion_bg.py` | 本地零配额生成无缝循环苹果流体光影 `.mp4` 动态背景并可选嵌入 `.pptx` 底层 |
 | `wps_motion_scenes.py` | 本地零配额生成 WPS/PPT/Keynote 100% 通用无缝循环动态 GIF 电影底板（含 WebGL 2 GLSL 光线步进分屏） |
 | `diy_motion_studio.py` | 9 引擎参数化 + 自定义 GLSL 着色器 WPS 无缝循环动图 DIY 烘焙器（支持 CLI/JSON 配方与工作台 60fps 实时预览） |
+| `template_dna.py` | 解析任意企业/高校 `.pptx` 母版的主题色板、字体与占位符空间契约，一键沉淀为 Style Pack |
+| `story_gate.py` | 麦肯锡 Ghost Deck 结论标题检查、字词密度预算、版式多样性与 PPTEval 三维质量评分门禁 |
+| `native_chart.py` | 双端原生数据图表引擎：`data-pptx-chart` → HTML 瑞士 SVG + WPS/PowerPoint 可双击编辑 `<c:chart>` |
 | `brand_ref.py` / `extract_pptx.py` / `prepare_plate.py` | 品牌参考卡、旧 PPT 拆解、参考图压缩与总览拼图 |
 | `asset_sheet.py` / `crop_asset.py` / `measure_slide_layout.py` | 透底素材切片、坐标裁切与像素骨架量测 |
 | `deck_shell.py` / `html_to_pptx.py` / `verify_deck.py` | 分片 HTML 壳组装、原生 `.pptx` 编译（Windows 字体映射增强）与双端视觉核验 |

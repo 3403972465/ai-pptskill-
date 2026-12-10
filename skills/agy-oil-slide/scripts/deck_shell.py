@@ -754,6 +754,45 @@ class _VisibleTextExtractor(HTMLParser):
             self.chunks.append(data)
 
 
+_CHART_TAG_RE = re.compile(
+    r"(<(?P<tag>div|section|figure)\b[^>]*\bdata-pptx-chart\s*=\s*(?P<q>['\"])(?P<json>.*?)(?P=q)[^>]*>)(?P<body>.*?)(</(?P=tag)>)",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def _hydrate_native_charts(slide_html: str) -> str:
+    """Hydrate empty [data-pptx-chart] containers with crisp Swiss-editorial inline SVG."""
+    if "data-pptx-chart" not in slide_html:
+        return slide_html
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import native_chart as _nc
+    except Exception:
+        return slide_html
+
+    def _repl(m: re.Match[str]) -> str:
+        body = (m.group("body") or "").strip()
+        if "<svg" in body.lower():
+            return m.group(0)
+        raw_json = html_lib.unescape(m.group("json"))
+        try:
+            spec = json.loads(raw_json)
+        except Exception:
+            return m.group(0)
+        # Try inferring explicit width/height from inline style for crisp SVG viewBox
+        open_tag = m.group(1)
+        mw = re.search(r"\bwidth\s*:\s*(\d+)px", open_tag, re.IGNORECASE)
+        mh = re.search(r"\bheight\s*:\s*(\d+)px", open_tag, re.IGNORECASE)
+        cw = int(mw.group(1)) if mw else 860
+        ch = int(mh.group(1)) if mh else 440
+        svg = _nc.render_chart_svg(spec, width=cw, height=ch)
+        return f"{open_tag}{svg}{m.group(6)}"
+
+    return _CHART_TAG_RE.sub(_repl, slide_html)
+
+
 def _extract_visible_html_text(raw_html: str) -> str:
     parser = _VisibleTextExtractor()
     parser.feed(raw_html)
@@ -959,7 +998,7 @@ def assemble_deck_html(
             except (TypeError, ValueError):
                 slide_transition_dur = None
         slide_css = (slide.get("css") or "").strip()
-        slide_html = (slide.get("html") or "").strip()
+        slide_html = _hydrate_native_charts((slide.get("html") or "").strip())
 
         if slide_css:
             scoped_css = scope_slide_css(slide_css, pos)
@@ -2226,8 +2265,60 @@ def assemble_deck_html(
         }} else if (/^[1-9]$/.test(e.key)) {{
           const n = parseInt(e.key, 10) - 1;
           if (n < total) goTo(n);
+        }} else if (e.key === 'p' || e.key === 'P') {{
+          e.preventDefault();
+          togglePresenterHud();
         }}
       }});
+
+      // Built-in Presenter Console (Press P — inspired by Slidev, hidden in capture/print)
+      let presenterEl = null;
+      let presenterStart = Date.now();
+      let presenterPaused = false;
+      let presenterElapsed = 0;
+      let presenterTimer = null;
+      function _slideHeading(idx) {{
+        if (idx < 0 || idx >= total) return '— (End of Deck)';
+        const h = slides[idx].querySelector('h1, h2');
+        return h ? h.textContent.trim().replace(/\\s+/g, ' ').slice(0, 48) : `Slide ${{idx + 1}}`;
+      }}
+      function updatePresenterHud() {{
+        if (!presenterEl || presenterEl.style.display === 'none') return;
+        const sec = Math.floor((presenterPaused ? presenterElapsed : (presenterElapsed + (Date.now() - presenterStart))) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        const now = new Date();
+        const clk = `${{String(now.getHours()).padStart(2, '0')}}:${{String(now.getMinutes()).padStart(2, '0')}}`;
+        const tEl = presenterEl.querySelector('[data-p-time]');
+        const cEl = presenterEl.querySelector('[data-p-cur]');
+        const nEl = presenterEl.querySelector('[data-p-next]');
+        if (tEl) tEl.textContent = `${{mm}}:${{ss}}  ·  ${{clk}}`;
+        if (cEl) cEl.textContent = `${{String(currentIndex + 1).padStart(2, '0')}} / ${{String(total).padStart(2, '0')}} — ${{_slideHeading(currentIndex)}}`;
+        if (nEl) nEl.textContent = `Next: ${{_slideHeading(currentIndex + 1)}}`;
+      }}
+      function togglePresenterHud() {{
+        if (document.body.classList.contains('capture-mode') || document.body.classList.contains('studio-embed')) return;
+        if (!presenterEl) {{
+          presenterEl = document.createElement('div');
+          presenterEl.className = 'deck-controls';
+          presenterEl.setAttribute('data-export-ignore', '1');
+          presenterEl.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9999;width:360px;background:rgba(14,20,28,0.92);color:#EEF2F7;border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif;font-size:12px;box-shadow:0 18px 48px rgba(0,0,0,0.45);backdrop-filter:blur(10px);';
+          presenterEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;">PRESENTER HUD (P)</span><strong data-p-time style="font-family:Consolas,monospace;color:#FF7A45;font-size:13px;">00:00</strong></div><div data-p-cur style="font-weight:500;margin-bottom:4px;color:#F8FAFC;"></div><div data-p-next style="color:#94A3B8;margin-bottom:10px;"></div><div style="display:flex;gap:6px;"><button data-p-pause style="flex:1;padding:4px 8px;border-radius:5px;border:1px solid #334155;background:#1E293B;color:#EEF2F7;cursor:pointer;font-size:11px;">暂停计时</button><button data-p-reset style="flex:1;padding:4px 8px;border-radius:5px;border:1px solid #334155;background:#1E293B;color:#EEF2F7;cursor:pointer;font-size:11px;">重置</button><button data-p-close style="padding:4px 8px;border-radius:5px;border:1px solid #334155;background:#1E293B;color:#94A3B8;cursor:pointer;font-size:11px;">关闭</button></div>';
+          document.body.appendChild(presenterEl);
+          presenterEl.querySelector('[data-p-pause]').onclick = () => {{
+            if (!presenterPaused) {{ presenterElapsed += Date.now() - presenterStart; presenterPaused = true; presenterEl.querySelector('[data-p-pause]').textContent = '继续计时'; }}
+            else {{ presenterStart = Date.now(); presenterPaused = false; presenterEl.querySelector('[data-p-pause]').textContent = '暂停计时'; }}
+            updatePresenterHud();
+          }};
+          presenterEl.querySelector('[data-p-reset]').onclick = () => {{ presenterElapsed = 0; presenterStart = Date.now(); updatePresenterHud(); }};
+          presenterEl.querySelector('[data-p-close]').onclick = () => {{ presenterEl.style.display = 'none'; }};
+          presenterTimer = setInterval(updatePresenterHud, 500);
+          updatePresenterHud();
+        }} else {{
+          presenterEl.style.display = presenterEl.style.display === 'none' ? 'block' : 'none';
+          updatePresenterHud();
+        }}
+      }}
 
       document.addEventListener('click', (e) => {{
         if (Date.now() - lastSwipeAt < 350) return;
