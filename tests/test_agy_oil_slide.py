@@ -19,7 +19,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "skills" / "agy-oil-slide" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-import cinema_3d_deck  # noqa: E402
+import cinema_3d_deck
+import figure_restyle
+import verify_deck  # noqa: E402
 import dachuang_components  # noqa: E402
 import deck_shell  # noqa: E402
 import diy_motion_studio  # noqa: E402
@@ -801,6 +803,75 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
             compiled = cinema_3d_deck.compile_cinema_3d_html(spec, base_dir=td)
             self.assertIn("data:image/png;base64,", compiled)
             self.assertIn("hero_image_uri", compiled)
+
+    def test_v31_rigor_gates_dark_restyle_projection_readability_and_hardening(self):
+        from PIL import Image
+
+        # 1. cinema_3d_deck v3.1.0 scene types + defense-room hardening + zero Songti fallback
+        self.assertGreaterEqual(len(cinema_3d_deck.SCENE_TYPES), 14)
+        for st in ("literature-matrix", "geometry-wireframe", "roadmap-flow", "dark-figure-stage", "team-gantt"):
+            self.assertIn(st, cinema_3d_deck.SCENE_TYPES)
+        demo = cinema_3d_deck.build_demo_spec()
+        html_out = cinema_3d_deck.compile_cinema_3d_html(demo)
+        self.assertIn("fmtVal(", html_out)
+        self.assertIn("drawCanvas2DBackdrop", html_out)
+        self.assertIn("LITE_MODE", html_out)
+        self.assertIn("blackout-curtain", html_out)
+        self.assertIn("Q 专家备答", html_out)
+        self.assertIn("hotspot_bias", html_out)
+
+        # 2. E1 / E2 / E3 / E5 story_gate.audit_cinema_spec catches hype, timeline contradiction, & red misuse
+        bad_spec = {
+            "scenes": [
+                {
+                    "id": "s1",
+                    "scene_type": "optical-tower",
+                    "bars": [{"label": "Opt", "value": 85.6, "highlight": True}],
+                    "beats": [
+                        {
+                            "headline": "首次全闭环一举拉升至 0.00% 返熔",
+                            "kpis": [
+                                {"label": "M1–M6（已完成）", "value": "81.7%", "sub": "误差降幅", "color": "#E8453C"},
+                            ],
+                        }
+                    ],
+                }
+            ]
+        }
+        rep_bad = story_gate.audit_cinema_spec(bad_spec, profile="srtp")
+        self.assertFalse(rep_bad["passed"])
+        self.assertGreaterEqual(len(rep_bad["absolute_claims"]), 2)
+        self.assertGreaterEqual(len(rep_bad["color_conflicts"]), 1)
+        self.assertEqual(rep_bad["untagged_sim_bars"], 1)
+
+        # 3. E8 figure_restyle crop & dark-adapt work cleanly on raster figures
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src = td / "white_plot.png"
+            im = Image.new("RGB", (400, 200), (255, 255, 255))
+            im.save(src, format="PNG")
+            cropped = td / "crop.png"
+            dark = td / "dark.png"
+            r_crop = figure_restyle.crop_panel(src, cropped, (0.25, 0.0, 0.75, 1.0))
+            self.assertTrue(r_crop["ok"])
+            self.assertEqual(r_crop["crop_size"], [200, 200])
+            r_dark = figure_restyle.restyle_white_figure_dark(src, dark)
+            self.assertTrue(r_dark["ok"])
+            with Image.open(dark) as dm:
+                px = dm.getpixel((10, 10))
+                self.assertLess(max(px), 40)
+
+            # 4. E10 verify_deck.audit_projection_readability catches sub-12px fonts and passes >=12px HTML
+            ok_html = td / "ok.html"
+            ok_html.write_text(html_out, encoding="utf-8")
+            rd_ok = verify_deck.audit_projection_readability(ok_html, min_font_px=12.0)
+            self.assertTrue(rd_ok["ok"], f"Unexpected sub-12px hits: {rd_ok['samples']}")
+
+            bad_html = td / "tiny.html"
+            bad_html.write_text("<div style='font-size:8px'>tiny</div>", encoding="utf-8")
+            rd_bad = verify_deck.audit_projection_readability(bad_html, min_font_px=12.0)
+            self.assertFalse(rd_bad["ok"])
+            self.assertEqual(rd_bad["violations"], 1)
 
 
 if __name__ == "__main__":

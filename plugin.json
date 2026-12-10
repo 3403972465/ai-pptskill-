@@ -1,8 +1,8 @@
 {
   "name": "agy-oil-slide",
   "displayName": "Oil Slide for Antigravity",
-  "version": "3.0.0",
-  "description": "Cinema-grade 3D interactive HTML & Apple Keynote x Scientific PPTX presentation engine for Antigravity: single-file zero-CDN 60fps WebGL2/3D Cinema Deck compiler (cinema_3d_deck.py with boring-slide shatter, live CFD particle flow, mouse-draggable dual-world comparison & Q&A armor drawer), automated 2K studio plate safe-zone auditor (plate_safezone.py), de-boxified Swiss/Apple editorial components, anti-box-fatigue storyline gate, zero-shadow OOXML hygiene, 11-engine dither-free DIY Motion Studio, zero-PII audit, and verified dual-end delivery.",
+  "version": "3.1.0",
+  "description": "Cinema-grade 3D interactive HTML & Apple Keynote x Scientific PPTX presentation engine for Antigravity: single-file zero-CDN 60fps WebGL2/3D Cinema Deck compiler (cinema_3d_deck.py v3.1 with 14 scenes including cylindrical geometry-wireframe, Swiss literature-matrix, M1-M12 team-gantt, upper-biased radial-flux-eds, WebGL2->Canvas2D auto-fallback, ?lite=1 low-spec mode, auto-hide HUD, clicker-safe Q-key Q&A armor & B-key blackout), dark-stage figure restyler (figure_restyle.py), SRTP/academic rigor & semantic-color gates (story_gate.py E1/E2/E3/E5), projection readability auditor (verify_deck.py E10), 2K studio plate safe-zone auditor, and verified dual-end PPTX delivery.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "帮我做一套 6 页的 16:9 产品或科普演示 PPT，导出可编辑 PPTX 和网页版",

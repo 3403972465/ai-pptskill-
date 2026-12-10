@@ -148,8 +148,14 @@ python skills/agy-oil-slide/scripts/diy_motion_studio.py --engine custom-glsl --
 # 8. 从任意企业/高校 .pptx 模板提取品牌 DNA 并保存为可复用 Style Pack
 python skills/agy-oil-slide/scripts/template_dna.py ./company-template.pptx --save-pack ./my-brand-pack.json --json
 
-# 9. 运行 Ghost Deck 结论标题检查 + 麦肯锡/学术密度门禁 + PPTEval 三维评分
-python skills/agy-oil-slide/scripts/story_gate.py ./my-deck --json
+# 9. 运行 Ghost Deck 结论标题检查 + 麦肯锡/学术严谨性门禁（E1/E2/E3/E5）+ PPTEval 三维评分
+python skills/agy-oil-slide/scripts/story_gate.py ./my-deck --profile srtp --json
+
+# 10. 编译零 CDN 离线 60fps 3D 交互电影版单文件 HTML（v3.1.0：14 场景、WebGL2→Canvas2D 自动降级、?lite=1、Q 键备答 / B 键黑屏）
+python skills/agy-oil-slide/scripts/cinema_3d_deck.py --demo --out ./demo_3d_cinema.html
+
+# 11. 科研论文图暗场适配与单面板裁剪（v3.1.0 E8：杜绝白底多图刺眼与投影字小）
+python skills/agy-oil-slide/scripts/figure_restyle.py dark-adapt --in ./white_plot.png --out ./dark_plot.png
 ```
 
 ---

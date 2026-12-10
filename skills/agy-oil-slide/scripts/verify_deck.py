@@ -3575,5 +3575,28 @@ def main() -> int:
     return 0 if all_ok else 1
 
 
+def audit_projection_readability(html_path: Path, *, min_font_px: float = 12.0) -> dict[str, Any]:
+    """E10: Static + CSS-rule projection readability check at 1080p logical scale.
+
+    Flags inline styles or CSS rules defining font-size below `min_font_px` (hard to read
+    from the back row of lecture halls when projected on 1080p / 4:3 screens).
+    """
+    if not html_path.is_file():
+        return {"ok": False, "error": f"HTML not found: {html_path}"}
+    raw = html_path.read_text(encoding="utf-8", errors="replace")
+    small_hits: list[dict[str, Any]] = []
+    for m in re.finditer(r"font-size\s*:\s*(\d+(?:\.\d+)?)\s*px", raw, re.IGNORECASE):
+        px = float(m.group(1))
+        if px < min_font_px:
+            ctx = raw[max(0, m.start() - 40):m.end() + 24].replace("\n", " ").strip()
+            small_hits.append({"font_px": px, "snippet": ctx})
+    return {
+        "ok": len(small_hits) == 0,
+        "min_font_px": min_font_px,
+        "violations": len(small_hits),
+        "samples": small_hits[:10],
+    }
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

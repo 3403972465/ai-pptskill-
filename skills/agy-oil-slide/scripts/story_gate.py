@@ -107,12 +107,103 @@ DACHUANG_PILLARS: dict[str, tuple[str, tuple[str, ...]]] = {
     "team_growth": ("学生主体成长与团队价值", ("团队", "成员", "调研", "导师", "成长", "规划", "里程碑", "社会价值", "双碳", "减碳")),
 }
 
+# Absolute / promotional claims flagged by E2 Academic Rigor Guard
+ABSOLUTE_CLAIMS_RE = re.compile(
+    r"(?:0\.00%|首次(?:全闭环|实现|提出|突破)|一举拉升|彻底斩断|彻底终结|骤降|完全消除|零缺陷|绝对安全|100%完美)",
+    re.IGNORECASE,
+)
+
+# Proposal-framed timeline contradiction check (E1): claiming M1-M6 already done in a proposal!
+PROPOSAL_TIMELINE_BUG_RE = re.compile(
+    r"(?:M1[–\-~]M[456]\s*[（(]?已完成|终稿就绪|已完备.*SCI|SCI\s*定稿就绪)",
+    re.IGNORECASE,
+)
+
+# Positive metric terms that should never be styled with problem-red (#E8453C / #DC2626) (E5)
+POSITIVE_METRIC_RE = re.compile(r"(?:降幅|压缩|致密|达标|安全|通过|提升|精校|闭合)")
+NEGATIVE_CONTEXT_RE = re.compile(r"(?:反常|跑锌|反跌|返熔|过热|失灵|风险|偏差|痛点|局限)")
+PROBLEM_RED_HEX = {"#e8453c", "#dc2626", "#ef4444", "#b91c1c", "#ff3b30"}
+
+
+def audit_cinema_spec(spec: dict[str, Any], *, profile: str = "srtp") -> dict[str, Any]:
+    """Audit a cinema_3d_deck JSON spec for E1 (proposal framing), E2 (absolute claims),
+    E3 (source tagging), and E5 (semantic color consistency)."""
+    scenes = spec.get("scenes") or []
+    text_chunks: list[str] = []
+    warnings: list[str] = []
+    issues: list[str] = []
+    absolute_hits: list[str] = []
+    color_conflicts: list[str] = []
+    untagged_sim_bars = 0
+
+    def _collect(obj: Any) -> None:
+        if isinstance(obj, str):
+            text_chunks.append(obj)
+        elif isinstance(obj, list):
+            for x in obj:
+                _collect(x)
+        elif isinstance(obj, dict):
+            # Check E5 semantic color misuse on KPI dicts
+            if "label" in obj and "value" in obj and "color" in obj:
+                col = str(obj.get("color") or "").strip().lower()
+                blob = f"{obj.get('label', '')} {obj.get('value', '')} {obj.get('sub', '')}"
+                if col in PROBLEM_RED_HEX and POSITIVE_METRIC_RE.search(blob) and not NEGATIVE_CONTEXT_RE.search(blob):
+                    color_conflicts.append(f"正向指标误用警示红 ({col}): {obj.get('label')} = {obj.get('value')}")
+            # Check E3 source tag on highlighted bars
+            if "bars" in obj and isinstance(obj["bars"], list):
+                nonlocal untagged_sim_bars
+                for b in obj["bars"]:
+                    if isinstance(b, dict) and b.get("highlight") and not b.get("source"):
+                        untagged_sim_bars += 1
+            for k, v in obj.items():
+                if k not in ("notes", "qa_hint", "image_uri", "hero_image_uri"):
+                    _collect(v)
+
+    _collect(scenes)
+    corpus = "\n".join(text_chunks)
+
+    for m in ABSOLUTE_CLAIMS_RE.finditer(corpus):
+        tok = m.group(0)
+        if tok not in absolute_hits:
+            absolute_hits.append(tok)
+    if absolute_hits:
+        warnings.append(f"[E2 学术严谨性] 检测到绝对化/宣传腔表述 {absolute_hits}，建议改为中性量化措辞（如 '模型分辨率内无返熔'、'据检索尚未见'）。")
+
+    if profile == "srtp":
+        m_tl = PROPOSAL_TIMELINE_BUG_RE.search(corpus)
+        if m_tl:
+            issues.append(f"[E1 立项/结题边界] 检测到结题化时间线表述 '{m_tl.group(0)}'，立项答辩应明确区分前期基础（M0）与立项后 M1–M12 计划。")
+        missing_pillars: list[str] = []
+        for _key, (label, kws) in SRTP_PILLARS.items():
+            if not any(kw.lower() in corpus.lower() for kw in kws):
+                missing_pillars.append(label)
+        if missing_pillars:
+            issues.append(f"[E1 SRTP 必答板块缺失] 缺少：{', '.join(missing_pillars)}")
+
+    if untagged_sim_bars:
+        warnings.append(f"[E3 数据来源标注] 有 {untagged_sim_bars} 根高亮柱状图未标注 source (exp/sim/lit)，易混淆实测与预测。")
+    for cc in color_conflicts:
+        warnings.append(f"[E5 语义色板冲突] {cc}")
+
+    return {
+        "ok": True,
+        "passed": len(issues) == 0,
+        "profile": profile,
+        "scene_count": len(scenes),
+        "absolute_claims": absolute_hits,
+        "color_conflicts": color_conflicts,
+        "untagged_sim_bars": untagged_sim_bars,
+        "issues": issues,
+        "warnings": warnings,
+    }
+
+
 # 6 core faculty-scored pillars for University SRTP / Research Proposal Defense
 SRTP_PILLARS: dict[str, tuple[str, tuple[str, ...]]] = {
     "scientific_value": ("立项依据与科学价值", ("痛点", "瓶颈", "双碳", "绿色", "资源化", "意义", "矛盾", "反常", "科学问题")),
     "literature_gap": ("国内外现状与研究空白", ("国内外", "文献", "研究现状", "割裂", "局限", "空白", "对标", "对比")),
     "tech_route": ("研究内容与整体技术路线", ("技术路线", "方案", "耦合", "建模", "流程", "架构", "方法", "关键问题")),
-    "innovation_prelim": ("核心创新点与前期预研基础", ("创新", "突破", "首次", "前置", "预研", "实测", "验证", "软件", "误差")),
+    "innovation_prelim": ("核心创新点与前期预研基础", ("创新", "突破", "前置", "前期", "预研", "实测", "验证", "误差")),
     "feasibility_risk": ("可行性、风险与应对预案", ("可行", "平台", "超算", "数据", "风险", "预案", "补测", "校准", "安全")),
     "team_budget_outcomes": ("本科生分工、进度与经费预期", ("分工", "团队", "导师", "进度", "阶段", "经费", "预算", "成果", "论文", "软著")),
 }
@@ -281,6 +372,15 @@ def audit_deck_story(
             if not hit:
                 missing_labels.append(label)
                 issues.append(f"{pillar_label}：{label}（评委核心打分点，请补充对应页面或证据）。")
+
+        # E2 Academic rigor guard on slide decks too
+        abs_hits = sorted(set(ABSOLUTE_CLAIMS_RE.findall(corpus)))
+        if abs_hits:
+            warnings.append(f"[E2 学术严谨性] 检测到绝对化/宣传腔表述 {abs_hits}，建议改为中性量化措辞。")
+        if profile == "srtp":
+            m_tl = PROPOSAL_TIMELINE_BUG_RE.search(corpus)
+            if m_tl:
+                warnings.append(f"[E1 立项/结题边界] 检测到结题化表述 '{m_tl.group(0)}'，请确保立项计划与前期基础（M0）界线清晰。")
 
         if chart_count == 0:
             warnings.append("答辩演示建议至少包含 1 个原生可编辑数据图表（data-pptx-chart，如痛点对比或经费分布）。")

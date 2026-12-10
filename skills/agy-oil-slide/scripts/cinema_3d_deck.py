@@ -1,27 +1,36 @@
 #!/usr/bin/env python3
-"""Interactive 60fps Single-File 3D Cinema Presentation Engine for agy-oil-slide v3.0.0.
+"""Interactive 60fps Single-File 3D Cinema Presentation Engine for agy-oil-slide v3.1.0.
 
 Inspired by *The Last Boring Slide*: compiles a structured JSON deck spec into a
-100% self-contained, zero-CDN, offline-ready single HTML presentation where every act
-runs a domain-matched real-time 60fps WebGL2 / 3D Canvas physical simulation with:
+100% self-contained, zero-CDN, offline-ready single HTML presentation with:
 
-  - Multi-beat in-scene narrative progression (Space / Right Arrow advances beats!)
-  - 9 domain-customizable real-time 3D visual worlds:
-      1. boring-shatter-chamber : Fake "boring traditional slide" -> cobalt select-box
-                                  3D glass/paper fracture shatter -> glowing 3D reactor chamber
-      2. optical-tower          : 3D perspective monolithic data towers rising from obsidian floor
-      3. retort-flow-3d         : 3D cutaway multi-zone fluid/thermal particle simulator
-                                  (Beat 0 turbulent high-speed jet -> Beat 1 calmed laminar flow)
-      4. split-worlds-drag      : Live mouse/touch draggable split-screen curtain comparing
-                                  two simultaneous 60fps 3D physical worlds (Before vs After!)
-      5. mesh-constellation     : Rotating 3D tetrahedral mesh + 6-layer glowing physics nodes
-      6. radial-flux-eds        : Live 3D radial thermal-flux disc heatmap + spectral staircase
-      7. scaleup-cascade        : 3D geometric industrial scale-up wireframe + connected roadmap
-      8. holo-software-stage    : Perspective titanium grid + WWDC macOS window frames & budget
-      9. titanium-eclipse-finale: Real-time 60fps WebGL2 GLSL mouse-parallax eclipse horizon
-  - Bespoke physical scene transitions (portal-in, tear, fold, wash, slam, daybreak, fade)
-  - Full presenter chrome: N (notes + timer), O (overview grid), B (Q&A Backup Armor drawer),
-    F (fullscreen), H (shortcuts help), idle cursor auto-hide, and base64-inlined local images.
+  - Strict visual restraint & academic rigor:
+      * Zero CJK SimSun/Songti fallback inside monospace KPI values (automatic .cjk spans)
+      * Unified semantic color tokens (--c-problem / --c-warn / --c-solution / --c-verified)
+      * Mandatory data-source badges & hatched/dashed fill for simulated predictions vs measured data
+      * Clean obsidian studio backdrop with subtle scientific isotherms (zero neon corner diagonals)
+      * Dark-stage figure framing (.dark-fig-frame) for zero white-card glare in lecture halls
+  - 13 domain-customizable real-time 60fps 3D / editorial scenes:
+      1. boring-shatter-chamber : Fake boring traditional slide -> cobalt select-box shatter -> hero stage
+      2. optical-tower          : Tufte-clean flat 2D bars with Y-axis, source-typed fills (exp/sim/lit)
+      3. literature-matrix      : Swiss hairline literature benchmark matrix + research gap callout
+      4. scaleup-cascade        : Proportional engineering retort cross-sections + 3 scientific questions
+      5. retort-flow-3d         : Curved velocity-colored CFD streamlines, speed colorbar & flush thermal break
+      6. split-worlds-drag      : Live draggable dual-world curtain with viewport-mapped clip-path
+      7. geometry-wireframe     : Rotating 3D cylindrical retort + twin baffles + tetrahedral surface mesh
+      8. mesh-constellation     : Backward-compatible alias upgraded to support cylindrical retort mesh
+      9. roadmap-flow           : Connected horizontal engineering workflow + 3 numbered innovations
+     10. dark-figure-stage      : Full-width obsidian figure stage with zero background clutter
+     11. radial-flux-eds        : Asymmetric upper-biased (hotspot_bias) 3D flux disc + real teardown/EDS
+     12. team-gantt             : Undergraduate modular division + M1-M12 Gantt + hairline budget table
+     13. holo-software-stage    : Dark GUI showcase & quantified outcome checklist
+     14. titanium-eclipse-finale: Real-time WebGL2 / Canvas2D-fallback eclipse horizon finale
+  - Defense-room hardware hardening (v3.1.0):
+      * Automatic WebGL2 failure fallback to Canvas2D (never blacks out on Win7 / Intel HD / 360 browser)
+      * `?lite=1` low-spec GPU mode & automatic `document.hidden` RAF pause
+      * Clicker-safe hotkeys: `Q` opens Q&A Backup Armor drawer; `B` toggles clean black-screen curtain
+      * Auto-hiding HUD bar after 2.2s idle; 4:3 / 16:10 / 16:9 letterbox safe scaling
+      * Structured teleprompter (N) with core script, anticipated Q&A, and overtime red-alert timer
 
 Usage:
     python scripts/cinema_3d_deck.py --spec deck_spec.json --out presentation_3d.html [--assets-dir ./assets]
@@ -44,17 +53,22 @@ from PIL import Image
 SCENE_TYPES = (
     "boring-shatter-chamber",
     "optical-tower",
+    "literature-matrix",
+    "scaleup-cascade",
     "retort-flow-3d",
     "split-worlds-drag",
+    "geometry-wireframe",
     "mesh-constellation",
+    "roadmap-flow",
+    "dark-figure-stage",
     "radial-flux-eds",
-    "scaleup-cascade",
+    "team-gantt",
     "holo-software-stage",
     "titanium-eclipse-finale",
 )
 
 
-def _encode_image_data_uri(img_path: Path, *, max_width: int = 1600, jpeg_quality: int = 88) -> str:
+def _encode_image_data_uri(img_path: Path, *, max_width: int = 1920, jpeg_quality: int = 90) -> str:
     """Inline a local figure/screenshot as a compact crisp data URI for 100% offline playback."""
     if not img_path.is_file():
         return ""
@@ -65,8 +79,7 @@ def _encode_image_data_uri(img_path: Path, *, max_width: int = 1600, jpeg_qualit
                 nh = max(1, int(round(h * (max_width / float(w)))))
                 im = im.resize((max_width, nh), Image.Resampling.LANCZOS)
             buf = io.BytesIO()
-            # Keep crisp PNG for screenshots/scientific plots with flat colors if small, else high-quality WebP/PNG
-            if im.mode in ("RGBA", "LA") or (im.width * im.height <= 1_600_000):
+            if im.mode in ("RGBA", "LA") or (im.width * im.height <= 2_100_000):
                 im.save(buf, format="PNG", optimize=True)
                 mime = "image/png"
             else:
@@ -81,7 +94,7 @@ def _encode_image_data_uri(img_path: Path, *, max_width: int = 1600, jpeg_qualit
 
 
 def _resolve_spec_images(obj: Any, base_dir: Path | None) -> Any:
-    """Recursively inline any `image_path` fields into `image_uri` data URIs."""
+    """Recursively inline any `image_path` / `hero_image_path` / `bg_image_path` fields."""
     if isinstance(obj, list):
         return [_resolve_spec_images(x, base_dir) for x in obj]
     if isinstance(obj, dict):
@@ -102,14 +115,15 @@ def _resolve_spec_images(obj: Any, base_dir: Path | None) -> Any:
 
 
 def build_demo_spec() -> dict[str, Any]:
-    """Return a clean zero-PII science/engineering demo spec showcasing all 9 3D worlds."""
+    """Return a clean zero-PII science/engineering demo spec showcasing v3.1.0 rigor & features."""
     return {
         "title": "Thermal-Fluid Digital Twin — 3D Interactive Cinema Deck",
-        "brand": "SCIENTIFIC KEYNOTE · 3D CINEMA ENGINE",
+        "brand": "SCIENTIFIC KEYNOTE · 3D CINEMA ENGINE v3.1",
         "lang": "zh-CN",
+        "target_minutes": 7,
         "palette": {
             "primary": "#2997FF",
-            "hot": "#FF6B2B",
+            "hot": "#FF8A3D",
             "danger": "#E8453C",
             "success": "#30D158",
             "cyan": "#64D2FF",
@@ -121,59 +135,67 @@ def build_demo_spec() -> dict[str, Any]:
                 "chapter": "01 / 序幕",
                 "scene_type": "boring-shatter-chamber",
                 "transition": "portal-in",
+                "target_sec": 25,
                 "boring_mock": {
-                    "header": "年度科研项目汇报",
-                    "title": "关于多物理场建模与优化的初步报告",
+                    "header": "年度科研立项汇报",
+                    "title": "多物理场耦合建模与优化立项报告",
                     "bullets": [
                         "一、研究背景与国内外现状概述",
-                        "二、数值模拟方法与边界条件设定",
-                        "三、初步结果对比与后续工作计划",
-                        "四、致谢与参考文献列表",
+                        "二、关键科学问题与研究内容",
+                        "三、前期预研基础与技术路线",
+                        "四、进度安排、经费与预期成果",
                     ],
                     "footer": "汇报人：项目组  |  日期：2027",
                 },
                 "beats": [
-                    {"mode": "boring", "notes": "故意停留 2 秒展示传统枯燥模板，随后按下空格撕裂画面进入 3D 反应腔。"},
+                    {
+                        "mode": "boring",
+                        "notes": "停留不超过 2 秒，一句带过传统模板，按下空格撕裂画面进入 3D 反应腔。",
+                        "qa_hint": "控制破冰节奏在 2 秒内，避免停留过久。",
+                    },
                     {
                         "mode": "hero",
                         "eyebrow": "INTERACTIVE 3D SCIENTIFIC KEYNOTE · LIVE PHYSICS",
                         "headline": "多物理场耦合数字孪生<br>三维热力流场实时可视化",
-                        "sub": "告别静态套娃卡片：以 60fps 实时物理场仿真直击工程瓶颈与核心跃迁。",
+                        "sub": "严格区分实测基础与立项预测目标，以 60fps 物理场可视化直击工业放大瓶颈。",
                         "kpis": [
-                            {"label": "跨工况实测 MAE", "value": "2.38 pp", "sub": "误差压降 81.7%", "color": "#E8453C"},
-                            {"label": "核心收得率跃升", "value": "85.62%", "sub": "0.00% 超温返熔", "color": "#2997FF"},
-                            {"label": "耦合网格单元", "value": "97,504", "sub": "ASME 三档收敛", "color": "#30D158"},
+                            {"label": "前期跨工况 MAE", "value": "2.38 pp", "sub": "误差压降 81.7%", "color": "#30D158", "source": "实测对账"},
+                            {"label": "优化构型目标收得率", "value": "85.62%", "sub": "模型分辨率内无返熔", "color": "#2997FF", "source": "模拟预测"},
+                            {"label": "基准耦合网格", "value": "97,504", "sub": "三档加密比 r > 1.32", "color": "#64D2FF", "source": "数值核验"},
                         ],
-                        "meta": "按 → / Space 推进节拍  ·  按 N 备注  ·  按 O 总览  ·  按 B 专家备答",
-                        "notes": "破框进入实时 3D 旋转真空反应腔，一句话亮出三大核心数据指标。",
+                        "meta": "按 → / Space 推进  ·  按 N 提词  ·  按 O 总览  ·  按 Q 专家备答  ·  按 B 黑屏",
+                        "notes": "破框进入 3D 真空反应腔，一句话亮出立项前基础与立项期核心目标。",
                     },
                 ],
             },
             {
                 "id": "tower",
-                "title": "瓶颈跃升：从传统工艺到优化方案",
-                "chapter": "02 / 痛点与跃迁",
+                "title": "研究背景：实测基准与模拟预测对照",
+                "chapter": "02 / 背景与对照",
                 "scene_type": "optical-tower",
                 "transition": "portal-in",
+                "target_sec": 45,
+                "y_label": "金属回收/收得指标 (%)",
+                "footnote": "口径说明：灰色柱为文献湿法浸出率（非同口径），实心蓝绿柱为中试火法实测，斜线虚框柱为三维模型预测值。",
                 "bars": [
-                    {"label": "传统工艺 A", "value": 48.0, "highlight": False},
-                    {"label": "传统工艺 B", "value": 60.0, "highlight": False},
-                    {"label": "基准算例 #1", "value": 52.2, "highlight": False},
-                    {"label": "旧构型 #2", "value": 72.7, "highlight": False},
-                    {"label": "优化新构型", "value": 85.6, "highlight": True},
+                    {"label": "文献路线 A", "value": 48.0, "source": "lit"},
+                    {"label": "文献路线 B", "value": 60.0, "source": "lit"},
+                    {"label": "基准试验 #1", "value": 52.2, "source": "exp"},
+                    {"label": "紧孔中试 #2", "value": 72.7, "source": "exp"},
+                    {"label": "优化方案 V3.2", "value": 85.6, "source": "sim", "highlight": True},
                 ],
                 "beats": [
                     {
-                        "headline": "传统工艺受限在 60% 以下，放大试验频现反常波动。",
-                        "sub": "低矮基准柱体清晰暴露工艺瓶颈与高速射流损耗。",
+                        "headline": "传统路线受限且放大试验存在显著波动",
+                        "sub": "扁平 2D 柱图清晰区分文献基线与中试实测数据，避免跨口径混淆。",
                         "reveal_hero": False,
-                        "notes": "先展示传统工艺和基准试验的局限，引出为什么必须建立三维耦合模型。",
+                        "notes": "先展示文献与实测基准的局限，再引出三维耦合预测方案。",
                     },
                     {
-                        "headline": "分级流道与热桥截断协同，推动核心收得率跃升至 85.6%。",
-                        "sub": "单柱光学聚焦：一眼锁定跨工艺代差。",
+                        "headline": "分级流道与隔热环协同预测收得率达 85.6%",
+                        "sub": "斜线虚框明确标注模型预测口径，待立项期工程验证。",
                         "reveal_hero": True,
-                        "notes": "按下空格抬升主光塔，突出优化方案的代差优势。",
+                        "notes": "按下空格抬升预测柱，强调虚框代表模拟预测值。",
                     },
                 ],
             },
@@ -183,25 +205,21 @@ def build_demo_spec() -> dict[str, Any]:
                 "chapter": "03 / 机理仿真",
                 "scene_type": "retort-flow-3d",
                 "transition": "fold",
-                "zones": [
-                    {"name": "加热反应段", "span": "750 mm", "detail": "1120℃ 产气"},
-                    {"name": "分级挡板段", "span": "280 mm", "detail": "错孔 + 隔热环"},
-                    {"name": "水冷冷凝段", "span": "660 mm", "detail": "定向结晶捕集"},
-                ],
+                "target_sec": 45,
                 "beats": [
                     {
                         "flow_mode": "jet",
-                        "headline": "紧孔结构诱发 197 m/s 贴顶高速射流与 513.7℃ 过热返熔。",
-                        "sub": "观察实时粒子轨迹：顶部高速红热气束直接穿透冷凝区导致逸散。",
-                        "badge": "优化前 · 197 m/s 贴顶射流",
+                        "headline": "紧孔结构诱发 197 m/s 贴顶射流与前缘过热返熔",
+                        "sub": "观察实时速度着色流线：红热高速气束贴顶穿透冷凝段导致逸散。",
+                        "badge": "优化前 · 197 m/s 贴顶射流（实测诊断）",
                         "badge_color": "#E8453C",
                         "notes": "Beat 0 展示优化前的贴顶高速射流跑料现象。",
                     },
                     {
                         "flow_mode": "laminar",
-                        "headline": "24.4% 上密下疏双板 + 隔热环：流速直降 75.2% 化作全周层流。",
-                        "sub": "流速压降至 48.9 m/s（Ma=0.086），壁温回落 399.8℃ 实现 0.00% 零返熔。",
-                        "badge": "优化后 · 48.9 m/s 零返熔层流",
+                        "headline": "24.4% 错孔双板与 85 mm 隔热环将流速压降至 48.9 m/s",
+                        "sub": "模拟预测壁温降至 399.8℃，模型分辨率内液相返熔区消失（<0.01%）。",
+                        "badge": "优化后 · 48.9 m/s 均流层流（模拟预测）",
                         "badge_color": "#2997FF",
                         "notes": "Beat 1 实时切换为平稳的蓝色全周层流结晶状态。",
                     },
@@ -209,58 +227,107 @@ def build_demo_spec() -> dict[str, Any]:
             },
             {
                 "id": "split",
-                "title": "可拖拽双世界：优化前 vs 优化后",
-                "chapter": "04 / 核心交互对比",
+                "title": "双世界实时对比：过热跑料 vs 稳定结晶",
+                "chapter": "04 / 交互对比",
                 "scene_type": "split-worlds-drag",
                 "transition": "tear",
+                "target_sec": 45,
                 "left_world": {
-                    "tag": "BEFORE · 旧构型过热跑料",
-                    "headline": "513.7 ℃ 过热返熔",
-                    "metrics": ["孔口峰值流速 197.0 m/s", "液相返熔死区 6.84%", "致密结晶占比 54.7%"],
+                    "tag": "BEFORE · 旧构型过热返熔（实测诊断）",
+                    "headline": "482.1 ℃ 过热返熔",
+                    "metrics": ["孔口峰值流速 198.4 m/s", "液相返熔死区 6.84%", "致密结晶占比 54.7%"],
                 },
                 "right_world": {
-                    "tag": "AFTER · 新构型零返熔跃迁",
-                    "headline": "399.8 ℃ 全周零返熔",
-                    "metrics": ["孔口峰值流速 48.9 m/s (-75.2%)", "液相返熔率 0.00%", "致密结晶跃升 70.5% (+15.8 pp)"],
+                    "tag": "AFTER · 新构型平稳结晶（模拟预测）",
+                    "headline": "399.8 ℃ 稳定结晶",
+                    "metrics": ["孔口峰值流速 48.9 m/s (-75.4%)", "模型分辨率内无返熔 (<0.01%)", "致密结晶提升至 70.5% (+15.8 pp)"],
                 },
                 "beats": [
                     {
-                        "headline": "现场左右拖动分割线，直观对比两种热力物理世界。",
-                        "sub": "鼠标按住中央发光滑块任意左右拖拽（支持触控与键盘 [ / ] 微调）。",
-                        "notes": "现场拖动分割线，让评委直观看到红热返熔世界与蓝冷零返熔世界的反差。",
+                        "headline": "同一冷凝套筒，两种热力命运：过热返熔 vs 稳定结晶",
+                        "sub": "支持鼠标拖拽中央分割线或按 [ / ] 微调，实时对比两种炉内物理场。",
+                        "notes": "现场拖动分割线，演示红热返熔世界与蓝冷稳定结晶世界的边界。",
                     },
+                ],
+            },
+            {
+                "id": "wireframe",
+                "title": "三维罐体线框与六场物理机制",
+                "chapter": "05 / 耦合建模",
+                "scene_type": "geometry-wireframe",
+                "transition": "portal-in",
+                "target_sec": 45,
+                "layers": [
+                    {"tag": "FIELD 01", "title": "非均匀导热", "desc": "床层等效导热 0.56–0.64 W/(m·K)", "color": "#FF8A3D"},
+                    {"tag": "FIELD 02", "title": "内腔漫射辐射", "desc": "32 方向表面辐射，能量偏 <0.76%", "color": "#F59E0B"},
+                    {"tag": "FIELD 03", "title": "JMAK 缩核动力学", "desc": "扩散受限延伸指数 n=0.86", "color": "#64D2FF"},
+                    {"tag": "FIELD 04", "title": "稀薄滑移流", "desc": "Maxwell 滑移与动态腔压", "color": "#2997FF"},
+                    {"tag": "FIELD 05", "title": "气-液/固双分支相变", "desc": "419.53℃ 分界 Hertz–Knudsen 凝结", "color": "#E8453C"},
+                    {"tag": "FIELD 06", "title": "高温壳体蠕变", "desc": ">760℃ 割线蠕变松弛校核", "color": "#30D158"},
+                ],
+                "beats": [
+                    {
+                        "headline": "基于真实几何构筑六场耦合模型，独立开展三档网格核验",
+                        "sub": "移动鼠标旋转三维卧式炉罐线框；底部六栏对应炉内六项真实物理机制。",
+                        "notes": "强调六大物理场与网格验证体系清晰解耦。",
+                    }
                 ],
             },
             {
                 "id": "finale",
                 "title": "尾声：数字孪生赋能绿色工业放大",
-                "chapter": "05 / 结语",
+                "chapter": "06 / 结语",
                 "scene_type": "titanium-eclipse-finale",
                 "transition": "daybreak",
+                "target_sec": 30,
                 "beats": [
                     {
                         "eyebrow": "DIGITAL TWIN × GREEN ENGINEERING",
-                        "headline": "以多物理场数字孪生<br>赋能工业清洁放大。",
-                        "sub": "感谢各位专家聆听，恳请批评指正！",
+                        "headline": "以多物理场数字孪生<br>推进工业单元安全放大",
+                        "sub": "聚焦 50 kg 工业尺度放大难题，扎实完成 12 个月立项研究任务。",
                         "kpis": [
-                            {"label": "误差压缩", "value": "81.7%", "sub": "MAE 2.38 pp", "color": "#E8453C"},
-                            {"label": "返熔比例", "value": "0.00%", "sub": "收得率 85.62%", "color": "#2997FF"},
-                            {"label": "工业放大", "value": "50 kg", "sub": "多目标帕累托寻优", "color": "#30D158"},
+                            {"label": "前期实测误差", "value": "2.38 pp", "sub": "立项期冲刺 <1.5 pp", "color": "#30D158", "source": "实测 / 目标"},
+                            {"label": "预测套筒峰温", "value": "399.8 ℃", "sub": "低于 419.53℃ 熔点红线", "color": "#2997FF", "source": "模拟预测"},
+                            {"label": "工业放大目标", "value": "50 kg", "sub": "Ø500 内冷盘帕累托寻优", "color": "#64D2FF", "source": "立项主攻"},
                         ],
-                        "footer_left": "3D 实时交互演示引擎 · agy-oil-slide v3.0",
-                        "footer_right": "按 B 键可随时呼出专家 Q&A 备答装甲",
-                        "notes": "收尾致谢并提示专家可随时调阅备答页。",
+                        "thanks": "感谢各位评审专家聆听，恳请批评指正",
+                        "footer_left": "3D 实时交互演示引擎 · agy-oil-slide v3.1",
+                        "footer_right": "按 Q 键呼出专家 Q&A 备答装甲  |  按 B 键黑屏",
+                        "notes": "收尾致谢，准备按 Q 键应答评委提问。",
                     }
                 ],
             },
         ],
         "backups": [
             {
-                "id": "B1",
-                "title": "备答一：核心控制方程与 ASME 三档网格验证",
+                "id": "Q1",
+                "title": "控制方程与三档网格加密核验",
                 "cards": [
-                    {"title": "多物理场守恒边界", "body": "能量守恒偏差 < 0.76%，质量闭合 100.24%–104.78%，全残差 < 10⁻⁴。"},
-                    {"title": "ASME V&V 20 网格加密", "body": "粗 42,406 → 基准 97,504 (r₃₂=1.32) → 细 244,296 (r₂₁=1.36)。"},
+                    {
+                        "title": "核心物理方程与守恒边界",
+                        "color": "#2997FF",
+                        "bullets": [
+                            "<strong>扩散受限 JMAK 缩核动力学：</strong><i>X</i><sub>Zn</sub> = <i>X</i><sub>ceil</sub>(<i>T</i>) · [1 − exp(−(<i>k</i> · <i>t</i><sub>eff</sub>)<sup>0.86</sup>)]",
+                            "<strong>守恒检验：</strong>能量守恒偏差 &lt; 0.76%，全残差 &lt; 10<sup>−4</sup>。",
+                        ],
+                    },
+                    {
+                        "title": "ASME V&V 20 三档网格加密规格",
+                        "color": "#30D158",
+                        "table": {
+                            "headers": ["网格档位", "四面体单元", "加密比 r", "状态"],
+                            "rows": [
+                                ["粗网格", "42,406", "—", "已完成"],
+                                ["基准网格", "97,504", "r₃₂ = 1.320", "当前选用"],
+                                ["细网格", "244,296", "r₂₁ = 1.358", "立项期补算 GCI% 与阶数 p"],
+                            ],
+                        },
+                    },
+                ],
+                "jumps": [
+                    {"q": "问流场与返熔机制", "scene": 2},
+                    {"q": "问双世界对比", "scene": 3},
+                    {"q": "问六场耦合架构", "scene": 4},
                 ],
             }
         ],
@@ -278,14 +345,21 @@ HTML_TEMPLATE = r"""<!doctype html>
   --bg: #000000;
   --ink: #F5F5F7;
   --muted: #A1A1A6;
+  /* Semantic palette tokens (v3.1.0 E5): Red=Problem ONLY, Blue=Solution, Green=Verified */
+  --c-problem: __DANGER__;
+  --c-warn: __HOT__;
+  --c-solution: __PRIMARY__;
+  --c-verified: __SUCCESS__;
+  --c-cyan: __CYAN__;
+  --c-neutral: #94A3B8;
   --primary: __PRIMARY__;
   --hot: __HOT__;
   --danger: __DANGER__;
   --success: __SUCCESS__;
   --cyan: __CYAN__;
-  --panel: rgba(12, 15, 22, 0.90);
-  --font-display: "PingFang SC", "Microsoft YaHei", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  --panel: rgba(10, 14, 22, 0.94);
+  --font-display: "PingFang SC", "Microsoft YaHei", "SF Pro Display", "Segoe UI", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Consolas", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -296,15 +370,16 @@ html, body {
   user-select: none;
 }
 body.idle { cursor: none; }
+.cjk { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.01em; }
 
-/* Full-bleed live 60fps 3D / WebGL2 canvas layers */
+/* Full-bleed live 60fps 3D / WebGL2 (with Canvas2D fallback) layers */
 #gl-bg, #fx-canvas {
   position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 }
 #gl-bg { z-index: 1; }
 #fx-canvas { z-index: 2; }
 
-/* Crisp editorial typography & interactive overlay stage (scaled cleanly to viewport) */
+/* Crisp editorial typography & interactive overlay stage (4:3 / 16:10 / 16:9 letterbox-safe) */
 #stage-overlay {
   position: fixed; inset: 0; z-index: 5; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
@@ -322,42 +397,47 @@ body.idle { cursor: none; }
   pointer-events: none; opacity: 0; transition: opacity 0.4s ease, transform 0.12s ease-out;
 }
 
-/* Physical transition curtain */
+/* Physical transition curtain & Clicker Blackout Curtain (B key) */
 #transition-fx {
-  position: fixed; inset: 0; z-index: 18; pointer-events: none; opacity: 0;
-  background: #000;
+  position: fixed; inset: 0; z-index: 18; pointer-events: none; opacity: 0; background: #000;
 }
+#blackout-curtain {
+  position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease; display: flex; align-items: flex-end; justify-content: flex-end; padding: 24px 32px;
+}
+#blackout-curtain.open { opacity: 1; pointer-events: auto; }
 
-/* Whisper-quiet HUD chrome */
+/* Auto-hiding HUD chrome (completely hides after 2.2s idle in live presentation!) */
 #hud-bar {
-  position: fixed; left: 28px; right: 28px; bottom: 18px; z-index: 20;
+  position: fixed; left: 28px; right: 28px; bottom: 16px; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--font-mono); font-size: 12.5px; color: rgba(245,245,247,0.58);
-  pointer-events: none; transition: opacity 0.35s ease;
+  font-family: var(--font-mono); font-size: 12.5px; color: rgba(245,245,247,0.62);
+  pointer-events: none; transition: opacity 0.4s ease, transform 0.35s ease;
 }
-body.idle #hud-bar { opacity: 0.12; }
+body.idle #hud-bar { opacity: 0; transform: translateY(10px); }
+body.idle #hud-bar .hud-left, body.idle #hud-bar .hud-right { pointer-events: none; }
 #hud-bar.light-hud { color: #334155; }
 #hud-bar.light-hud #hud-counter {
-  background: rgba(255,255,255,0.88); color: #0F172A; padding: 3px 10px;
+  background: rgba(255,255,255,0.90); color: #0F172A; padding: 3px 10px;
   border-radius: 999px; border: 1px solid #CBD5E1;
 }
-.hud-left, .hud-right { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
 .hud-btn {
-  background: rgba(15, 20, 30, 0.72); border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(12, 16, 24, 0.78); border: 1px solid rgba(255,255,255,0.16);
   color: #E2E8F0; border-radius: 999px; padding: 5px 12px;
   font-family: var(--font-mono); font-size: 12px; cursor: pointer;
   backdrop-filter: blur(8px); transition: all 0.2s ease;
 }
-.hud-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-.hud-btn.accent { border-color: rgba(41,151,255,0.55); color: #64D2FF; }
+.hud-btn:hover { background: var(--c-solution); border-color: var(--c-solution); color: #fff; }
+.hud-btn.accent { border-color: rgba(41,151,255,0.60); color: #64D2FF; }
 .hud-progress {
-  width: 140px; height: 3px; background: rgba(255,255,255,0.16); border-radius: 2px; overflow: hidden;
+  width: 136px; height: 3px; background: rgba(255,255,255,0.16); border-radius: 2px; overflow: hidden;
 }
 .hud-progress > i {
-  display: block; height: 100%; width: 0%; background: var(--primary); transition: width 0.35s ease;
+  display: block; height: 100%; width: 0%; background: var(--c-solution); transition: width 0.35s ease;
 }
 
-/* Fake boring traditional PPT slide (Act 1 Beat 0) */
+/* Fake boring traditional PPT slide (Act 1 Beat 0 — held <=2s) */
 .boring-slide {
   position: absolute; inset: 0; background: #FFFFFF; color: #1E293B;
   font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
@@ -369,7 +449,7 @@ body.idle #hud-bar { opacity: 0.12; }
   color: #64748B; font-size: 24px;
 }
 .boring-slide h1 {
-  margin: 68px 0 36px 0; font-size: 62px; font-weight: 700; color: #0F172A; line-height: 1.3;
+  margin: 68px 0 36px 0; font-size: 60px; font-weight: 700; color: #0F172A; line-height: 1.3;
 }
 .boring-slide ul {
   margin: 0; padding-left: 44px; font-size: 34px; line-height: 2.15; color: #334155;
@@ -386,7 +466,7 @@ body.idle #hud-bar { opacity: 0.12; }
 }
 @keyframes pulseHint { 0%,100% { opacity: 0.45; } 50% { opacity: 0.95; } }
 
-/* Cobalt Figma/Keynote selection box snapping before shatter */
+/* Cobalt selection box snapping before shatter */
 .select-box-snap {
   position: absolute; left: 92px; top: 72px; width: 1736px; height: 936px;
   border: 3px solid #2B5CFF; pointer-events: none; opacity: 0;
@@ -396,150 +476,182 @@ body.idle #hud-bar { opacity: 0.12; }
   position: absolute; width: 14px; height: 14px; background: #fff; border: 3px solid #2B5CFF;
 }
 
-/* Editorial typography tokens */
+/* Restrained Editorial Typography (v3.1.0: 500 weight headlines, quiet 38% inner header) */
 .c-top {
-  position: absolute; left: 84px; right: 84px; top: 38px;
+  position: absolute; left: 84px; right: 84px; top: 36px;
   display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.1em; color: #8E8E93;
+  font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; color: rgba(245,245,247,0.38);
 }
-.c-top .brand { color: var(--primary); font-weight: 600; }
+.c-top .brand { color: rgba(245,245,247,0.42); font-weight: 500; }
+.c-top.cover-top .brand { color: var(--c-solution); font-weight: 600; }
 .c-headline {
-  position: absolute; left: 84px; right: 84px; top: 76px; margin: 0;
-  font-size: 44px; font-weight: 600; line-height: 1.18; letter-spacing: -0.025em; color: #FFFFFF;
-  text-shadow: 0 4px 28px rgba(0,0,0,0.65);
+  position: absolute; left: 84px; right: 84px; top: 74px; margin: 0;
+  font-size: 42px; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; color: #FFFFFF;
+  text-shadow: 0 4px 24px rgba(0,0,0,0.55);
 }
 .c-sub {
-  position: absolute; left: 84px; right: 120px; top: 140px; margin: 0;
-  font-size: 20px; font-weight: 400; line-height: 1.48; color: #C7C7CC;
-  text-shadow: 0 2px 18px rgba(0,0,0,0.7);
+  position: absolute; left: 84px; right: 110px; top: 136px; margin: 0;
+  font-size: 19.5px; font-weight: 400; line-height: 1.48; color: #B8BEC8;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.65);
 }
 .c-kpis {
-  position: absolute; display: flex; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 20px;
+  position: absolute; display: flex; border-top: 1px solid rgba(255,255,255,0.16); padding-top: 18px;
 }
-.c-kpi {
-  flex: 1; padding: 0 24px 0 0; position: relative;
+.c-kpi { flex: 1; padding: 0 22px 0 0; position: relative; }
+.c-kpi + .c-kpi { padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.14); }
+.c-kpi .bar { width: 28px; height: 3px; border-radius: 2px; margin-bottom: 10px; }
+.c-kpi .lbl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.c-kpi .lbl { font-size: 14.5px; color: #A1A1A6; font-weight: 400; }
+.c-kpi .src-tag {
+  font-family: var(--font-mono); font-size: 12.5px; padding: 1px 7px; border-radius: 3px;
+  border: 1px solid rgba(255,255,255,0.18); color: #CBD5E1; background: rgba(255,255,255,0.05);
 }
-.c-kpi + .c-kpi {
-  padding-left: 26px; border-left: 1px solid rgba(255,255,255,0.16);
-}
-.c-kpi .bar { width: 30px; height: 3px; border-radius: 2px; margin-bottom: 10px; }
-.c-kpi .lbl { font-size: 14px; color: #A1A1A6; }
-.c-kpi .val { font-family: var(--font-mono); font-size: 44px; font-weight: 700; margin-top: 6px; line-height: 1.06; }
-.c-kpi .sub { font-size: 14px; color: #8E8E93; margin-top: 6px; }
+.c-kpi .val { font-family: var(--font-mono); font-size: 40px; font-weight: 600; margin-top: 6px; line-height: 1.08; }
+.c-kpi .sub { font-size: 14px; color: #8E95A2; margin-top: 6px; line-height: 1.4; }
 
-/* Draggable Split-Screen Curtain (Act 4 Crown Jewel!) */
+/* Draggable Split-Screen Curtain */
 .split-handle {
-  position: fixed; top: 0; bottom: 0; width: 44px; margin-left: -22px; z-index: 12;
+  position: fixed; top: 0; bottom: 0; width: 46px; margin-left: -23px; z-index: 12;
   cursor: ew-resize; display: none; align-items: center; justify-content: center;
-  pointer-events: auto;
+  pointer-events: auto; touch-action: none;
 }
 .split-handle .line {
   position: absolute; top: 0; bottom: 0; width: 2px; left: 50%; margin-left: -1px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.2), #FFFFFF 45%, #2997FF 55%, rgba(255,255,255,0.2));
-  box-shadow: 0 0 18px rgba(41,151,255,0.85);
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), #FFFFFF 45%, #2997FF 55%, rgba(255,255,255,0.18));
+  box-shadow: 0 0 18px rgba(41,151,255,0.8);
 }
 .split-handle .knob {
   position: relative; width: 46px; height: 46px; border-radius: 23px;
-  background: rgba(12, 16, 24, 0.92); border: 2px solid #FFFFFF;
+  background: rgba(10, 14, 22, 0.92); border: 2px solid #FFFFFF;
   color: #FFFFFF; font-family: var(--font-mono); font-size: 15px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 28px rgba(0,0,0,0.65), 0 0 24px rgba(41,151,255,0.65);
+  box-shadow: 0 6px 28px rgba(0,0,0,0.65), 0 0 22px rgba(41,151,255,0.6);
   transition: transform 0.15s ease;
 }
 .split-handle:hover .knob, .split-handle.dragging .knob { transform: scale(1.12); border-color: #2997FF; }
 .split-drag-tip {
   position: absolute; top: 58%; left: 50%; transform: translateX(-50%);
-  white-space: nowrap; background: rgba(12,16,24,0.88); border: 1px solid rgba(41,151,255,0.5);
+  white-space: nowrap; background: rgba(10,14,22,0.86); border: 1px solid rgba(41,151,255,0.45);
   color: #E2E8F0; font-family: var(--font-mono); font-size: 12px; padding: 4px 10px;
   border-radius: 999px; margin-top: 30px; pointer-events: none;
 }
 
-/* Gallery glass card for real 300DPI scientific figures & macOS windows */
-.glass-frame {
-  background: rgba(12, 16, 24, 0.86); border: 1px solid rgba(180, 206, 240, 0.24);
-  border-radius: 18px; backdrop-filter: blur(12px);
+/* Dark-Stage Scientific Figure Framing (zero white-card glare!) */
+.dark-fig-frame {
+  background: #080C14; border: 1px solid rgba(148, 179, 224, 0.22);
+  border-radius: 14px; padding: 10px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.55); overflow: hidden;
 }
-.white-fig-frame {
-  background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+.glass-frame {
+  background: rgba(10, 14, 22, 0.88); border: 1px solid rgba(180, 206, 240, 0.22);
+  border-radius: 14px; backdrop-filter: blur(10px);
 }
 .mac-bar {
-  height: 40px; border-bottom: 1px solid rgba(255,255,255,0.10);
-  display: flex; align-items: center; padding: 0 16px; gap: 8px;
+  height: 36px; border-bottom: 1px solid rgba(255,255,255,0.10);
+  display: flex; align-items: center; padding: 0 14px; gap: 7px;
 }
-.mac-dot { width: 10px; height: 10px; border-radius: 5px; display: inline-block; }
+.mac-dot { width: 9px; height: 9px; border-radius: 5px; display: inline-block; }
 
-/* Speaker notes panel (N) */
+/* Swiss Hairline Editorial Table (Literature Matrix & Budget) */
+.swiss-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.swiss-table th {
+  text-align: left; padding: 13px 14px; border-bottom: 1.5px solid rgba(255,255,255,0.28);
+  font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: #94A3B8; letter-spacing: 0.06em;
+}
+.swiss-table td {
+  padding: 13px 14px; border-bottom: 1px solid rgba(255,255,255,0.10); color: #CBD5E1; line-height: 1.48; vertical-align: top;
+}
+.swiss-table tr.highlight-row td {
+  background: rgba(41, 151, 255, 0.11); color: #FFFFFF; border-top: 1px solid rgba(41,151,255,0.45); border-bottom: 1.5px solid rgba(41,151,255,0.55);
+}
+
+/* Speaker notes teleprompter (N) */
 #notes-panel {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  background: var(--panel); border-top: 1px solid rgba(255,255,255,0.16);
-  padding: 20px 36px 26px 36px; display: none; grid-template-columns: 1fr auto; gap: 28px;
+  background: var(--panel); border-top: 1px solid rgba(255,255,255,0.18);
+  padding: 18px 36px 24px 36px; display: none; grid-template-columns: 1fr 220px; gap: 28px;
   backdrop-filter: blur(14px);
 }
 #notes-panel.open { display: grid; }
-#notes-text { margin: 0; font-size: 18px; line-height: 1.65; color: #F1F5F9; max-width: 82ch; }
+#notes-text { margin: 0; font-size: 17px; line-height: 1.62; color: #F1F5F9; }
+#notes-qa { margin: 8px 0 0 0; font-size: 14.5px; color: #93C5FD; line-height: 1.5; }
 #notes-meta { font-family: var(--font-mono); font-size: 14px; color: #94A3B8; text-align: right; line-height: 1.8; }
+#notes-meta .overtime { color: var(--c-problem); font-weight: 700; }
 
 /* Overview grid (O) */
 #overview-modal {
   position: fixed; inset: 0; z-index: 35; background: rgba(7, 9, 14, 0.96);
-  display: none; overflow: auto; padding: 48px 56px;
+  display: none; overflow: auto; padding: 44px 56px;
 }
 #overview-modal.open { display: block; }
-.ov-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-.ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; }
+.ov-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 .ov-card {
-  background: rgba(18, 22, 32, 0.92); border: 1px solid rgba(255,255,255,0.14);
-  border-radius: 14px; padding: 20px 22px; cursor: pointer; text-align: left;
+  background: rgba(16, 20, 30, 0.92); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 12px; padding: 18px 20px; cursor: pointer; text-align: left;
   transition: all 0.2s ease; color: #F5F5F7;
 }
-.ov-card:hover, .ov-card.active { border-color: var(--primary); transform: translateY(-2px); background: rgba(24,34,54,0.95); }
-.ov-card .num { font-family: var(--font-mono); font-size: 12px; color: var(--primary); letter-spacing: 0.1em; }
-.ov-card .tt { font-size: 18px; font-weight: 600; margin-top: 8px; line-height: 1.35; }
-.ov-card .tp { font-family: var(--font-mono); font-size: 12px; color: #8E8E93; margin-top: 10px; }
+.ov-card:hover, .ov-card.active { border-color: var(--c-solution); transform: translateY(-2px); background: rgba(24,34,54,0.95); }
+.ov-card .num { font-family: var(--font-mono); font-size: 12px; color: var(--c-solution); letter-spacing: 0.08em; }
+.ov-card .tt { font-size: 17px; font-weight: 500; margin-top: 7px; line-height: 1.38; }
+.ov-card .tp { font-family: var(--font-mono); font-size: 12px; color: #8E8E93; margin-top: 8px; }
 
-/* Q&A Backup Armor Drawer (B) */
+/* Q&A Backup Armor Drawer (Q key — clicker-safe!) */
 #backup-modal {
-  position: fixed; inset: 0; z-index: 36; background: rgba(6, 9, 16, 0.95);
-  display: none; overflow: auto; padding: 42px 56px; backdrop-filter: blur(16px);
+  position: fixed; inset: 0; z-index: 36; background: rgba(6, 9, 16, 0.96);
+  display: none; overflow: auto; padding: 38px 56px; backdrop-filter: blur(16px);
 }
 #backup-modal.open { display: block; }
-.bk-tabs { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.bk-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .bk-tab {
-  background: rgba(20, 26, 38, 0.9); border: 1px solid rgba(255,255,255,0.16);
-  color: #CBD5E1; border-radius: 10px; padding: 10px 18px; cursor: pointer;
+  background: rgba(18, 24, 36, 0.92); border: 1px solid rgba(255,255,255,0.16);
+  color: #CBD5E1; border-radius: 8px; padding: 9px 16px; cursor: pointer;
   font-family: var(--font-mono); font-size: 13.5px; font-weight: 600;
 }
-.bk-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-.bk-body { max-width: 1560px; margin: 0 auto; }
-.bk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px; }
+.bk-tab.active { background: var(--c-solution); border-color: var(--c-solution); color: #fff; }
+.bk-body { max-width: 1580px; margin: 0 auto; }
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 22px; }
 .bk-card {
-  background: rgba(15, 20, 30, 0.92); border: 1px solid rgba(148,179,224,0.22);
-  border-top: 3px solid var(--primary); border-radius: 16px; padding: 22px 26px;
+  background: rgba(12, 16, 26, 0.94); border: 1px solid rgba(148,179,224,0.20);
+  border-top: 2px solid var(--c-solution); border-radius: 12px; padding: 20px 24px;
 }
-.bk-card h3 { margin: 0 0 12px 0; font-size: 20px; color: #FFFFFF; }
-.bk-card p, .bk-card li { font-size: 15.5px; color: #CBD5E1; line-height: 1.72; }
-.bk-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14.5px; }
-.bk-table th, .bk-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.12); text-align: left; }
-.bk-table th { color: #64D2FF; font-family: var(--font-mono); font-size: 13px; }
-.bk-fig { width: 100%; max-height: 360px; object-fit: contain; background: #fff; border-radius: 10px; padding: 8px; margin-top: 12px; }
+.bk-card h3 { margin: 0 0 12px 0; font-size: 19px; font-weight: 500; color: #FFFFFF; }
+.bk-card p, .bk-card li { font-size: 15px; color: #CBD5E1; line-height: 1.72; }
+.bk-card ul { margin: 6px 0 0 0; padding-left: 20px; }
+.bk-math {
+  display: inline-block; font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 16.5px; color: #E2E8F0; background: rgba(41,151,255,0.08);
+  padding: 2px 8px; border-radius: 5px; border: 1px solid rgba(41,151,255,0.22);
+}
+.bk-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.bk-table th, .bk-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.12); text-align: left; }
+.bk-table th { color: #64D2FF; font-family: var(--font-mono); font-size: 12.5px; }
+.bk-fig { width: 100%; max-height: 360px; object-fit: contain; background: #080C14; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 6px; margin-top: 12px; }
+.bk-jumps {
+  margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.bk-jump-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(100,210,255,0.35); color: #E2E8F0;
+  border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; font-family: var(--font-display);
+}
+.bk-jump-btn:hover { background: var(--c-solution); color: #fff; border-color: var(--c-solution); }
 
 /* Shortcuts Help (H) */
 #help-modal {
   position: fixed; right: 28px; bottom: 62px; z-index: 38;
   background: var(--panel); border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 14px; padding: 18px 24px; display: none;
-  grid-template-columns: auto auto; gap: 8px 22px; font-size: 13.5px;
+  border-radius: 12px; padding: 16px 22px; display: none;
+  grid-template-columns: auto auto; gap: 8px 20px; font-size: 13.5px;
   backdrop-filter: blur(12px);
 }
 #help-modal.open { display: grid; }
 #help-modal b { font-family: var(--font-mono); color: #64D2FF; }
 #help-modal span { color: #CBD5E1; }
 
-.fade-in { animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade-in { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 </style>
@@ -560,31 +672,35 @@ body.idle #hud-bar { opacity: 0.12; }
 </div>
 
 <div id="transition-fx"></div>
+<div id="blackout-curtain"><span style="font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.28);">黑屏暂停中 · 再按 B / ESC 恢复</span></div>
 
 <div id="hud-bar">
   <div class="hud-left">
-    <button class="hud-btn" id="btn-prev" title="上一节拍 (←)">←</button>
-    <button class="hud-btn" id="btn-next" title="下一节拍 (→ / Space)">→</button>
-    <span id="hud-counter">01 / 09 · BEAT 1/2</span>
+    <button class="hud-btn" id="btn-prev" title="上一节拍 (← / PageUp)">←</button>
+    <button class="hud-btn" id="btn-next" title="下一节拍 (→ / Space / PageDown)">→</button>
+    <span id="hud-counter">01 / 11 · BEAT 1/2</span>
     <div class="hud-progress"><i id="hud-prog-bar"></i></div>
   </div>
   <div class="hud-right">
-    <button class="hud-btn" id="btn-notes" title="演讲者备注 (N)">N 备注</button>
+    <button class="hud-btn" id="btn-notes" title="讲者提词与倒计时 (N)">N 提词</button>
     <button class="hud-btn" id="btn-overview" title="全部幕次总览 (O)">O 总览</button>
-    <button class="hud-btn accent" id="btn-backup" title="评委 Q&A 备答装甲 (B)">B 专家备答</button>
+    <button class="hud-btn accent" id="btn-backup" title="评委 Q&A 备答装甲 (Q，防翻页笔冲突)">Q 专家备答</button>
     <button class="hud-btn" id="btn-full" title="全屏演示 (F)">F 全屏</button>
-    <button class="hud-btn" id="btn-help" title="快捷键 (H)">?</button>
+    <button class="hud-btn" id="btn-help" title="快捷键帮助 (H)">?</button>
   </div>
 </div>
 
 <div id="notes-panel">
-  <p id="notes-text"></p>
+  <div>
+    <p id="notes-text"></p>
+    <p id="notes-qa"></p>
+  </div>
   <div id="notes-meta"></div>
 </div>
 
 <div id="overview-modal">
   <div class="ov-head">
-    <h2 style="margin:0;font-size:26px;font-weight:600;">全部幕次导览（点击任意幕直达）</h2>
+    <h2 style="margin:0;font-size:24px;font-weight:500;">全部幕次导览（点击任意幕直达）</h2>
     <button class="hud-btn" id="ov-close">ESC 关闭</button>
   </div>
   <div class="ov-grid" id="ov-grid"></div>
@@ -593,7 +709,7 @@ body.idle #hud-bar { opacity: 0.12; }
 <div id="backup-modal">
   <div class="bk-body">
     <div class="ov-head">
-      <h2 style="margin:0;font-size:26px;font-weight:600;color:#64D2FF;">专家 Q&amp;A 备答装甲（随时一键调阅）</h2>
+      <h2 style="margin:0;font-size:24px;font-weight:500;color:#64D2FF;">专家 Q&amp;A 备答装甲（按 Q 随时调阅，不与翻页笔 B 键冲突）</h2>
       <button class="hud-btn" id="bk-close">ESC 返回主舞台</button>
     </div>
     <div class="bk-tabs" id="bk-tabs"></div>
@@ -602,21 +718,23 @@ body.idle #hud-bar { opacity: 0.12; }
 </div>
 
 <div id="help-modal">
-  <b>Space / → / 点击</b><span>下一节拍 / 下一幕</span>
-  <b>← / Backspace</b><span>回退上一节拍 / 上一幕</span>
-  <b>鼠标拖拽 / [ ]</b><span>第 4 幕实时左右对比优化前后</span>
-  <b>N</b><span>呼出 / 隐藏演讲者备注与计时器</span>
-  <b>O</b><span>全部幕次缩略总览跳转</span>
-  <b>B</b><span>呼出专家 Q&amp;A 备答装甲页</span>
-  <b>F</b><span>全屏沉浸答辩模式</span>
-  <b>1–9</b><span>直达对应幕次</span>
+  <b>Space / → / PageDown</b><span>下一节拍 / 下一幕（适配翻页笔）</span>
+  <b>← / PageUp / Backspace</b><span>回退上一节拍 / 上一幕</span>
+  <b>鼠标拖拽 / [ ]</b><span>双世界幕实时左右对比</span>
+  <b>Q</b><span>呼出 / 关闭专家 Q&amp;A 备答装甲</span>
+  <b>B</b><span>黑屏暂停幕布（兼容翻页笔黑屏键）</span>
+  <b>N</b><span>讲者提词器 + 目标时长倒计时</span>
+  <b>O</b><span>全部幕次总览快速跳转</span>
+  <b>F / ?lite=1</b><span>全屏模式 / 低配核显轻量模式</span>
 </div>
 
 <script>
 const DECK = __DECK_JSON__;
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const LITE_MODE = URL_PARAMS.get('lite') === '1';
 
 // ============================================================================
-// 1. State, Scaling & Navigation Engine
+// 1. State, Scaling & Defense-Room Hardened Navigation Engine
 // ============================================================================
 const state = {
   sceneIdx: 0,
@@ -630,12 +748,16 @@ const state = {
   targetMouseY: 0.5,
   splitX: 0.50,
   draggingSplit: false,
+  dragMoved: false,
   shatterTime: -1,
   shatterShards: [],
-  flowBlend: 0,     // 0 = turbulent high-speed jet, 1 = calmed laminar flow
-  towerBlend: 0,    // 0 = low legacy bars, 1 = hero tower launch
+  flowBlend: 0,
+  towerBlend: 0,
+  hoverField: -1,
   startTime: Date.now(),
   backupIdx: 0,
+  blackout: false,
+  paused: false,
 };
 
 const glCanvas = document.getElementById('gl-bg');
@@ -647,19 +769,21 @@ const hudCounter = document.getElementById('hud-counter');
 const hudProgBar = document.getElementById('hud-prog-bar');
 const splitHandle = document.getElementById('split-handle');
 const transEl = document.getElementById('transition-fx');
+const blackoutEl = document.getElementById('blackout-curtain');
 const notesPanel = document.getElementById('notes-panel');
 const notesText = document.getElementById('notes-text');
+const notesQa = document.getElementById('notes-qa');
 const notesMeta = document.getElementById('notes-meta');
 const overviewModal = document.getElementById('overview-modal');
 const backupModal = document.getElementById('backup-modal');
 const helpModal = document.getElementById('help-modal');
 
-let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(2, window.devicePixelRatio || 1);
+let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(LITE_MODE ? 1.25 : 2, window.devicePixelRatio || 1);
 
 function resize() {
   W = window.innerWidth;
   H = window.innerHeight;
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(LITE_MODE ? 1.25 : 2, window.devicePixelRatio || 1);
   glCanvas.width = Math.round(W * DPR);
   glCanvas.height = Math.round(H * DPR);
   fxCanvas.width = Math.round(W * DPR);
@@ -667,38 +791,51 @@ function resize() {
   const scale = Math.min(W / 1920, H / 1080);
   viewportEl.style.transform = `scale(${scale})`;
   updateSplitHandlePos();
+  syncSplitTextClipping();
 }
 window.addEventListener('resize', resize);
 
-// Idle cursor hide after 2.6s (just like The Last Boring Slide)
+// Pause RAF automatically when tab/window is hidden (prevents laptop fan spin)
+document.addEventListener('visibilitychange', () => {
+  state.paused = document.hidden;
+  if (!state.paused) lastTs = performance.now();
+});
+
+// Idle HUD & cursor auto-hide after 2.2s (like The Last Boring Slide)
 let idleTimer = null;
 function bumpIdle() {
   document.body.classList.remove('idle');
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (!overviewModal.classList.contains('open') && !backupModal.classList.contains('open')) {
+    if (!overviewModal.classList.contains('open') && !backupModal.classList.contains('open') && !notesPanel.classList.contains('open')) {
       document.body.classList.add('idle');
     }
-  }, 2600);
+  }, 2200);
 }
 window.addEventListener('pointermove', (e) => {
   state.targetMouseX = e.clientX / Math.max(1, W);
   state.targetMouseY = e.clientY / Math.max(1, H);
   bumpIdle();
   if (state.draggingSplit) {
+    state.dragMoved = true;
     state.splitX = Math.max(0.08, Math.min(0.92, e.clientX / Math.max(1, W)));
     updateSplitHandlePos();
     syncSplitTextClipping();
   }
 });
 window.addEventListener('pointerup', () => {
-  state.draggingSplit = false;
-  splitHandle.classList.remove('dragging');
+  if (state.draggingSplit) {
+    state.draggingSplit = false;
+    splitHandle.classList.remove('dragging');
+    setTimeout(() => { state.dragMoved = false; }, 120);
+  }
 });
 
 splitHandle.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
+  e.preventDefault();
   state.draggingSplit = true;
+  state.dragMoved = false;
   splitHandle.classList.add('dragging');
 });
 
@@ -707,21 +844,29 @@ function updateSplitHandlePos() {
   splitHandle.setAttribute('aria-valuenow', String(Math.round(state.splitX * 100)));
 }
 
+// Viewport-mapped pixel-exact clip-path (fixes spillover at ANY drag pos & 4:3 / 16:10 / 16:9!)
 function syncSplitTextClipping() {
   const leftEl = document.getElementById('split-left-panel');
   const rightEl = document.getElementById('split-right-panel');
-  if (leftEl && rightEl) {
-    const pct = (state.splitX * 100).toFixed(2);
-    leftEl.style.clipPath = `inset(0 ${(100 - state.splitX * 100).toFixed(2)}% 0 0)`;
-    rightEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
-  }
+  if (!leftEl || !rightEl) return;
+  const rect = viewportEl.getBoundingClientRect();
+  const sx = state.splitX * W;
+  const vpFrac = rect.width > 1 ? Math.max(0, Math.min(1, (sx - rect.left) / rect.width)) : state.splitX;
+  const pct = (vpFrac * 100).toFixed(2);
+  const invPct = ((1 - vpFrac) * 100).toFixed(2);
+  leftEl.style.clipPath = `inset(0 ${invPct}% 0 0)`;
+  rightEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
 }
 
 // ============================================================================
-// 2. WebGL 2 Real-Time Optical Shader Backdrop (Titanium Chamber / Eclipse / Split Glow)
+// 2. WebGL 2 Real-Time Optical Shader Backdrop + Automatic Canvas2D Fallback
 // ============================================================================
-const gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false });
-let glProg = null, glUniforms = {};
+let gl = null, glProg = null, glUniforms = {}, webglReady = false;
+if (!LITE_MODE) {
+  try {
+    gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false });
+  } catch (_) { gl = null; }
+}
 
 const VS_SRC = `#version 300 es
 in vec2 aPos;
@@ -738,7 +883,7 @@ out vec4 fragColor;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform int uMode;       // 0=chamber, 1=obsidian-stage, 2=eclipse-horizon, 3=split-thermal, 4=void-dark
+uniform int uMode;       // 0=chamber, 1=obsidian-isotherm, 2=eclipse-horizon, 3=split-thermal, 4=void-dark
 uniform float uSplit;
 uniform vec2 uMouse;
 uniform float uBlend;
@@ -758,174 +903,191 @@ float fbm(vec2 p) {
 
 vec3 renderChamber(vec2 uv) {
   float asp = uRes.x / uRes.y;
-  vec2 par = (uMouse - 0.5) * vec2(0.035, -0.025);
+  vec2 par = (uMouse - 0.5) * vec2(0.03, -0.02);
   vec2 center = vec2(0.75, 0.50) + par;
   vec2 p = (uv - center) * vec2(asp, 1.0);
   float r = length(p);
   float ang = atan(p.y, p.x);
 
   vec3 col = vec3(0.0);
-  // Concentric CNC brushed-titanium vacuum flange rings on the right 46%
-  float rings = smoothstep(0.54, 0.52, r) * smoothstep(0.22, 0.24, r);
-  float groove = 0.5 + 0.5 * sin(r * 92.0);
-  float brush = 0.85 + 0.15 * sin(ang * 48.0 + r * 20.0);
-  float metalSpec = pow(max(0.0, cos(ang + 0.85 + sin(uTime * 0.4) * 0.25)), 3.0);
-  float rim1 = exp(-pow((r - 0.51) / 0.012, 2.0));
-  float rim2 = exp(-pow((r - 0.36) / 0.010, 2.0));
-  float rim3 = exp(-pow((r - 0.24) / 0.008, 2.0));
-
-  vec3 titanium = vec3(0.24, 0.27, 0.32) * (0.45 + 0.55 * groove) * brush;
-  titanium += vec3(0.55, 0.62, 0.72) * metalSpec * 0.65;
-  col += titanium * rings * 0.75;
-  col += vec3(0.78, 0.84, 0.94) * (rim1 * 0.65 + rim2 * 0.55 + rim3 * 0.75);
-
-  // Inner crystalline sapphire + molten amber plasma ribbon core
-  float coreMask = smoothstep(0.245, 0.215, r);
-  float facet = fbm(p * 11.0 + vec2(cos(uTime * 0.35), sin(uTime * 0.35)));
-  float ribbon = exp(-pow((p.y - 0.12 * sin(p.x * 11.0 - uTime * 1.15)) / 0.032, 2.0));
-  vec3 sapphire = mix(vec3(0.04, 0.20, 0.52), vec3(0.22, 0.66, 1.0), facet);
-  vec3 molten = vec3(1.0, 0.54, 0.18) * (1.25 + 0.35 * sin(uTime * 2.0 + r * 14.0));
-  col += (sapphire * (0.85 + 0.55 * facet) + molten * ribbon * 1.35) * coreMask;
-  col += vec3(0.16, 0.52, 1.0) * exp(-max(0.0, r - 0.22) * 9.0) * 0.28;
-
-  // Enforce pure pitch-black left 51% quiet zone for crisp cover typography
-  float leftQuiet = smoothstep(0.46, 0.56, uv.x);
+  float rings = smoothstep(0.52, 0.50, r) * smoothstep(0.22, 0.24, r);
+  float groove = 0.5 + 0.5 * sin(r * 86.0);
+  float brush = 0.86 + 0.14 * sin(ang * 56.0 + r * 18.0);
+  float metalSpec = pow(max(0.0, cos(ang + 0.85 + sin(uTime * 0.35) * 0.2)), 3.0);
+  vec3 steel = vec3(0.22, 0.25, 0.30) * (0.45 + 0.55 * groove) * brush;
+  steel += vec3(0.50, 0.58, 0.68) * metalSpec * 0.60;
+  col += steel * rings * 0.72;
+  // Metallic silver-slate zinc inner sheen + subtle amber rear throat glow
+  float coreMask = smoothstep(0.24, 0.21, r);
+  float facet = fbm(p * 13.0 + vec2(cos(uTime * 0.25), sin(uTime * 0.25)));
+  vec3 zinc = mix(vec3(0.18, 0.22, 0.27), vec3(0.52, 0.60, 0.68), facet);
+  vec3 throat = vec3(0.85, 0.44, 0.16) * exp(-r * 8.0) * 0.55;
+  col += (zinc * 0.75 + throat) * coreMask;
+  float leftQuiet = smoothstep(0.47, 0.57, uv.x);
   return col * leftQuiet;
 }
 
-vec3 renderObsidianStage(vec2 uv) {
+// Restrained obsidian stage with ultra-faint scientific isotherm contours (ZERO corner neon diagonals!)
+vec3 renderObsidianIsotherm(vec2 uv) {
   float asp = uRes.x / uRes.y;
-  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float tr = (p.x * 0.55 + p.y * 0.83) - 0.78;
-  float bl = (-p.x * 0.55 - p.y * 0.83) - 0.80;
-  float sweep = sin(uTime * 0.55) * 0.28;
-
-  vec3 col = vec3(0.005, 0.007, 0.012);
-  col += vec3(0.16, 0.20, 0.28) * (smoothstep(-0.01, 0.08, tr) * 0.16 + smoothstep(-0.01, 0.08, bl) * 0.13);
-  float trSpec = exp(-pow((p.x - 0.44 - sweep) / 0.28, 2.0));
-  float blSpec = exp(-pow((p.x + 0.56 + sweep * 0.8) / 0.26, 2.0));
-  col += vec3(0.22, 0.60, 1.0) * (exp(-pow(tr / 0.008, 2.0)) * (0.45 + 0.85 * trSpec) + exp(-pow(bl / 0.008, 2.0)) * (0.35 + 0.75 * blSpec));
-  col += vec3(1.0, 0.48, 0.22) * exp(-pow((tr - 0.045) / 0.006, 2.0)) * (0.25 + 0.75 * exp(-pow((p.x - 0.72) / 0.16, 2.0)));
+  vec2 p = (uv - vec2(0.5, 0.52)) * vec2(asp, 1.0);
+  vec3 col = vec3(0.006, 0.009, 0.015);
+  float r = length(p * vec2(0.75, 1.1));
+  // Gentle radial studio lift near center-bottom
+  col += vec3(0.012, 0.022, 0.042) * exp(-r * r * 1.8);
+  // Subtle scientific thermal contour rings (alpha <= 0.04, never collides with headers!)
+  float field = r * 4.5 + 0.12 * sin(p.x * 3.0 + uTime * 0.18);
+  float iso = exp(-pow(abs(fract(field) - 0.5) / 0.018, 2.0));
+  float fadeTop = smoothstep(0.90, 0.72, uv.y);
+  col += vec3(0.16, 0.36, 0.62) * iso * 0.038 * fadeTop;
   return col;
 }
 
 vec3 renderEclipse(vec2 uv) {
   float asp = uRes.x / uRes.y;
-  vec2 par = (uMouse - 0.5) * vec2(0.04, -0.02);
+  vec2 par = (uMouse - 0.5) * vec2(0.035, -0.018);
   float R = 2.45;
-  vec2 center = vec2(0.5 + par.x, 0.34 + par.y - R);
+  vec2 center = vec2(0.5 + par.x, 0.31 + par.y - R);
   vec2 p = (uv - center) * vec2(asp, 1.0);
   float d = length(p) - R;
 
-  float t = smoothstep(0.14, 0.86, uv.x + 0.05 * sin(uTime * 0.45));
-  vec3 tint = mix(vec3(0.16, 0.59, 1.0), vec3(1.0, 0.44, 0.18), t);
+  float t = smoothstep(0.16, 0.84, uv.x + 0.04 * sin(uTime * 0.4));
+  vec3 tint = mix(vec3(0.16, 0.59, 1.0), vec3(0.95, 0.50, 0.22), t);
   float core = exp(-pow(d / 0.005, 2.0));
-  float inner = exp(-max(0.0, -d) * 7.5) * smoothstep(0.02, -0.002, d) * 0.52;
-  float outer = exp(-max(0.0, d) * 24.0) * smoothstep(-0.002, 0.015, d) * 0.36;
-  float zenith = exp(-pow((uv.x - 0.50 - 0.03 * cos(uTime * 0.5)) / 0.20, 2.0));
+  float inner = exp(-max(0.0, -d) * 7.8) * smoothstep(0.02, -0.002, d) * 0.48;
+  float outer = exp(-max(0.0, d) * 24.0) * smoothstep(-0.002, 0.015, d) * 0.32;
+  float zenith = exp(-pow((uv.x - 0.50) / 0.22, 2.0));
 
-  vec3 col = vec3(0.0);
-  col += tint * (inner + outer) * (0.92 + 0.08 * cos(uTime * 0.9));
-  col += mix(tint, vec3(1.0, 0.98, 0.96), 0.55 + 0.35 * zenith) * core * 1.45;
-  if (d > 0.20) col = vec3(0.0);
+  vec3 col = vec3(0.004, 0.006, 0.010);
+  col += tint * (inner + outer) * (0.94 + 0.06 * cos(uTime * 0.8));
+  col += mix(tint, vec3(1.0, 0.98, 0.96), 0.52 + 0.35 * zenith) * core * 1.35;
+  if (d > 0.22) col = vec3(0.004, 0.006, 0.010);
   return col;
 }
 
 vec3 renderSplitThermal(vec2 uv) {
   vec3 col = vec3(0.01, 0.012, 0.02);
   if (uv.x < uSplit) {
-    // LEFT WORLD: Overheated 513.7 C turbulent crimson-amber glow along ceiling & retort walls
-    float heatWave = fbm(vec2(uv.x * 5.0 - uTime * 0.85, uv.y * 4.0));
-    float ceilingHot = exp(-pow((uv.y - 0.68) / 0.24, 2.0));
-    float floorHot = exp(-pow((uv.y - 0.25) / 0.20, 2.0)) * 0.45;
-    col = mix(vec3(0.06, 0.015, 0.012), vec3(0.38, 0.09, 0.03), ceilingHot * (0.65 + 0.55 * heatWave));
-    col += vec3(0.95, 0.36, 0.10) * exp(-pow((uv.y - 0.64 - 0.03 * sin(uv.x * 9.0 - uTime * 3.0)) / 0.06, 2.0)) * 0.38;
-    col += vec3(0.45, 0.08, 0.04) * floorHot;
+    float heatWave = fbm(vec2(uv.x * 4.8 - uTime * 0.75, uv.y * 3.8));
+    float ceilingHot = exp(-pow((uv.y - 0.68) / 0.25, 2.0));
+    float floorHot = exp(-pow((uv.y - 0.24) / 0.20, 2.0)) * 0.38;
+    col = mix(vec3(0.055, 0.014, 0.012), vec3(0.36, 0.085, 0.028), ceilingHot * (0.65 + 0.50 * heatWave));
+    col += vec3(0.92, 0.35, 0.10) * exp(-pow((uv.y - 0.64 - 0.025 * sin(uv.x * 8.0 - uTime * 2.6)) / 0.06, 2.0)) * 0.34;
+    col += vec3(0.40, 0.08, 0.04) * floorHot;
   } else {
-    // RIGHT WORLD: Serene 399.8 C sapphire-cyan laminar equilibrium with crystalline sheen
-    float calmWave = fbm(vec2(uv.x * 3.5 - uTime * 0.25, uv.y * 3.2));
+    float calmWave = fbm(vec2(uv.x * 3.2 - uTime * 0.22, uv.y * 3.0));
     float band = exp(-pow((uv.y - 0.48) / 0.32, 2.0));
-    col = mix(vec3(0.008, 0.02, 0.048), vec3(0.04, 0.20, 0.42), band * (0.55 + 0.45 * calmWave));
-    col += vec3(0.18, 0.64, 1.0) * exp(-pow((uv.y - 0.48) / 0.18, 2.0)) * 0.16;
+    col = mix(vec3(0.008, 0.020, 0.046), vec3(0.038, 0.18, 0.38), band * (0.55 + 0.45 * calmWave));
+    col += vec3(0.16, 0.58, 0.95) * exp(-pow((uv.y - 0.48) / 0.18, 2.0)) * 0.14;
   }
-  // Subtle crisp glow around the draggable split line
-  float seam = exp(-pow((uv.x - uSplit) / 0.008, 2.0));
-  col += vec3(0.35, 0.72, 1.0) * seam * 0.35;
+  float seam = exp(-pow((uv.x - uSplit) / 0.007, 2.0));
+  col += vec3(0.35, 0.72, 1.0) * seam * 0.32;
   return col;
 }
 
 void main() {
-  vec3 c = vec3(0.0);
+  vec3 c = vec3(0.005, 0.008, 0.013);
   if (uMode == 0) c = renderChamber(vUv);
-  else if (uMode == 1) c = renderObsidianStage(vUv);
+  else if (uMode == 1) c = renderObsidianIsotherm(vUv);
   else if (uMode == 2) c = renderEclipse(vUv);
   else if (uMode == 3) c = renderSplitThermal(vUv);
-  else c = vec3(0.006, 0.008, 0.014);
+  else c = vec3(0.005, 0.008, 0.013);
   fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
 function initWebGL() {
   if (!gl) return;
-  const compile = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(s));
-      return null;
-    }
-    return s;
-  };
-  const vs = compile(gl.VERTEX_SHADER, VS_SRC);
-  const fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
-  if (!vs || !fs) return;
-  glProg = gl.createProgram();
-  gl.attachShader(glProg, vs);
-  gl.attachShader(glProg, fs);
-  gl.linkProgram(glProg);
-  gl.useProgram(glProg);
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(glProg, 'aPos');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  glUniforms = {
-    uRes: gl.getUniformLocation(glProg, 'uRes'),
-    uTime: gl.getUniformLocation(glProg, 'uTime'),
-    uMode: gl.getUniformLocation(glProg, 'uMode'),
-    uSplit: gl.getUniformLocation(glProg, 'uSplit'),
-    uMouse: gl.getUniformLocation(glProg, 'uMouse'),
-    uBlend: gl.getUniformLocation(glProg, 'uBlend'),
-  };
+  try {
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VS_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+    if (!vs || !fs) return;
+    glProg = gl.createProgram();
+    gl.attachShader(glProg, vs);
+    gl.attachShader(glProg, fs);
+    gl.linkProgram(glProg);
+    if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) return;
+    gl.useProgram(glProg);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(glProg, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    glUniforms = {
+      uRes: gl.getUniformLocation(glProg, 'uRes'),
+      uTime: gl.getUniformLocation(glProg, 'uTime'),
+      uMode: gl.getUniformLocation(glProg, 'uMode'),
+      uSplit: gl.getUniformLocation(glProg, 'uSplit'),
+      uMouse: gl.getUniformLocation(glProg, 'uMouse'),
+      uBlend: gl.getUniformLocation(glProg, 'uBlend'),
+    };
+    webglReady = true;
+  } catch (_) {
+    webglReady = false;
+  }
 }
 initWebGL();
 
+// Canvas2D fallback backdrop when WebGL2 is unavailable or ?lite=1 is active (zero black screens!)
+function drawCanvas2DBackdrop(glMode) {
+  if (glMode === 3) {
+    const sx = state.splitX * W;
+    const gL = ctx.createLinearGradient(0, 0, 0, H);
+    gL.addColorStop(0, '#1A0705'); gL.addColorStop(0.35, '#4A1208'); gL.addColorStop(1, '#120605');
+    ctx.fillStyle = gL; ctx.fillRect(0, 0, sx, H);
+    const gR = ctx.createLinearGradient(0, 0, 0, H);
+    gR.addColorStop(0, '#040B1A'); gR.addColorStop(0.5, '#0B2852'); gR.addColorStop(1, '#040A16');
+    ctx.fillStyle = gR; ctx.fillRect(sx, 0, W - sx, H);
+  } else if (glMode === 2) {
+    ctx.fillStyle = '#030509'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W * 0.5, H * 1.15, H * 0.35, W * 0.5, H * 1.15, H * 0.72);
+    g.addColorStop(0, 'rgba(41,151,255,0.22)'); g.addColorStop(0.5, 'rgba(255,138,61,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(180,225,255,0.75)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(W * 0.5, H * 2.1, H * 1.42, Math.PI * 1.25, Math.PI * 1.75); ctx.stroke();
+  } else {
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.55, 20, W * 0.5, H * 0.55, Math.max(W, H) * 0.72);
+    g.addColorStop(0, '#0C1322'); g.addColorStop(1, '#04060A');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+
 // ============================================================================
-// 3. Deterministic 60fps 3D Physics Particle & Geometry Simulators
+// 3. Deterministic 60fps 3D Physics Particle & Engineering Geometry Simulators
 // ============================================================================
 const PARTICLES = Array.from({ length: 240 }, (_, i) => {
-  // Low-discrepancy R2 quasi-random sequence eliminates vertical banding in laminar CFD flow
   const u = (i * 0.7548776662466927 + 0.13) % 1;
   const v = ((i * 0.5698402909980532 + 0.27) % 1) * 2 - 1;
   const s = (i * 0.6180339887498949 + 0.41) % 1;
   return {
-    seed: s,
-    u,
-    v,
+    seed: s, u, v,
     speed: 0.72 + ((i * 0.38196601125) % 0.56),
-    size: 1.6 + ((i * 0.46557123187) % 2.4),
+    size: 1.6 + ((i * 0.46557123187) % 2.2),
   };
 });
 
-const MESH_NODES = Array.from({ length: 72 }, (_, i) => {
-  const phi = Math.acos(1 - 2 * (i + 0.5) / 72);
-  const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-  const rx = 1.65 * Math.cos(theta) * Math.sin(phi);
-  const ry = 0.78 * Math.sin(theta) * Math.sin(phi);
-  const rz = 0.78 * Math.cos(phi);
-  return { x: rx, y: ry, z: rz, layer: i % 6 };
-});
+// Authentic horizontal cylindrical retort wireframe geometry (E9: cylinder + baffles + condenser sleeve)
+const RETORT_RINGS = 11;
+const RETORT_SEGS = 14;
+const RETORT_PTS = [];
+for (let ri = 0; ri < RETORT_RINGS; ri++) {
+  const xNorm = -1.75 + (ri / (RETORT_RINGS - 1)) * 3.50; // -1.75..+1.75 (1690 mm scaled)
+  const zone = xNorm < -0.20 ? 0 : (xNorm < 0.38 ? 1 : 2);
+  for (let si = 0; si < RETORT_SEGS; si++) {
+    const ang = (si / RETORT_SEGS) * Math.PI * 2;
+    RETORT_PTS.push({
+      x: xNorm, y: 0.62 * Math.sin(ang), z: 0.62 * Math.cos(ang),
+      ri, si, zone,
+    });
+  }
+}
 
 function triggerShatter() {
   state.shatterTime = 0;
@@ -946,33 +1108,68 @@ function triggerShatter() {
   }
 }
 
-function drawSceneCanvas(scene, beat, dt) {
+function drawMetallicHexPlate(cx, cy, r, rot, alpha) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  const g = ctx.createLinearGradient(-r, -r, r, r);
+  g.addColorStop(0, `rgba(226, 236, 246, ${alpha * 0.95})`);
+  g.addColorStop(0.45, `rgba(148, 174, 198, ${alpha * 0.72})`);
+  g.addColorStop(1, `rgba(54, 78, 108, ${alpha * 0.85})`);
+  ctx.fillStyle = g;
+  ctx.strokeStyle = `rgba(210, 234, 255, ${Math.min(1, alpha * 1.15)})`;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3;
+    const vx = Math.cos(a) * r, vy = Math.sin(a) * r;
+    if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Specular metallic facet ridge inside hex crystal
+  ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.55})`;
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.55, -r * 0.3); ctx.lineTo(0, 0); ctx.lineTo(r * 0.6, -r * 0.25);
+  ctx.moveTo(0, 0); ctx.lineTo(0, r * 0.65);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSceneCanvas(scene, beat, dt, glMode) {
   ctx.save();
   ctx.scale(DPR, DPR);
   ctx.clearRect(0, 0, W, H);
+  if (!webglReady && !(scene.scene_type === 'boring-shatter-chamber' && beat.mode === 'boring')) {
+    drawCanvas2DBackdrop(glMode);
+  }
   const st = scene.scene_type;
   const t = state.t;
+  const pScale = LITE_MODE ? 0.35 : 1.0;
 
-  // 1. Boring slide fracture shatter + glowing vacuum particles
+  // 1. Boring slide fracture shatter + metallic zinc vapor dust
   if (st === 'boring-shatter-chamber') {
     if (beat.mode === 'hero') {
-      // Orbiting metallic vapor dust drifting around right titanium chamber
-      const cx = W * 0.75 + (state.mouseX - 0.5) * W * 0.03;
-      const cy = H * 0.50 - (state.mouseY - 0.5) * H * 0.02;
-      const rad = Math.min(W, H) * 0.28;
-      for (let i = 0; i < 65; i++) {
+      const cx = W * 0.77 + (state.mouseX - 0.5) * W * 0.025;
+      const cy = H * 0.50 - (state.mouseY - 0.5) * H * 0.018;
+      const rad = Math.min(W, H) * 0.26;
+      const cnt = Math.round(48 * pScale);
+      for (let i = 0; i < cnt; i++) {
         const p = PARTICLES[i];
-        const ang = t * (0.28 + p.speed * 0.35) + p.seed * Math.PI * 2;
-        const rr = rad * (0.28 + 0.78 * p.u);
+        const ang = t * (0.22 + p.speed * 0.28) + p.seed * Math.PI * 2;
+        const rr = rad * (0.30 + 0.72 * p.u);
         const px = cx + Math.cos(ang) * rr;
         const py = cy + Math.sin(ang) * rr * 0.92;
-        if (px < W * 0.49) continue;
-        ctx.fillStyle = i % 3 === 0 ? `rgba(255,148,64,${0.28 + 0.35 * Math.sin(t * 2 + i)})` : `rgba(100,210,255,${0.25 + 0.3 * Math.cos(t * 2.2 + i)})`;
+        if (px < W * 0.52) continue;
+        ctx.fillStyle = i % 4 === 0
+          ? `rgba(255,152,78,${0.20 + 0.26 * Math.sin(t * 1.8 + i)})`
+          : `rgba(196,220,242,${0.22 + 0.25 * Math.cos(t * 2.0 + i)})`;
         ctx.beginPath();
-        ctx.arc(px, py, p.size * 0.95, 0, Math.PI * 2);
+        ctx.arc(px, py, p.size * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Flying shattered white paper tiles right after Beat 0 -> Beat 1
       if (state.shatterTime >= 0 && state.shatterTime < 1.35) {
         state.shatterTime += dt;
         for (const sh of state.shatterShards) {
@@ -1002,417 +1199,567 @@ function drawSceneCanvas(scene, beat, dt) {
     }
   }
 
-  // 2. Optical 3D Data Towers rising from obsidian reflection plane
+  // 2. Tufte-Clean Flat 2D Scientific Bar Chart (replaces misleading 3D bevels; E3 source typing!)
   else if (st === 'optical-tower') {
     const targetB = beat.reveal_hero ? 1 : 0;
-    state.towerBlend += (targetB - state.towerBlend) * Math.min(1, dt * 4.5);
+    state.towerBlend += (targetB - state.towerBlend) * Math.min(1, dt * 4.8);
     const bars = scene.bars || [];
-    const baseY = H * 0.70;
-    const maxH = H * 0.40;
-    // Perspective optical floor grid
-    ctx.strokeStyle = 'rgba(100, 150, 220, 0.14)';
+    const baseY = H * 0.69;
+    const topY = H * 0.25;
+    const maxH = baseY - topY;
+    const leftX = W * 0.105;
+    const rightX = W * 0.915;
+
+    // Crisp Y-axis scale ticks (0% .. 100%)
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
     ctx.lineWidth = 1;
-    for (let g = 0; g <= 6; g++) {
-      const gy = baseY + g * (H * 0.032);
-      ctx.beginPath(); ctx.moveTo(W * 0.06, gy); ctx.lineTo(W * 0.94, gy); ctx.stroke();
+    ctx.font = '500 14px var(--font-mono)';
+    ctx.fillStyle = '#8E98A8';
+    ctx.textAlign = 'right';
+    for (let v = 0; v <= 100; v += 20) {
+      const gy = baseY - (v / 100) * maxH;
+      ctx.beginPath(); ctx.moveTo(leftX, gy); ctx.lineTo(rightX, gy); ctx.stroke();
+      ctx.fillText(`${v}%`, leftX - 14, gy + 5);
     }
+    // Baseline & Y-axis spine
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.36)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(leftX, topY - 12); ctx.lineTo(leftX, baseY); ctx.lineTo(rightX, baseY);
+    ctx.stroke();
+
+    // Source legend cleanly placed top-right of chart area
+    const legY = topY - 16;
+    const legs = [
+      { txt: '文献湿法指标（不同口径）', fill: '#475569', hatch: false },
+      { txt: '火法中试实测（粗锌毛重）', fill: '#30D158', hatch: false },
+      { txt: 'V3.2 三维模型预测（待验证）', fill: '#2997FF', hatch: true },
+    ];
+    let lx = rightX;
+    ctx.font = '500 13.5px var(--font-display)';
+    for (let li = legs.length - 1; li >= 0; li--) {
+      const lg = legs[li];
+      const tw = ctx.measureText(lg.txt).width;
+      lx -= tw;
+      ctx.fillStyle = '#CBD5E1';
+      ctx.textAlign = 'left';
+      ctx.fillText(lg.txt, lx, legY);
+      lx -= 24;
+      ctx.save();
+      ctx.fillStyle = lg.hatch ? 'rgba(41,151,255,0.22)' : lg.fill;
+      ctx.fillRect(lx, legY - 11, 16, 12);
+      if (lg.hatch) {
+        ctx.strokeStyle = '#64D2FF'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 2]);
+        ctx.strokeRect(lx, legY - 11, 16, 12); ctx.setLineDash([]);
+      }
+      ctx.restore();
+      lx -= 26;
+    }
+
     const n = bars.length || 1;
-    const leftX = W * 0.11;
-    const spanW = W * 0.78;
+    const spanW = (rightX - leftX) * 0.94;
+    const startX = leftX + (rightX - leftX) * 0.03;
     const stepW = spanW / n;
-    const barW = Math.min(130, stepW * 0.52);
+    const barW = Math.min(132, stepW * 0.54);
 
     bars.forEach((b, idx) => {
-      const isHero = !!b.highlight;
-      const frac = isHero ? (0.14 + 0.86 * state.towerBlend) : Math.min(1, state.sceneAge * 1.6);
+      const src = b.source || (b.highlight ? 'sim' : 'exp');
+      const isSim = src === 'sim';
+      const isLit = src === 'lit';
+      const frac = isSim ? (0.12 + 0.88 * state.towerBlend) : Math.min(1, state.sceneAge * 1.8);
       const bh = (b.value / 100) * maxH * frac;
-      const bx = leftX + idx * stepW + (stepW - barW) * 0.5;
+      const bx = startX + idx * stepW + (stepW - barW) * 0.5;
       const by = baseY - bh;
 
-      // Volumetric light beam behind hero monolith
-      if (isHero && state.towerBlend > 0.08) {
-        const beam = ctx.createLinearGradient(bx, by - 140, bx, baseY);
-        beam.addColorStop(0, `rgba(41,151,255,0)`);
-        beam.addColorStop(0.5, `rgba(41,151,255,${0.26 * state.towerBlend})`);
-        beam.addColorStop(1, `rgba(41,151,255,0.02)`);
-        ctx.fillStyle = beam;
-        ctx.fillRect(bx - 28, by - 120, barW + 56, bh + 120);
-      }
-
-      // Main 3D shaded monolith face + side bevel
-      const grad = ctx.createLinearGradient(bx, by, bx, baseY);
-      if (isHero) {
-        grad.addColorStop(0, '#64D2FF');
-        grad.addColorStop(0.35, '#2997FF');
-        grad.addColorStop(1, '#082E6B');
+      ctx.save();
+      if (isSim) {
+        // Hatched + dashed outline strictly identifies simulated prediction!
+        ctx.fillStyle = 'rgba(41, 151, 255, 0.24)';
+        ctx.fillRect(bx, by, barW, bh);
+        ctx.beginPath(); ctx.rect(bx, by, barW, bh); ctx.clip();
+        ctx.strokeStyle = 'rgba(100, 210, 255, 0.52)';
+        ctx.lineWidth = 2;
+        for (let hx = -bh; hx < barW + bh; hx += 14) {
+          ctx.beginPath(); ctx.moveTo(bx + hx, baseY); ctx.lineTo(bx + hx + bh, by); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = '#64D2FF';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 4]);
+        ctx.strokeRect(bx, by, barW, bh);
+        ctx.setLineDash([]);
       } else {
-        grad.addColorStop(0, '#4B5568');
-        grad.addColorStop(1, '#1A1F2B');
+        const g = ctx.createLinearGradient(bx, by, bx, baseY);
+        if (isLit) {
+          g.addColorStop(0, '#64748B'); g.addColorStop(1, '#334155');
+        } else {
+          g.addColorStop(0, '#30D158'); g.addColorStop(1, '#156A30');
+        }
+        ctx.fillStyle = g;
+        ctx.fillRect(bx, by, barW, bh);
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(bx, by, barW, bh);
+      ctx.restore();
 
-      // 3D side bevel
-      ctx.fillStyle = isHero ? 'rgba(12, 58, 128, 0.85)' : 'rgba(18, 22, 30, 0.88)';
-      ctx.beginPath();
-      ctx.moveTo(bx + barW, by);
-      ctx.lineTo(bx + barW + 16, by - 10);
-      ctx.lineTo(bx + barW + 16, baseY - 10);
-      ctx.lineTo(bx + barW, baseY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Top glossy cap
-      ctx.fillStyle = isHero ? '#B8E8FF' : '#64748B';
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + 16, by - 10);
-      ctx.lineTo(bx + barW + 16, by - 10);
-      ctx.lineTo(bx + barW, by);
-      ctx.closePath();
-      ctx.fill();
-
-      // Mirror floor reflection
-      const refl = ctx.createLinearGradient(bx, baseY, bx, baseY + bh * 0.28);
-      refl.addColorStop(0, isHero ? 'rgba(41,151,255,0.28)' : 'rgba(100,116,139,0.14)');
-      refl.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = refl;
-      ctx.fillRect(bx, baseY + 2, barW, bh * 0.28);
-
-      // Value & category typography
+      // Value + Source badge above bar (large legible projection font!)
       ctx.textAlign = 'center';
-      ctx.fillStyle = isHero ? '#FFFFFF' : '#CBD5E1';
-      ctx.font = `700 ${isHero ? 30 : 22}px var(--font-mono)`;
-      if (!isHero || state.towerBlend > 0.25) {
-        ctx.fillText(`${b.value.toFixed(1)}%`, bx + barW * 0.5, by - 22);
+      if (!isSim || state.towerBlend > 0.25) {
+        ctx.fillStyle = isSim ? '#64D2FF' : (isLit ? '#CBD5E1' : '#86EFAC');
+        ctx.font = `600 ${isSim ? 26 : 22}px var(--font-mono)`;
+        ctx.fillText(`${b.value.toFixed(1)}%`, bx + barW * 0.5, by - 14);
+        if (isSim) {
+          ctx.font = '500 13px var(--font-display)';
+          ctx.fillStyle = '#93C5FD';
+          ctx.fillText('模型预测', bx + barW * 0.5, by - 42);
+        }
       }
-      ctx.fillStyle = isHero ? '#64D2FF' : '#94A3B8';
-      ctx.font = `600 17px var(--font-display)`;
-      ctx.fillText(b.label, bx + barW * 0.5, baseY + 34);
+      // Large >=18px X-axis label
+      ctx.fillStyle = isSim ? '#FFFFFF' : '#CBD5E1';
+      ctx.font = '500 17px var(--font-display)';
+      ctx.fillText(b.label, bx + barW * 0.5, baseY + 30);
+      ctx.fillStyle = '#8E98A8';
+      ctx.font = '400 13px var(--font-display)';
+      const tagMap = { lit: '文献湿法', exp: '中试实测', sim: 'COMSOL 预测' };
+      ctx.fillText(b.sub_tag || tagMap[src] || '', bx + barW * 0.5, baseY + 52);
     });
   }
 
-  // 3. Real-time 3D Cutaway Horizontal Retort Particle Flow Simulator
+  // 3. Curved Velocity-Colored CFD Retort Streamline Simulator (P1-2.2 upgraded!)
   else if (st === 'retort-flow-3d') {
     const targetF = beat.flow_mode === 'laminar' ? 1 : 0;
     state.flowBlend += (targetF - state.flowBlend) * Math.min(1, dt * 3.8);
     const fb = state.flowBlend;
 
-    const rx = W * 0.08, ry = H * 0.24, rw = W * 0.84, rh = H * 0.39;
+    const rx = W * 0.065, ry = H * 0.25, rw = W * 0.80, rh = H * 0.375;
     const z1End = rx + rw * (750 / 1690);
     const z2End = rx + rw * (1030 / 1690);
 
-    // Outer 40 mm thick-wall brushed stainless retort shell
+    // Outer 40 mm thick-wall stainless steel retort shell
     const shellGrad = ctx.createLinearGradient(rx, ry, rx, ry + rh);
-    shellGrad.addColorStop(0, '#556072');
-    shellGrad.addColorStop(0.12, '#1E2430');
-    shellGrad.addColorStop(0.88, '#1A202B');
-    shellGrad.addColorStop(1, '#475366');
+    shellGrad.addColorStop(0, '#4E5A6C'); shellGrad.addColorStop(0.11, '#1C222D');
+    shellGrad.addColorStop(0.89, '#191E28'); shellGrad.addColorStop(1, '#445062');
     ctx.fillStyle = shellGrad;
-    ctx.beginPath();
-    ctx.roundRect(rx, ry, rw, rh, 22);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(180,206,240,0.38)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 18); ctx.fill();
+    ctx.strokeStyle = 'rgba(180,206,240,0.34)'; ctx.lineWidth = 1.8; ctx.stroke();
 
-    // Inner hollow vacuum cavity
-    const wall = Math.max(16, rh * 0.095);
+    const wall = Math.max(15, rh * 0.095);
     const ix = rx + wall, iy = ry + wall, iw = rw - wall * 2, ih = rh - wall * 2;
     const cavGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy);
-    cavGrad.addColorStop(0, '#2E0F08');
-    cavGrad.addColorStop(0.42, '#1C0E0A');
-    cavGrad.addColorStop(0.56, '#0B1220');
-    cavGrad.addColorStop(1, '#061529');
+    // Dim left heating zone so viewer's eye locks immediately onto the baffle + condenser transformation
+    cavGrad.addColorStop(0, '#1B0B08'); cavGrad.addColorStop(0.42, '#140B09');
+    cavGrad.addColorStop(0.55, '#09111E'); cavGrad.addColorStop(1, '#051426');
     ctx.fillStyle = cavGrad;
     ctx.fillRect(ix, iy, iw, ih);
 
-    // Zone 1: Glowing 1120 C ZnO+C briquette pellet bed at bottom of heating zone
-    const bedW = (z1End - ix) - 18;
-    const bedGlow = ctx.createRadialGradient(ix + bedW * 0.5, iy + ih * 0.85, 10, ix + bedW * 0.5, iy + ih * 0.6, bedW * 0.75);
-    bedGlow.addColorStop(0, 'rgba(255, 128, 36, 0.78)');
-    bedGlow.addColorStop(0.55, 'rgba(220, 62, 20, 0.25)');
+    // Subtle glowing ZnO+C pellet bed (quiet ember, not distracting)
+    const bedW = (z1End - ix) - 16;
+    const bedGlow = ctx.createRadialGradient(ix + bedW * 0.5, iy + ih * 0.88, 8, ix + bedW * 0.5, iy + ih * 0.65, bedW * 0.68);
+    bedGlow.addColorStop(0, 'rgba(230, 108, 34, 0.45)');
+    bedGlow.addColorStop(0.55, 'rgba(180, 52, 20, 0.14)');
     bedGlow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = bedGlow;
-    ctx.fillRect(ix, iy, bedW + 18, ih);
-
-    for (let p = 0; p < 56; p++) {
-      const px = ix + 16 + ((p * 29.7) % Math.max(20, bedW - 24));
-      const py = iy + ih - 12 - ((p * 17.3) % (ih * 0.26));
-      const glow = 0.55 + 0.45 * Math.sin(t * 2.4 + p);
-      ctx.fillStyle = `rgb(${Math.round(180 + 75 * glow)}, ${Math.round(68 + 60 * glow)}, 26)`;
-      ctx.beginPath();
-      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillRect(ix, iy, bedW + 16, ih);
+    for (let p = 0; p < 44; p++) {
+      const px = ix + 14 + ((p * 33.1) % Math.max(20, bedW - 22));
+      const py = iy + ih - 10 - ((p * 16.7) % (ih * 0.22));
+      ctx.fillStyle = 'rgba(210, 96, 40, 0.72)';
+      ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Zone 2: Baffles + 85 mm white ceramic insulation collar
+    // Zone 2: Baffles + FLUSH-MOUNTED 85 mm white ceramic insulation collar (strictly inside 40 mm steel wall!)
     const b1x = z1End + 18;
     const b2x = z1End + (z2End - z1End) * 0.48;
-    ctx.fillStyle = '#94A3B8';
     if (fb < 0.5) {
-      // Single tight top-gap baffle causing 197 m/s ceiling jet
-      ctx.fillRect(b1x, iy + ih * 0.22, 12, ih * 0.78);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(b1x, iy + ih * 0.22, 11, ih * 0.78);
     } else {
-      // Staggered 24.4% double titanium baffles (denser top, wider mid/bottom ports)
       for (const bx of [b1x, b2x]) {
         ctx.fillStyle = '#CBD5E1';
-        ctx.fillRect(bx, iy, 10, ih);
+        ctx.fillRect(bx, iy, 9, ih);
         ctx.fillStyle = '#09111E';
         for (let hIdx = 0; hIdx < 6; hIdx++) {
-          const hy = iy + 14 + hIdx * ((ih - 28) / 5.4);
-          const hh = 5 + hIdx * 2.6;
-          ctx.fillRect(bx - 1, hy, 12, hh);
+          const hy = iy + 12 + hIdx * ((ih - 24) / 5.4);
+          const hh = 5 + hIdx * 2.5;
+          ctx.fillRect(bx - 1, hy, 11, hh);
         }
       }
-      // 85 mm pure-white ceramic thermal-break insulation ring
-      const cerX = z2End - 22;
-      ctx.fillStyle = `rgba(248, 250, 252, ${0.95 * fb})`;
-      ctx.fillRect(cerX, ry + 3, 22, wall + 6);
-      ctx.fillRect(cerX, ry + rh - wall - 9, 22, wall + 6);
+      // Strictly flush inside the 40 mm steel wall thickness (ry+1 .. ry+wall-1)!
+      const cerX = z2End - 24;
+      ctx.fillStyle = `rgba(241, 245, 249, ${0.95 * fb})`;
+      ctx.fillRect(cerX, ry + 1, 24, wall - 2);
+      ctx.fillRect(cerX, ry + rh - wall + 1, 24, wall - 2);
+      ctx.strokeStyle = 'rgba(100,210,255,0.85)'; ctx.lineWidth = 1;
+      ctx.strokeRect(cerX, ry + 1, 24, wall - 2);
+      ctx.strokeRect(cerX, ry + rh - wall + 1, 24, wall - 2);
     }
 
-    // Zone 3: Condenser sleeve inner wall glow (red 513.7 C overheated vs cool 399.8 C sapphire crystals)
+    // Condenser inner sleeve thermal indicator strip
     const sleeveW = (ix + iw) - z2End;
-    ctx.fillStyle = fb < 0.5
-      ? `rgba(232, 69, 60, ${0.45 * (1 - fb)})`
-      : `rgba(41, 151, 255, ${0.42 * fb})`;
-    ctx.fillRect(z2End, iy, sleeveW, 8);
-    ctx.fillRect(z2End, iy + ih - 8, sleeveW, 8);
+    ctx.fillStyle = fb < 0.5 ? `rgba(232, 69, 60, ${0.52 * (1 - fb)})` : `rgba(41, 151, 255, ${0.46 * fb})`;
+    ctx.fillRect(z2End, iy, sleeveW, 7);
+    ctx.fillRect(z2End, iy + ih - 7, sleeveW, 7);
 
-    // Live 60fps 220-particle fluid flow field!
-    for (let i = 0; i < 200; i++) {
+    // Smooth curved velocity-colored CFD streamlines with continuous C1 transition across z1End!
+    const streamlineCount = Math.round(115 * pScale);
+    const evalY = (px, p, idx) => {
+      const k1 = Math.max(0, Math.min(1, (px - ix) / Math.max(1, z1End - ix)));
+      const heatY = iy + ih * (0.82 - k1 * (0.34 + 0.34 * p.seed)) + Math.sin(k1 * 4 + t * 1.4 + idx) * 4;
+      const k2 = Math.max(0, Math.min(1, (px - z1End) / Math.max(1, (ix + iw) - z1End)));
+      const jetY = iy + ih * (0.06 + 0.14 * Math.abs(p.v)) + Math.sin(k2 * 12 - t * 6.5 + idx) * 4;
+      const lamY = iy + ih * (0.50 + 0.42 * p.v) + Math.sin(k2 * 4.5 - t * 1.8 + idx * 0.4) * 6;
+      const condY = jetY * (1 - fb) + lamY * fb;
+      const u = Math.max(0, Math.min(1, (px - (z1End - 48)) / 96));
+      const sm = u * u * (3 - 2 * u);
+      return heatY * (1 - sm) + condY * sm;
+    };
+
+    ctx.lineCap = 'round';
+    for (let i = 0; i < streamlineCount; i++) {
       const p = PARTICLES[i];
-      const spd = (1.0 - 0.68 * fb) * (0.28 + 0.22 * p.speed);
+      const spd = (1.0 - 0.66 * fb) * (0.24 + 0.18 * p.speed);
       const prog = (p.u + t * spd) % 1.0;
-      const px = ix + prog * iw;
-      let py;
-      if (px < z1End) {
-        // Rising smoothly from hot pellet bed
-        const k = (px - ix) / Math.max(1, z1End - ix);
-        py = iy + ih * (0.82 - k * (0.35 + 0.35 * p.seed)) + Math.sin(t * 2 + i) * 7;
-      } else {
-        const k = (px - z1End) / Math.max(1, (ix + iw) - z1End);
-        // Jet mode: compressed into blazing red top 18% ceiling jet; Laminar mode: calm full-height sine streamlines
-        const jetY = iy + ih * (0.06 + 0.14 * Math.abs(p.v)) + Math.sin(k * 16 - t * 9 + i) * 5;
-        const lamY = iy + ih * (0.50 + 0.42 * p.v) + Math.sin(k * 5 - t * 2.2 + i * 0.5) * 8;
-        py = jetY * (1 - fb) + lamY * fb;
-      }
-      const rCol = Math.round(255 * (1 - fb * 0.72) + 41 * fb * 0.72);
-      const gCol = Math.round(108 * (1 - fb) + 205 * fb);
-      const bCol = Math.round(48 * (1 - fb) + 255 * fb);
-      const streak = (1 - 0.70 * fb) * 26 + 8;
+      const pxHead = ix + prog * iw;
+      const tailLen = (1 - 0.52 * fb) * 62 + 24;
+      const pxTail = Math.max(ix, pxHead - tailLen);
 
-      ctx.strokeStyle = `rgba(${rCol},${gCol},${bCol},${0.68})`;
-      ctx.lineWidth = p.size * 0.85;
+      const inCond = pxHead >= z1End;
+      const velFactor = 1 - fb;
+      // Warm amber vapor in heating zone; velocity colormap (crimson -> sapphire) in condenser zone
+      const rC = inCond ? Math.round(240 * velFactor + 48 * (1 - velFactor)) : 255;
+      const gC = inCond ? Math.round(92 * velFactor + 190 * (1 - velFactor)) : 154;
+      const bC = inCond ? Math.round(52 * velFactor + 255 * (1 - velFactor)) : 72;
+
+      const grad = ctx.createLinearGradient(pxTail, 0, pxHead, 0);
+      grad.addColorStop(0, `rgba(${rC},${gC},${bC},0)`);
+      grad.addColorStop(0.65, `rgba(${rC},${gC},${bC},${inCond ? 0.64 : 0.34})`);
+      grad.addColorStop(1, `rgba(${Math.min(255, rC + 35)},${Math.min(255, gC + 30)},${Math.min(255, bC + 20)},${inCond ? 0.92 : 0.56})`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = p.size * 0.92;
       ctx.beginPath();
-      ctx.moveTo(px - streak, py);
-      ctx.lineTo(px, py);
+      const segs = 8;
+      for (let s = 0; s <= segs; s++) {
+        const sx = pxTail + (pxHead - pxTail) * (s / segs);
+        const sy = evalY(sx, p, i);
+        if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
       ctx.stroke();
     }
 
-    // Millimeter ruler directly underneath retort
-    const rY = ry + rh + 24;
-    ctx.strokeStyle = 'rgba(255,255,255,0.24)';
-    ctx.lineWidth = 1;
+    // Velocity colorbar on the right edge (m/s)
+    const cbX = rx + rw + 26, cbY = ry + 26, cbW = 14, cbH = rh - 52;
+    const cbGrad = ctx.createLinearGradient(cbX, cbY, cbX, cbY + cbH);
+    cbGrad.addColorStop(0, '#E8453C'); cbGrad.addColorStop(0.45, '#FF8A3D'); cbGrad.addColorStop(1, '#2997FF');
+    ctx.fillStyle = cbGrad; ctx.fillRect(cbX, cbY, cbW, cbH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1; ctx.strokeRect(cbX, cbY, cbW, cbH);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '500 12.5px var(--font-mono)'; ctx.textAlign = 'left';
+    ctx.fillText('198 m/s', cbX + 20, cbY + 8);
+    ctx.fillText('110 m/s', cbX + 20, cbY + cbH * 0.5 + 4);
+    ctx.fillText('49 m/s', cbX + 20, cbY + cbH);
+    ctx.fillStyle = '#8E98A8'; ctx.font = '500 12px var(--font-display)';
+    ctx.fillText('流速色标', cbX - 2, cbY - 12);
+
+    // Millimeter ruler + inline legend underneath retort
+    const rY = ry + rh + 22;
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(rx, rY); ctx.lineTo(rx + rw, rY); ctx.stroke();
-    ctx.fillStyle = '#A1A1A6';
-    ctx.font = '600 13px var(--font-mono)';
-    ctx.textAlign = 'left';
-    ctx.fillText('x = 0 mm · 加热段 750 mm (1120℃)', rx, rY + 22);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = fb > 0.5 ? '#64D2FF' : '#FF7A2F';
-    ctx.fillText(fb > 0.5 ? 'x = 750–1030 mm · 24.4% 错孔双板 + 85 mm 陶瓷隔热环' : 'x = 750 mm · 旧紧孔挡板（顶隙高速射流 197 m/s）', (z1End + z2End) * 0.5, rY + 22);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#A1A1A6';
+    ctx.font = '500 13.5px var(--font-mono)';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#94A3B8';
+    ctx.fillText('x = 0 mm · 加热还原段 750 mm (1120℃ 球团床)', rx, rY + 22);
+    ctx.textAlign = 'center'; ctx.fillStyle = fb > 0.5 ? '#64D2FF' : '#FF8A3D';
+    ctx.fillText(fb > 0.5 ? 'x = 750–1030 mm · 24.4% 错孔双板 + 85 mm 嵌入式陶瓷隔热环' : 'x = 750 mm · 旧紧孔单板（顶隙 197 m/s 射流）', (z1End + z2End) * 0.5, rY + 22);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#94A3B8';
     ctx.fillText('x = 1690 mm · 抽气口 (95–210 Pa)', rx + rw, rY + 22);
+
+    // Compact legend pills below ruler
+    const legItems = [
+      { col: '#D26028', txt: '圆点：1120℃ 球团床' },
+      { col: '#E8453C', txt: '红条：>419.5℃ 过热壁' },
+      { col: '#2997FF', txt: '蓝条：399.8℃ 安全套筒' },
+      { col: '#F1F5F9', txt: '白块：85 mm 隔热环' },
+    ];
+    let lgx = rx;
+    ctx.font = '400 13px var(--font-display)';
+    for (const it of legItems) {
+      ctx.fillStyle = it.col;
+      ctx.fillRect(lgx, rY + 38, 12, 8);
+      ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'left';
+      ctx.fillText(it.txt, lgx + 18, rY + 46);
+      lgx += ctx.measureText(it.txt).width + 44;
+    }
   }
 
-  // 4. Draggable Split-Worlds Dual Live Physics Simulator (Act 4!)
+  // 4. Draggable Split-Worlds Dual Live Physics Simulator (with metallic hex zinc plates!)
   else if (st === 'split-worlds-drag') {
     const sx = state.splitX * W;
-    // LEFT WORLD: Chaotic 197 m/s ceiling red streaks + molten dripping droplets
+    // LEFT WORLD: Overheated crimson ceiling jet + falling molten zinc droplets
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, sx, H); ctx.clip();
-    for (let i = 0; i < 110; i++) {
+    const lCnt = Math.round(90 * pScale);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < lCnt; i++) {
       const p = PARTICLES[i];
-      const prog = (p.u + t * (0.55 + p.speed * 0.55)) % 1.0;
+      const prog = (p.u + t * (0.48 + p.speed * 0.45)) % 1.0;
       const px = prog * W;
-      const py = H * (0.24 + 0.24 * Math.pow(p.seed, 1.8)) + Math.sin(prog * 14 - t * 8 + i) * 14;
-      ctx.strokeStyle = `rgba(255, ${Math.round(70 + p.seed * 80)}, 40, 0.72)`;
-      ctx.lineWidth = p.size * 1.1;
-      ctx.beginPath(); ctx.moveTo(px - 44, py); ctx.lineTo(px, py); ctx.stroke();
+      const py = H * (0.24 + 0.24 * Math.pow(p.seed, 1.8)) + Math.sin(prog * 12 - t * 7 + i) * 12;
+      const grad = ctx.createLinearGradient(px - 48, py, px, py);
+      grad.addColorStop(0, 'rgba(255,90,40,0)');
+      grad.addColorStop(1, `rgba(255, ${Math.round(75 + p.seed * 75)}, 42, 0.72)`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = p.size * 1.05;
+      ctx.beginPath(); ctx.moveTo(px - 48, py); ctx.lineTo(px, py); ctx.stroke();
     }
-    // Falling molten remelt zinc droplets near bottom-left
-    for (let d = 0; d < 26; d++) {
+    for (let d = 0; d < Math.round(22 * pScale); d++) {
       const p = PARTICLES[d + 120];
-      const dy = ((p.u + t * 0.35 * p.speed) % 1.0) * H * 0.42 + H * 0.45;
-      const dx = (0.08 + p.seed * 0.84) * W;
-      ctx.fillStyle = 'rgba(255, 130, 56, 0.75)';
-      ctx.beginPath(); ctx.ellipse(dx, dy, 3.2, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      const dy = ((p.u + t * 0.32 * p.speed) % 1.0) * H * 0.40 + H * 0.46;
+      const dx = (0.06 + p.seed * 0.86) * W;
+      ctx.fillStyle = 'rgba(255, 134, 60, 0.74)';
+      ctx.beginPath(); ctx.ellipse(dx, dy, 3.0, 7.2, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    // RIGHT WORLD: Serene 48.9 m/s full-height sapphire laminar ribbons + faceted silver-blue zinc crystals
+    // RIGHT WORLD: Calm sapphire laminar streamlines + metallic silver-slate faceted hexagonal zinc plates
     ctx.save();
     ctx.beginPath(); ctx.rect(sx, 0, W - sx, H); ctx.clip();
-    for (let i = 0; i < 90; i++) {
+    const rCnt = Math.round(75 * pScale);
+    for (let i = 0; i < rCnt; i++) {
       const p = PARTICLES[i];
-      const prog = (p.u + t * (0.12 + p.speed * 0.08)) % 1.0;
+      const prog = (p.u + t * (0.11 + p.speed * 0.07)) % 1.0;
       const px = prog * W;
-      const py = H * (0.22 + 0.62 * p.seed) + Math.sin(prog * 5 - t * 1.8 + i * 0.4) * 12;
-      ctx.strokeStyle = `rgba(74, 188, 255, 0.62)`;
+      const py = H * (0.22 + 0.62 * p.seed) + Math.sin(prog * 4.5 - t * 1.5 + i * 0.4) * 10;
+      const grad = ctx.createLinearGradient(px - 36, py, px, py);
+      grad.addColorStop(0, 'rgba(74,188,255,0)');
+      grad.addColorStop(1, 'rgba(92,196,255,0.58)');
+      ctx.strokeStyle = grad;
       ctx.lineWidth = p.size * 0.9;
-      ctx.beginPath(); ctx.moveTo(px - 22, py); ctx.lineTo(px, py); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px - 36, py); ctx.lineTo(px, py); ctx.stroke();
     }
-    // Shimmering hexagonal silver-blue dense zinc crystals along condenser horizon
-    for (let c = 0; c < 34; c++) {
+    for (let c = 0; c < Math.round(28 * pScale); c++) {
       const p = PARTICLES[c + 150];
       const cx = (0.06 + p.seed * 0.88) * W;
-      const cy = H * (0.24 + (c % 2 === 0 ? 0.05 : 0.62) + (p.u - 0.5) * 0.08);
-      const r = 7 + p.size * 3.5;
-      const alpha = 0.22 + 0.25 * Math.sin(t * 1.5 + c);
-      ctx.fillStyle = `rgba(186, 230, 255, ${alpha})`;
-      ctx.strokeStyle = `rgba(100, 210, 255, ${alpha + 0.2})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = k * Math.PI / 3 + t * 0.12;
-        const vx = cx + Math.cos(a) * r, vy = cy + Math.sin(a) * r;
-        if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      const cy = H * (0.23 + (c % 2 === 0 ? 0.05 : 0.61) + (p.u - 0.5) * 0.08);
+      const r = 8 + p.size * 3.8;
+      const alpha = 0.28 + 0.22 * Math.sin(t * 1.4 + c);
+      drawMetallicHexPlate(cx, cy, r, t * 0.08 + c, alpha);
     }
     ctx.restore();
   }
 
-  // 5. Rotating 3D Tetrahedral Mesh Constellation
-  else if (st === 'mesh-constellation') {
-    const cx = W * (beat.show_figure ? 0.22 : 0.50);
-    const cy = H * 0.54;
-    const sc = Math.min(W, H) * (beat.show_figure ? 0.22 : 0.30);
-    const ry = t * 0.35 + (state.mouseX - 0.5) * 0.6;
-    const rx = 0.32 + (state.mouseY - 0.5) * 0.4;
+  // 5. Authentic 3D Horizontal Retort Cylinder + Baffles + Tetrahedral Surface Wireframe (E9!)
+  else if (st === 'geometry-wireframe' || (st === 'mesh-constellation' && !beat.show_figure)) {
+    const cx = W * 0.50;
+    const cy = H * 0.44;
+    const sc = Math.min(W, H) * 0.255;
+    const ry = 0.36 + Math.sin(t * 0.28) * 0.16 + (state.mouseX - 0.5) * 0.45;
+    const rx = 0.24 + (state.mouseY - 0.5) * 0.28;
     const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
 
-    const proj = MESH_NODES.map(n => {
-      const x1 = n.x * cosY - n.z * sinY;
-      const z1 = n.x * sinY + n.z * cosY;
-      const y2 = n.y * cosX - z1 * sinX;
-      const z2 = n.y * sinX + z1 * cosX + 3.4;
-      const f = sc * 2.2 / Math.max(0.5, z2);
-      return { sx: cx + x1 * f, sy: cy + y2 * f, z: z2, layer: n.layer };
-    });
+    const proj3 = (x, y, z) => {
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX + 4.4;
+      const f = sc * 2.55 / Math.max(0.6, z2);
+      return { sx: cx + x1 * f, sy: cy + y2 * f, z: z2 };
+    };
 
-    const layerColors = ['#FF7A2F', '#F59E0B', '#64D2FF', '#2997FF', '#E8453C', '#30D158'];
-    ctx.lineWidth = 1;
-    for (let i = 0; i < proj.length; i++) {
-      for (let j = i + 1; j < proj.length; j++) {
-        const d = Math.hypot(proj[i].sx - proj[j].sx, proj[i].sy - proj[j].sy);
-        if (d < sc * 0.52) {
-          ctx.strokeStyle = `rgba(100, 180, 255, ${0.22 * (1 - d / (sc * 0.52))})`;
-          ctx.beginPath(); ctx.moveTo(proj[i].sx, proj[i].sy); ctx.lineTo(proj[j].sx, proj[j].sy); ctx.stroke();
+    const projPts = RETORT_PTS.map(pt => ({ ...pt, ...proj3(pt.x, pt.y, pt.z) }));
+    const hf = state.hoverField; // 0..5 if hovering a field card
+    const zoneCol = (z) => {
+      if (hf === 0 || hf === 1 || hf === 2) return z === 0 ? 'rgba(255,138,61,0.72)' : 'rgba(100,150,210,0.16)';
+      if (hf === 3) return z === 1 ? 'rgba(41,151,255,0.85)' : 'rgba(100,150,210,0.16)';
+      if (hf === 4) return z === 2 ? 'rgba(100,210,255,0.85)' : 'rgba(100,150,210,0.16)';
+      if (hf === 5) return 'rgba(48,209,88,0.68)';
+      return z === 0 ? 'rgba(255,138,61,0.34)' : (z === 1 ? 'rgba(148,196,255,0.52)' : 'rgba(41,151,255,0.38)');
+    };
+
+    // Draw cylindrical rings + axial ribs + tetrahedral diagonal triangles
+    ctx.lineWidth = 1.05;
+    for (let ri = 0; ri < RETORT_RINGS; ri++) {
+      for (let si = 0; si < RETORT_SEGS; si++) {
+        const a = projPts[ri * RETORT_SEGS + si];
+        const b = projPts[ri * RETORT_SEGS + ((si + 1) % RETORT_SEGS)];
+        ctx.strokeStyle = zoneCol(a.zone);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        if (ri + 1 < RETORT_RINGS) {
+          const c = projPts[(ri + 1) * RETORT_SEGS + si];
+          const d = projPts[(ri + 1) * RETORT_SEGS + ((si + 1) % RETORT_SEGS)];
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(c.sx, c.sy); ctx.stroke();
+          // Tetrahedral mesh diagonal
+          ctx.strokeStyle = 'rgba(100, 170, 240, 0.14)';
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
         }
       }
     }
-    proj.forEach((p, idx) => {
-      ctx.fillStyle = layerColors[p.layer];
+    // Highlight internal twin staggered baffle discs at x = -0.05 and +0.20 + condenser sleeve rim
+    for (const bx of [-0.06, 0.18]) {
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, Math.max(2, 6.2 - p.z * 0.8), 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-
-  // 6. Live 3D Radial Drum-Probe Flux Disc Heatmap
-  else if (st === 'radial-flux-eds') {
-    const cx = W * 0.25;
-    const cy = H * 0.55;
-    const rad = Math.min(W, H) * 0.22;
-    // Outer ring clearance (15 mm annular gap)
-    ctx.strokeStyle = 'rgba(148, 179, 224, 0.35)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cx, cy, rad * 1.14, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Asymmetric 2.94x upper-heavy thermal deposition flux gradient
-    const flux = ctx.createRadialGradient(cx, cy - rad * 0.34, rad * 0.08, cx, cy, rad);
-    flux.addColorStop(0, '#FFF3B0');
-    flux.addColorStop(0.32, '#FF7A2F');
-    flux.addColorStop(0.66, '#7C1D4E');
-    flux.addColorStop(1, '#0F1B3D');
-    ctx.fillStyle = flux;
-    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Animated impingement contour rings on upper half
-    const pulse = (t * 0.45) % 1;
-    ctx.strokeStyle = `rgba(255, 220, 140, ${(1 - pulse) * 0.55})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy - rad * 0.30, rad * (0.15 + pulse * 0.55), 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // 7. 3D Scale-up Wireframe Cascade (2.5 kg -> 10 kg -> 50 kg)
-  else if (st === 'scaleup-cascade') {
-    const scales = [
-      { label: '2.5 kg', sub: '小料基准', x: W * 0.19, r: 38, col: '#64748B' },
-      { label: '10 kg', sub: 'Ø270 中试闭环', x: W * 0.48, r: 68, col: '#2997FF' },
-      { label: '50 kg', sub: 'Ø500 内冷交错盘', x: W * 0.79, r: 102, col: '#30D158' },
-    ];
-    const cy = H * 0.38;
-    scales.forEach((s, idx) => {
-      const wob = Math.sin(t * 1.2 + idx * 1.4) * 5;
-      ctx.strokeStyle = s.col;
-      ctx.lineWidth = idx === 2 ? 2.5 : 1.6;
-      for (let ring = -2; ring <= 2; ring++) {
-        ctx.globalAlpha = 0.25 + (1 - Math.abs(ring) * 0.28) * 0.65;
-        ctx.beginPath();
-        ctx.ellipse(s.x + ring * (s.r * 0.32), cy + wob, s.r * 0.46, s.r, 0, 0, Math.PI * 2);
-        ctx.stroke();
+      for (let k = 0; k <= 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        const p = proj3(bx, 0.56 * Math.sin(a), 0.56 * Math.cos(a));
+        if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
       }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 26px var(--font-mono)';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.label, s.x, cy + s.r + 36);
-      ctx.fillStyle = s.col;
-      ctx.font = '600 15px var(--font-display)';
-      ctx.fillText(s.sub, s.x, cy + s.r + 60);
-    });
-  }
-
-  // 8. Holo Software Perspective Architectural Grid
-  else if (st === 'holo-software-stage') {
-    ctx.strokeStyle = 'rgba(41, 151, 255, 0.11)';
-    ctx.lineWidth = 1;
-    const horizon = H * 0.72;
-    for (let i = -8; i <= 8; i++) {
-      ctx.beginPath();
-      ctx.moveTo(W * 0.5 + i * 64, horizon);
-      ctx.lineTo(W * 0.5 + i * 260, H);
       ctx.stroke();
     }
-    for (let r = 0; r < 6; r++) {
-      const k = ((r / 6) + (t * 0.12) % (1 / 6));
+    // Zone callout tags cleanly anchored (left & right above, middle baffle below -> ZERO overlap!)
+    const lbls = [
+      { x: -1.35, y: -0.84, txt: '还原段 750 mm (导热 / 辐射 / JMAK)', col: '#FF8A3D' },
+      { x: 0.06,  y:  0.90, txt: '分级双挡板 + 85 mm 嵌入式隔热环', col: '#E2E8F0' },
+      { x: 1.32,  y: -0.84, txt: '水冷冷凝段 660 mm (滑移流 / 相变)', col: '#64D2FF' },
+    ];
+    ctx.font = '500 14px var(--font-display)'; ctx.textAlign = 'center';
+    for (const lb of lbls) {
+      const p = proj3(lb.x, lb.y, 0);
+      ctx.fillStyle = lb.col;
+      ctx.fillText(lb.txt, p.sx, p.sy);
+    }
+  }
+
+  // 6. Asymmetric Upper-Biased 3D Drum-Probe Radial Flux Heatmap (FIXED P0-5 + E7!)
+  else if (st === 'radial-flux-eds' && !beat.hide_disc) {
+    const cx = W * 0.255;
+    const cy = H * 0.535;
+    const rad = Math.min(W, H) * 0.215;
+    const bias = typeof scene.hotspot_bias === 'number' ? scene.hotspot_bias : -0.44; // negative = UPPER semicircle!
+
+    // Outer 15 mm annular gap dashed circle
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.38)';
+    ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, rad * 1.13, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Clip to probe front disc (Ø240 mm) and paint authentic upper-impingement vs lower-shadow gradient
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
+    const flux = ctx.createRadialGradient(cx, cy + rad * bias, rad * 0.06, cx, cy + rad * (bias * 0.35), rad * 1.28);
+    flux.addColorStop(0.00, '#FFF5C0');
+    flux.addColorStop(0.24, '#FF8A3D');
+    flux.addColorStop(0.50, '#9E2A4A');
+    flux.addColorStop(0.74, '#182A52');
+    flux.addColorStop(1.00, '#091226');
+    ctx.fillStyle = flux;
+    ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+
+    // Subtle pulsing impingement wave strictly inside UPPER semicircle
+    const pulse = (t * 0.42) % 1;
+    ctx.strokeStyle = `rgba(255, 224, 150, ${(1 - pulse) * 0.52})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy + rad * bias, rad * (0.12 + pulse * 0.46), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Horizontal dashed equator dividing upper impingement vs lower shadow zone
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.setLineDash([5, 5]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Direct readable zone labels inside the disc (subtle dark scrim behind upper bright peak for AAA legibility)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(8, 12, 20, 0.62)';
+    ctx.beginPath(); ctx.roundRect(cx - 94, cy - rad * 0.58, 188, 66, 8); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '600 15px var(--font-display)';
+    ctx.fillText('上半圆射流冲刷区', cx, cy - rad * 0.44);
+    ctx.font = '600 14.5px var(--font-mono)'; ctx.fillStyle = '#FDE68A';
+    ctx.fillText('33.4 mmol/(m²·s)', cx, cy - rad * 0.30);
+
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '500 15px var(--font-display)';
+    ctx.fillText('下半圆背风影区', cx, cy + rad * 0.44);
+    ctx.font = '500 14.5px var(--font-mono)'; ctx.fillStyle = '#93C5FD';
+    ctx.fillText('11.4 mmol/(m²·s)', cx, cy + rad * 0.60);
+    ctx.restore();
+
+    // Disc steel rim
+    ctx.strokeStyle = 'rgba(226, 238, 252, 0.58)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#94A3B8'; ctx.font = '500 12.5px var(--font-mono)'; ctx.textAlign = 'center';
+    ctx.fillText('Ø240 mm 实体探针前盘 · 外圈 15 mm 环隙', cx, cy - rad * 1.18);
+  }
+
+  // 7. True Proportional Engineering Retort Cross-Sections (2.5 kg -> 10 kg Ø270 -> 50 kg Ø500, replaces spring ellipses!)
+  else if (st === 'scaleup-cascade') {
+    const cy = H * 0.625;
+    const units = [
+      { x: W * 0.175, w: 170, h: 66, col: '#94A3B8', title: '2.5 kg 小料基准', dim: 'Ø270 × 30 mm 料层', note: 'Pe ≈ 3–15 · 扩散可控', plates: 1 },
+      { x: W * 0.465, w: 240, h: 86, col: '#2997FF', title: '10 kg 中试闭环（前期基础）', dim: 'Ø270×40 mm × 1690 mm', note: 'MAE 2.38 pp · 6 炉实测对账', plates: 2 },
+      { x: W * 0.790, w: 300, h: 146, col: '#30D158', title: '50 kg 工业单元（立项主攻）', dim: 'Ø500 mm 多级内冷交错盘', note: 'Pe > 200 · 潜热反转 · 310S 蠕变', plates: 4 },
+    ];
+
+    // Flow arrows between scales
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.42)'; ctx.lineWidth = 1.8;
+    for (let i = 0; i < 2; i++) {
+      const x1 = units[i].x + units[i].w * 0.5 + 18;
+      const x2 = units[i + 1].x - units[i + 1].w * 0.5 - 18;
+      ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2 - 9, cy - 6); ctx.lineTo(x2, cy); ctx.lineTo(x2 - 9, cy + 6); ctx.stroke();
+    }
+
+    units.forEach((u, idx) => {
+      const ux = u.x - u.w * 0.5, uy = cy - u.h * 0.5;
+      // Outer shell cutaway
+      ctx.fillStyle = 'rgba(15, 22, 34, 0.90)';
+      ctx.strokeStyle = u.col;
+      ctx.lineWidth = idx === 2 ? 2.4 : 1.6;
+      ctx.beginPath(); ctx.roundRect(ux, uy, u.w, u.h, 10); ctx.fill(); ctx.stroke();
+
+      // Inner pellet bed (left 42%)
+      ctx.fillStyle = 'rgba(255, 138, 61, 0.22)';
+      ctx.fillRect(ux + 8, uy + u.h * 0.58, u.w * 0.40, u.h * 0.34);
+
+      // Internal baffles / staggered inner-cooled plates (right 50%)
+      for (let p = 0; p < u.plates; p++) {
+        const px = ux + u.w * (0.48 + p * (0.42 / Math.max(1, u.plates)));
+        const topStart = (p % 2 === 0) ? uy + 8 : uy + u.h * 0.28;
+        const ph = u.h * 0.64;
+        ctx.fillStyle = idx === 2 ? '#30D158' : '#CBD5E1';
+        ctx.fillRect(px, topStart, 5, ph);
+        if (idx === 2) {
+          // Inner water-cooling channels inside staggered plates
+          ctx.fillStyle = '#64D2FF';
+          ctx.fillRect(px + 1.5, topStart + 4, 2, ph - 8);
+        }
+      }
+
+      // Dimension callout line above cylinder
+      ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ux, uy - 14); ctx.lineTo(ux + u.w, uy - 14); ctx.stroke();
+      ctx.fillStyle = u.col; ctx.font = '600 13.5px var(--font-mono)'; ctx.textAlign = 'center';
+      ctx.fillText(u.dim, u.x, uy - 22);
+
+      // Labels below cylinder
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '500 18px var(--font-display)';
+      ctx.fillText(u.title, u.x, uy + u.h + 30);
+      ctx.fillStyle = '#94A3B8'; ctx.font = '400 14px var(--font-display)';
+      ctx.fillText(u.note, u.x, uy + u.h + 52);
+    });
+  }
+
+  // 8. Holo Software Subtle Perspective Grid
+  else if (st === 'holo-software-stage') {
+    ctx.strokeStyle = 'rgba(41, 151, 255, 0.08)';
+    ctx.lineWidth = 1;
+    const horizon = H * 0.74;
+    for (let i = -7; i <= 7; i++) {
+      ctx.beginPath(); ctx.moveTo(W * 0.5 + i * 70, horizon); ctx.lineTo(W * 0.5 + i * 260, H); ctx.stroke();
+    }
+    for (let r = 0; r < 5; r++) {
+      const k = ((r / 5) + (t * 0.09) % 0.2);
       const gy = horizon + Math.pow(k, 1.8) * (H - horizon);
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
     }
   }
 
   // 9. Titanium Eclipse Subtle Corona Micro-Sparks
-  else if (st === 'titanium-eclipse-finale') {
-    for (let i = 0; i < 42; i++) {
+  else if (st === 'titanium-eclipse-finale' && !beat.outcomes_mode) {
+    const cnt = Math.round(34 * pScale);
+    for (let i = 0; i < cnt; i++) {
       const p = PARTICLES[i];
-      const px = (0.08 + p.seed * 0.84) * W + Math.sin(t * 0.6 + i) * 14;
-      const arcY = H * (0.64 + 0.18 * Math.pow((px / W - 0.5) * 2, 2));
-      const py = arcY + ((p.u * 90 - t * 18 * p.speed) % 90);
-      const isRight = px > W * 0.5;
-      ctx.fillStyle = isRight ? 'rgba(255, 140, 72, 0.55)' : 'rgba(100, 200, 255, 0.55)';
-      ctx.beginPath(); ctx.arc(px, py, p.size * 0.7, 0, Math.PI * 2); ctx.fill();
+      const px = (0.08 + p.seed * 0.84) * W + Math.sin(t * 0.55 + i) * 12;
+      const arcY = H * (0.67 + 0.16 * Math.pow((px / W - 0.5) * 2, 2));
+      const py = arcY + ((p.u * 80 - t * 14 * p.speed) % 80);
+      ctx.fillStyle = px > W * 0.5 ? 'rgba(255, 148, 78, 0.45)' : 'rgba(100, 200, 255, 0.45)';
+      ctx.beginPath(); ctx.arc(px, py, p.size * 0.65, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -1420,10 +1767,22 @@ function drawSceneCanvas(scene, beat, dt) {
 }
 
 // ============================================================================
-// 4. Scene Overlay DOM Renderer (Crisp 1920x1080 Scaled Typography & Real Figures)
+// 4. Scene Overlay DOM Renderer (Zero CJK Serif Fallback via fmtVal!)
 // ============================================================================
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// Wraps any CJK runs inside numeric/mono strings in <span class="cjk"> -> ZERO Songti fallback (P0-6 / E4)!
+function fmtVal(s) {
+  return esc(s).replace(/([\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+)/g, '<span class="cjk">$1</span>');
+}
+
+function renderTopBar(sc, pageNum, isCover = false) {
+  return `<div class="c-top ${isCover ? 'cover-top' : ''}">
+    <span class="brand">${isCover ? esc(DECK.brand) : esc(DECK.short_brand || DECK.brand)}</span>
+    <span>${esc(sc.chapter)} · ${pageNum}</span>
+  </div>`;
 }
 
 function renderKPIHtml(kpis, styleStr) {
@@ -1431,8 +1790,11 @@ function renderKPIHtml(kpis, styleStr) {
   return `<div class="c-kpis fade-in" style="${styleStr}">` + kpis.map(k => `
     <div class="c-kpi">
       <div class="bar" style="background:${esc(k.color || '#2997FF')};"></div>
-      <div class="lbl">${esc(k.label)}</div>
-      <div class="val" style="color:${esc(k.color || '#FFFFFF')};">${esc(k.value)}</div>
+      <div class="lbl-row">
+        <span class="lbl">${esc(k.label)}</span>
+        ${k.source ? `<span class="src-tag">${esc(k.source)}</span>` : ''}
+      </div>
+      <div class="val" style="color:${esc(k.color || '#FFFFFF')};">${fmtVal(k.value)}</div>
       <div class="sub">${esc(k.sub || '')}</div>
     </div>
   `).join('') + `</div>`;
@@ -1444,14 +1806,14 @@ function renderSceneOverlay() {
   const st = sc.scene_type;
   const pageNum = `${String(state.sceneIdx + 1).padStart(2, '0')} / ${String(DECK.scenes.length).padStart(2, '0')}`;
 
-  // Show/hide draggable split handle strictly for Act 4
   if (st === 'split-worlds-drag') {
     splitHandle.style.display = 'flex';
+    const tipEl = splitHandle.querySelector('.split-drag-tip');
+    if (tipEl) tipEl.style.display = beat.image_uri ? 'none' : 'block';
     updateSplitHandlePos();
   } else {
     splitHandle.style.display = 'none';
   }
-
   hudBar.classList.toggle('light-hud', st === 'boring-shatter-chamber' && beat.mode === 'boring');
 
   let html = '';
@@ -1464,7 +1826,7 @@ function renderSceneOverlay() {
           <div class="b-top"><span>${esc(m.header || '学术汇报')}</span><span>01</span></div>
           <h1>${esc(m.title || '课题汇报')}</h1>
           <ul>${(m.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-          <div class="boring-hint">[ 按空格 / 点击任意处，打破传统枯燥模板 → ]</div>
+          <div class="boring-hint">[ 停留 ≤ 2 秒 · 按空格走进真实炉膛 → ]</div>
           <div class="b-foot"><span>${esc(m.footer || '')}</span><span>Microsoft PowerPoint · 默认模板</span></div>
         </div>
         <div class="select-box-snap" id="sel-snap">
@@ -1475,34 +1837,83 @@ function renderSceneOverlay() {
         </div>`;
     } else {
       html = `
-        <div class="c-top fade-in" style="width:880px;right:auto;"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
-        <div class="fade-in" style="position:absolute;left:84px;top:140px;width:64px;height:4px;background:var(--danger);border-radius:2px;"></div>
-        <div class="fade-in" style="position:absolute;left:84px;top:164px;width:880px;font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--primary);letter-spacing:0.12em;">${esc(beat.eyebrow || '')}</div>
-        <h1 class="fade-in" style="position:absolute;left:84px;top:210px;width:880px;margin:0;font-size:58px;font-weight:700;color:#FFFFFF;line-height:1.22;letter-spacing:-0.025em;">${beat.headline || ''}</h1>
-        <p class="fade-in" style="position:absolute;left:84px;top:442px;width:868px;margin:0;font-size:21px;color:#C7C7CC;line-height:1.58;">${beat.sub || ''}</p>
-        ${renderKPIHtml(beat.kpis, 'left:84px;top:586px;width:880px;')}
-        <div class="fade-in" style="position:absolute;left:84px;bottom:76px;width:880px;border-top:1px solid rgba(255,255,255,0.16);padding-top:16px;font-size:15.5px;color:#A1A1A6;line-height:1.75;">${beat.meta || ''}</div>
+        <div class="c-top cover-top fade-in" style="width:900px;right:auto;"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+        <div class="fade-in" style="position:absolute;left:84px;top:148px;width:56px;height:3px;background:var(--c-solution);border-radius:2px;"></div>
+        <div class="fade-in" style="position:absolute;left:84px;top:170px;width:900px;font-family:var(--font-mono);font-size:15.5px;font-weight:500;color:var(--c-cyan);letter-spacing:0.10em;">${esc(beat.eyebrow || '')}</div>
+        <h1 class="fade-in" style="position:absolute;left:84px;top:218px;width:920px;margin:0;font-size:52px;font-weight:500;color:#FFFFFF;line-height:1.25;letter-spacing:-0.018em;">${beat.headline || ''}</h1>
+        <p class="fade-in" style="position:absolute;left:84px;top:378px;width:880px;margin:0;font-size:20.5px;color:#B8BEC8;line-height:1.6;">${beat.sub || ''}</p>
+        ${renderKPIHtml(beat.kpis, 'left:84px;top:528px;width:900px;')}
+        <div class="fade-in" style="position:absolute;left:84px;bottom:86px;width:900px;border-top:1px solid rgba(255,255,255,0.16);padding-top:16px;font-size:15.5px;color:#A1A1A6;line-height:1.78;">${beat.meta || ''}</div>
       `;
     }
   }
 
   else if (st === 'optical-tower') {
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      ${beat.callouts ? renderKPIHtml(beat.callouts, 'left:84px;top:834px;width:1752px;') : ''}
+      ${beat.callouts ? renderKPIHtml(beat.callouts, 'left:84px;top:814px;width:1752px;') : ''}
+      ${sc.footnote ? `<div style="position:absolute;left:84px;right:84px;bottom:56px;font-size:13.5px;color:#7C8696;">${esc(sc.footnote)}</div>` : ''}
+    `;
+  }
+
+  else if (st === 'literature-matrix') {
+    const cols = sc.headers || [];
+    const rows = sc.rows || [];
+    html = `
+      ${renderTopBar(sc, pageNum)}
+      <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
+      <p class="c-sub fade-in">${beat.sub || ''}</p>
+      <div class="fade-in" style="position:absolute;left:84px;right:84px;top:214px;">
+        <table class="swiss-table">
+          <thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr class="${r.highlight ? 'highlight-row' : ''}">${(r.cells || []).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${beat.gap_summary ? `
+        <div class="fade-in" style="position:absolute;left:84px;right:84px;bottom:76px;border-left:3px solid var(--c-solution);padding:12px 22px;background:rgba(41,151,255,0.08);font-size:17.5px;color:#E2E8F0;line-height:1.55;">
+          ${beat.gap_summary}
+        </div>` : ''}
+    `;
+  }
+
+  else if (st === 'scaleup-cascade') {
+    const qs = sc.questions || [];
+    html = `
+      ${renderTopBar(sc, pageNum)}
+      <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
+      <p class="c-sub fade-in">${beat.sub || ''}</p>
+      ${qs.length ? `
+        <div class="fade-in" style="position:absolute;left:84px;right:84px;top:206px;display:grid;grid-template-columns:repeat(${qs.length},1fr);gap:28px;">
+          ${qs.map((q, i) => `
+            <div style="border-top:2px solid ${esc(q.color || '#2997FF')};padding-top:14px;">
+              <div style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:${esc(q.color || '#2997FF')};letter-spacing:0.08em;">SCIENTIFIC QUESTION 0${i+1}</div>
+              <div style="font-size:21px;font-weight:500;color:#FFFFFF;margin-top:8px;line-height:1.35;">${esc(q.title)}</div>
+              <div style="font-size:15.5px;color:#A1AAB8;margin-top:8px;line-height:1.58;">${esc(q.desc)}</div>
+            </div>`).join('')}
+        </div>` : ''}
+      ${sc.steps ? `
+        <div class="fade-in" style="position:absolute;left:84px;top:834px;width:1752px;border-top:1px solid rgba(255,255,255,0.16);padding-top:16px;display:grid;grid-template-columns:repeat(${sc.steps.length},1fr);gap:24px;">
+          ${sc.steps.map((s, i) => `
+            <div>
+              <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:${esc(s.color)};">0${i+1} · ${esc(s.tag)}</div>
+              <div style="font-size:18px;font-weight:500;color:#fff;margin-top:4px;">${esc(s.title)}</div>
+              <div style="font-size:14px;color:#94A3B8;margin-top:4px;line-height:1.48;">${esc(s.desc)}</div>
+            </div>`).join('')}
+        </div>` : ''}
     `;
   }
 
   else if (st === 'retort-flow-3d') {
-    const zones = sc.zones || [];
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      <div class="fade-in" style="position:absolute;right:84px;top:198px;padding:7px 18px;border-radius:999px;background:rgba(12,16,24,0.88);border:1px solid ${esc(beat.badge_color || '#2997FF')};font-family:var(--font-mono);font-size:14.5px;font-weight:700;color:${esc(beat.badge_color || '#2997FF')};">${esc(beat.badge || '')}</div>
-      ${renderKPIHtml(beat.kpis || zones.map((z,i) => ({label: z.name, value: z.span, sub: z.detail, color: ['#FF7A2F','#F59E0B','#2997FF'][i%3]})), 'left:84px;top:796px;width:1752px;')}
+      <div class="fade-in" style="position:absolute;right:84px;top:198px;padding:6px 16px;border-radius:6px;background:rgba(10,14,22,0.88);border:1px solid ${esc(beat.badge_color || '#2997FF')};font-family:var(--font-mono);font-size:14px;font-weight:600;color:${esc(beat.badge_color || '#2997FF')};">${esc(beat.badge || '')}</div>
+      ${renderKPIHtml(beat.kpis, 'left:84px;top:814px;width:1752px;')}
     `;
   }
 
@@ -1510,92 +1921,191 @@ function renderSceneOverlay() {
     const lw = sc.left_world || {};
     const rw = sc.right_world || {};
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
 
-      <!-- Left Clipped World Telemetry -->
       <div id="split-left-panel" style="position:absolute;inset:0;pointer-events:none;">
-        <div style="position:absolute;left:84px;top:256px;width:760px;">
-          <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:#FF7A2F;letter-spacing:0.12em;">${esc(lw.tag || '')}</div>
-          <div style="font-size:64px;font-weight:700;color:#FFFFFF;margin-top:12px;line-height:1.08;">${esc(lw.headline || '')}</div>
-          <div style="margin-top:24px;display:flex;flex-direction:column;gap:14px;">
-            ${(lw.metrics || []).map(m => `<div style="border-left:3px solid #E8453C;padding-left:16px;font-size:21px;color:#F8D7DA;">${esc(m)}</div>`).join('')}
+        <div style="position:absolute;left:84px;top:248px;width:760px;">
+          <div style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:#FF8A3D;letter-spacing:0.08em;">${esc(lw.tag || '')}</div>
+          <div style="font-size:58px;font-weight:500;color:#FFFFFF;margin-top:12px;line-height:1.1;">${fmtVal(lw.headline || '')}</div>
+          <div style="margin-top:22px;display:flex;flex-direction:column;gap:14px;">
+            ${(lw.metrics || []).map(m => `<div style="border-left:3px solid var(--c-problem);padding-left:16px;font-size:20px;color:#F8D7DA;">${esc(m)}</div>`).join('')}
           </div>
         </div>
       </div>
 
-      <!-- Right Clipped World Telemetry -->
       <div id="split-right-panel" style="position:absolute;inset:0;pointer-events:none;">
-        <div style="position:absolute;right:84px;top:256px;width:760px;text-align:right;">
-          <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:#64D2FF;letter-spacing:0.12em;">${esc(rw.tag || '')}</div>
-          <div style="font-size:64px;font-weight:700;color:#FFFFFF;margin-top:12px;line-height:1.08;">${esc(rw.headline || '')}</div>
-          <div style="margin-top:24px;display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
-            ${(rw.metrics || []).map(m => `<div style="border-right:3px solid #2997FF;padding-right:16px;font-size:21px;color:#E0F2FE;">${esc(m)}</div>`).join('')}
+        <div style="position:absolute;right:84px;top:248px;width:760px;text-align:right;">
+          <div style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:#64D2FF;letter-spacing:0.08em;">${esc(rw.tag || '')}</div>
+          <div style="font-size:58px;font-weight:500;color:#FFFFFF;margin-top:12px;line-height:1.1;">${fmtVal(rw.headline || '')}</div>
+          <div style="margin-top:22px;display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
+            ${(rw.metrics || []).map(m => `<div style="border-right:3px solid var(--c-solution);padding-right:16px;font-size:20px;color:#E0F2FE;">${esc(m)}</div>`).join('')}
           </div>
         </div>
       </div>
 
       ${beat.image_uri ? `
-        <div class="white-fig-frame fade-in interactive" style="position:absolute;left:50%;transform:translateX(-50%);bottom:88px;width:1060px;height:410px;">
+        <div class="dark-fig-frame fade-in interactive" style="position:absolute;left:260px;right:260px;bottom:64px;height:438px;">
           <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+        </div>` : `
+        <div style="position:absolute;right:84px;bottom:68px;font-family:var(--font-mono);font-size:13px;color:rgba(226,232,240,0.52);">提示：按住中央分割线左右拖动，或按 [ / ] 键微调</div>`}
+    `;
+  }
+
+  else if (st === 'geometry-wireframe' || st === 'mesh-constellation') {
+    const layers = sc.layers || [];
+    html = `
+      ${renderTopBar(sc, pageNum)}
+      <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
+      <p class="c-sub fade-in">${beat.sub || ''}</p>
+      ${beat.show_figure && beat.image_uri ? `
+        <div class="dark-fig-frame fade-in" style="position:absolute;left:84px;right:84px;top:204px;height:560px;">
+          <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+        </div>
+        ${renderKPIHtml(beat.kpis, 'left:84px;top:798px;width:1752px;')}
+      ` : `
+        <div class="fade-in interactive" style="position:absolute;left:84px;top:736px;width:1752px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px;">
+          ${layers.map((l, idx) => `
+            <div class="wf-field-card" data-fidx="${idx}" style="border-top:2px solid ${esc(l.color)};padding-top:12px;cursor:default;">
+              <div style="font-family:var(--font-mono);font-size:12px;color:${esc(l.color)};font-weight:600;">${esc(l.tag)}</div>
+              <div style="font-size:19px;font-weight:500;color:#fff;margin-top:5px;">${esc(l.title)}</div>
+              <div style="font-size:14px;color:#9CA3AF;margin-top:5px;line-height:1.48;">${esc(l.desc)}</div>
+            </div>`).join('')}
+        </div>
+        ${beat.verify_note ? `<div style="position:absolute;left:84px;right:84px;bottom:64px;font-family:var(--font-mono);font-size:13.5px;color:#93C5FD;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">${esc(beat.verify_note)}</div>` : ''}
+      `}
+    `;
+  }
+
+  else if (st === 'roadmap-flow') {
+    const nodes = beat.flow_nodes || sc.flow_nodes || [];
+    const innovs = beat.innovations || sc.innovations || [];
+    html = `
+      ${renderTopBar(sc, pageNum)}
+      <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
+      <p class="c-sub fade-in">${beat.sub || ''}</p>
+      <div class="fade-in" style="position:absolute;left:84px;right:84px;top:226px;display:flex;align-items:stretch;gap:14px;">
+        ${nodes.map((n, i) => `
+          <div style="flex:1;background:rgba(14,20,32,0.88);border:1px solid rgba(148,179,224,0.22);border-top:3px solid ${esc(n.color || '#2997FF')};border-radius:10px;padding:18px 20px;">
+            <div style="font-family:var(--font-mono);font-size:12.5px;color:${esc(n.color || '#2997FF')};font-weight:600;">${esc(n.phase || 'STAGE ' + (i+1))}</div>
+            <div style="font-size:21px;font-weight:500;color:#fff;margin-top:8px;">${esc(n.title)}</div>
+            <div style="font-size:14.5px;color:#A1AAB8;margin-top:10px;line-height:1.58;">${esc(n.desc)}</div>
+          </div>
+          ${i + 1 < nodes.length ? `<div style="display:flex;align-items:center;font-family:var(--font-mono);font-size:22px;color:#475569;">→</div>` : ''}
+        `).join('')}
+      </div>
+      ${innovs.length ? `
+        <div class="fade-in" style="position:absolute;left:84px;right:84px;top:548px;border-top:1px solid rgba(255,255,255,0.16);padding-top:26px;">
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.12em;margin-bottom:18px;">PROJECT INNOVATIONS · 三大核心创新点（对照国内外文献突破）</div>
+          <div style="display:grid;grid-template-columns:repeat(${innovs.length},1fr);gap:28px;">
+            ${innovs.map((iv, idx) => `
+              <div style="border-left:2px solid ${esc(iv.color || '#2997FF')};padding-left:18px;">
+                <div style="font-size:20px;font-weight:500;color:#FFFFFF;line-height:1.38;">0${idx+1} · ${esc(iv.title)}</div>
+                <div style="font-size:15px;color:#A1AAB8;margin-top:10px;line-height:1.6;">${esc(iv.desc)}</div>
+                ${iv.diff ? `<div style="font-size:13.5px;color:#64D2FF;margin-top:10px;">较已有研究：${esc(iv.diff)}</div>` : ''}
+              </div>`).join('')}
+          </div>
         </div>` : ''}
     `;
   }
 
-  else if (st === 'mesh-constellation') {
-    const layers = sc.layers || [];
+  else if (st === 'dark-figure-stage') {
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      ${beat.show_figure && beat.image_uri ? `
-        <div class="white-fig-frame fade-in" style="position:absolute;left:620px;top:226px;width:1216px;height:556px;">
+      ${beat.image_uri ? `
+        <div class="dark-fig-frame fade-in" style="position:absolute;left:84px;right:84px;top:204px;height:560px;">
           <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
-        </div>
-        ${renderKPIHtml(beat.kpis, 'left:84px;top:814px;width:1752px;')}
-      ` : `
-        <div class="fade-in" style="position:absolute;left:84px;top:768px;width:1752px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px;">
-          ${layers.map(l => `
-            <div style="border-top:3px solid ${esc(l.color)};padding-top:14px;">
-              <div style="font-family:var(--font-mono);font-size:12.5px;color:${esc(l.color)};font-weight:700;">${esc(l.tag)}</div>
-              <div style="font-size:20px;font-weight:600;color:#fff;margin-top:6px;">${esc(l.title)}</div>
-              <div style="font-size:14px;color:#A1A1A6;margin-top:5px;line-height:1.45;">${esc(l.desc)}</div>
-            </div>`).join('')}
-        </div>
-      `}
+        </div>` : ''}
+      ${renderKPIHtml(beat.kpis, 'left:84px;top:798px;width:1752px;')}
     `;
   }
 
   else if (st === 'radial-flux-eds') {
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      <div style="position:absolute;left:84px;top:890px;width:620px;font-family:var(--font-mono);font-size:14px;color:#C7C7CC;border-top:1px solid rgba(255,255,255,0.18);padding-top:14px;">
-        <span style="color:#FF7A2F;">上半圆冲刷 33.4</span> &nbsp;vs&nbsp; <span style="color:#64D2FF;">下半圆影区 11.4 mmol/(m²·s)</span> &nbsp;→&nbsp; <strong style="color:#fff;">2.94× 实拍偏析</strong>
-      </div>
-      ${beat.image_uri ? `
-        <div class="white-fig-frame fade-in" style="position:absolute;left:760px;top:222px;width:1076px;height:732px;">
-          <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+      ${beat.hide_disc ? `
+        ${beat.image_uri ? `
+          <div class="dark-fig-frame fade-in" style="position:absolute;left:84px;right:84px;top:206px;height:572px;">
+            <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+          </div>` : ''}
+        ${renderKPIHtml(beat.kpis, 'left:84px;top:808px;width:1752px;')}
+      ` : `
+        <div style="position:absolute;left:84px;top:866px;width:720px;font-family:var(--font-mono);font-size:14.5px;color:#CBD5E1;border-top:1px solid rgba(255,255,255,0.18);padding-top:14px;">
+          <span style="color:#FF8A3D;">上半圆冲刷 33.4</span> &nbsp;vs&nbsp; <span style="color:#64D2FF;">下半圆背风影区 11.4 mmol/(m²·s)</span> &nbsp;→&nbsp; <strong style="color:#30D158;">2.94× 实拍偏析吻合</strong>
         </div>
-      ` : renderKPIHtml(beat.kpis, 'left:760px;top:360px;width:1076px;flex-direction:column;gap:28px;border-top:none;')}
+        ${beat.image_uri ? `
+          <div class="dark-fig-frame fade-in" style="position:absolute;left:880px;top:220px;width:956px;height:688px;flex-direction:column;gap:14px;padding:18px;">
+            <img src="${beat.image_uri}" style="max-width:100%;max-height:570px;object-fit:contain;border-radius:8px;" />
+            <div style="font-size:15.5px;color:#CBD5E1;text-align:center;">${esc(beat.fig_caption || '中试 #3 紧孔炉次拆炉圆鼓探针前盘实拍（真实照片，零经验参数互证）')}</div>
+          </div>` : ''}
+      `}
     `;
   }
 
-  else if (st === 'scaleup-cascade') {
-    const steps = sc.steps || [];
+  else if (st === 'team-gantt') {
+    const team = beat.team || sc.team || [];
+    const gantt = beat.gantt || sc.gantt || [];
+    const budget = beat.budget || sc.budget || [];
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      <div class="fade-in" style="position:absolute;left:84px;top:694px;width:1752px;border-top:1px solid rgba(255,255,255,0.18);padding-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;">
-        ${steps.map((s,i) => `
-          <div>
-            <div style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:${esc(s.color)};letter-spacing:0.08em;">0${i+1} · ${esc(s.tag)}</div>
-            <div style="font-size:22px;font-weight:600;color:#fff;margin-top:6px;">${esc(s.title)}</div>
-            <div style="font-size:15px;color:#A1A1A6;margin-top:6px;line-height:1.55;">${esc(s.desc)}</div>
+
+      <!-- Left Top: Undergraduate modular division -->
+      <div class="fade-in" style="position:absolute;left:84px;top:216px;width:1060px;display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;">
+        ${team.map(m => `
+          <div style="border-left:2px solid var(--c-solution);padding:4px 0 4px 16px;">
+            <div style="font-size:20px;font-weight:500;color:#fff;">${esc(m.name)} <span style="font-size:14px;color:var(--c-cyan);font-weight:400;">${esc(m.role)}</span></div>
+            <div style="font-size:14.5px;color:#A1AAB8;margin-top:6px;line-height:1.52;">${esc(m.duty)}</div>
           </div>`).join('')}
+      </div>
+
+      <!-- Left Bottom: M1-M12 Gantt Chart starting cleanly from approval date! -->
+      <div class="fade-in" style="position:absolute;left:84px;top:492px;width:1060px;border-top:1px solid rgba(255,255,255,0.16);padding-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+          <span style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.1em;">PROJECT GANTT · 立项日起 12 个月执行计划（M1–M12）</span>
+          <span style="font-size:13px;color:#86EFAC;">前期基础（M0）：已完成 Ø270 中试六炉对账，不占立项工期</span>
+        </div>
+        <div style="display:grid;grid-template-columns:230px repeat(12,1fr);gap:4px;align-items:center;font-family:var(--font-mono);font-size:12px;color:#7C8696;margin-bottom:8px;">
+          <span>阶段任务</span>${Array.from({length:12}, (_,i)=>`<span style="text-align:center;">M${i+1}</span>`).join('')}
+        </div>
+        ${gantt.map(g => `
+          <div style="margin-bottom:14px;">
+            <div style="display:grid;grid-template-columns:230px repeat(12,1fr);gap:4px;align-items:center;">
+              <div style="font-size:14.5px;color:#E2E8F0;padding-right:8px;font-weight:500;">${esc(g.label)}</div>
+              <div style="grid-column:${g.start + 1} / span ${g.span};height:24px;border-radius:4px;background:${esc(g.color || '#2997FF')};opacity:0.90;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:12.5px;color:#050B14;font-weight:600;white-space:nowrap;">${esc(g.short || g.milestone || '')}</div>
+            </div>
+            ${g.detail ? `<div style="margin-left:234px;margin-top:4px;font-size:13px;color:#94A3B8;">${esc(g.detail)}</div>` : ''}
+          </div>`).join('')}
+      </div>
+
+      <!-- Right: Hairline Swiss Budget Table (NO red-bordered rounded card!) -->
+      <div class="fade-in" style="position:absolute;right:84px;top:216px;width:640px;">
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.1em;margin-bottom:12px;">BUDGET · 北科校级启动经费 2,000 元明细</div>
+        <table class="swiss-table">
+          <thead><tr><th>预算科目</th><th>金额</th><th>占比</th><th>用途说明</th></tr></thead>
+          <tbody>
+            ${budget.map(b => `
+              <tr>
+                <td style="color:#FFFFFF;font-weight:500;">${esc(b.name)}</td>
+                <td style="font-family:var(--font-mono);color:${esc(b.color || '#64D2FF')};white-space:nowrap;">${fmtVal(b.amount)}</td>
+                <td style="font-family:var(--font-mono);">${b.pct}%</td>
+                <td style="font-size:13.5px;color:#94A3B8;">${esc(b.note || '')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.14);font-size:14.5px;color:#9CA3AF;line-height:1.68;">
+          ${beat.mentor || sc.mentor || ''}
+        </div>
+        ${(beat.feasibility_note || sc.feasibility_note) ? `
+          <div style="margin-top:16px;border-left:2px solid var(--c-verified);padding-left:14px;font-size:14.5px;color:#CBD5E1;line-height:1.6;">
+            ${beat.feasibility_note || sc.feasibility_note}
+          </div>` : ''}
       </div>
     `;
   }
@@ -1603,75 +2113,82 @@ function renderSceneOverlay() {
   else if (st === 'holo-software-stage') {
     const wins = beat.windows || [];
     html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
+      ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
       ${wins.length ? `
-        <div class="fade-in" style="position:absolute;left:84px;top:220px;width:1752px;display:grid;grid-template-columns:repeat(${wins.length},1fr);gap:28px;">
+        <div class="fade-in" style="position:absolute;left:84px;top:212px;width:1752px;display:grid;grid-template-columns:repeat(${wins.length},1fr);gap:24px;">
           ${wins.map(w => `
-            <div class="glass-frame" style="height:546px;overflow:hidden;">
+            <div class="glass-frame" style="height:536px;overflow:hidden;">
               <div class="mac-bar">
                 <span class="mac-dot" style="background:#FF5F56;"></span>
                 <span class="mac-dot" style="background:#FFBD2E;"></span>
                 <span class="mac-dot" style="background:#27C93F;"></span>
-                <span style="margin-left:8px;font-family:var(--font-mono);font-size:13px;color:${esc(w.color || '#2997FF')};">${esc(w.title)}</span>
+                <span style="margin-left:8px;font-family:var(--font-mono);font-size:13px;color:${esc(w.color || '#64D2FF')};">${esc(w.title)}</span>
               </div>
-              <div style="height:500px;padding:12px;display:flex;align-items:center;justify-content:center;">
-                ${w.image_uri ? `<img src="${w.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;" />` : ''}
+              <div style="height:496px;padding:10px;display:flex;align-items:center;justify-content:center;background:#080C14;">
+                ${w.image_uri ? `<img src="${w.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;" />` : ''}
               </div>
             </div>`).join('')}
-        </div>
-      ` : ''}
-      ${beat.team ? `
-        <div class="fade-in" style="position:absolute;left:84px;top:232px;width:1040px;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
-          ${beat.team.map(m => `
-            <div style="border-left:3px solid #2997FF;padding:8px 0 8px 20px;">
-              <div style="font-size:23px;font-weight:600;color:#fff;">${esc(m.name)} <span style="font-size:14.5px;color:#64D2FF;font-weight:500;">${esc(m.role)}</span></div>
-              <div style="font-size:15.5px;color:#C7C7CC;margin-top:8px;line-height:1.58;">${esc(m.duty)}</div>
-            </div>`).join('')}
-        </div>
-        <div class="glass-frame fade-in" style="position:absolute;right:84px;top:232px;width:660px;padding:28px 32px;border-top:3px solid #E8453C;">
-          <div style="font-family:var(--font-mono);font-size:13.5px;color:#E8453C;font-weight:700;letter-spacing:0.1em;">BUDGET · 2,000 元精益启动经费</div>
-          <div style="margin-top:20px;display:flex;flex-direction:column;gap:16px;">
-            ${(beat.budget || []).map(b => `
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:16px;color:#F1F5F9;margin-bottom:6px;">
-                  <span>${esc(b.name)}</span><strong style="font-family:var(--font-mono);color:${esc(b.color)};">${esc(b.amount)} (${b.pct}%)</strong>
-                </div>
-                <div style="height:8px;background:rgba(255,255,255,0.10);border-radius:4px;overflow:hidden;">
-                  <div style="width:${b.pct}%;height:100%;background:${esc(b.color)};border-radius:4px;"></div>
-                </div>
-              </div>`).join('')}
-          </div>
-          <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.14);font-size:15px;color:#A1A1A6;line-height:1.6;">${esc(beat.mentor || '')}</div>
-        </div>
-      ` : ''}
-      ${renderKPIHtml(beat.kpis, 'left:84px;top:794px;width:1752px;')}
+        </div>` : ''}
+      ${renderKPIHtml(beat.kpis, 'left:84px;top:786px;width:1752px;')}
     `;
   }
 
   else if (st === 'titanium-eclipse-finale') {
-    html = `
-      <div class="c-top"><span class="brand">${esc(DECK.brand)}</span><span>${esc(sc.chapter)} · ${pageNum}</span></div>
-      <div class="fade-in" style="position:absolute;left:96px;right:96px;top:116px;text-align:center;">
-        <div style="font-family:var(--font-mono);font-size:15.5px;font-weight:600;color:var(--primary);letter-spacing:0.18em;margin-bottom:16px;">${esc(beat.eyebrow || '')}</div>
-        <h1 style="margin:0;font-size:66px;font-weight:700;color:#FFFFFF;line-height:1.18;letter-spacing:-0.025em;">${beat.headline || ''}</h1>
-        <p style="margin:18px auto 0 auto;max-width:1180px;font-size:21px;color:#C7C7CC;line-height:1.5;">${beat.sub || ''}</p>
-      </div>
-      ${renderKPIHtml(beat.kpis, 'left:180px;top:418px;width:1560px;')}
-      <div class="fade-in" style="position:absolute;left:88px;right:88px;bottom:68px;display:flex;justify-content:space-between;align-items:flex-end;">
-        <div>
-          <div style="font-size:34px;font-weight:600;color:#FFFFFF;">${esc(beat.thanks || '感谢各位评审专家聆听，恳请批评指正！')}</div>
-          <div style="font-size:16px;color:#C7C7CC;margin-top:6px;">${esc(beat.footer_left || '')}</div>
+    if (beat.outcomes_mode) {
+      const items = beat.outcomes || [];
+      html = `
+        ${renderTopBar(sc, pageNum)}
+        <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
+        <p class="c-sub fade-in">${beat.sub || ''}</p>
+        ${beat.image_uri ? `
+          <div class="glass-frame fade-in" style="position:absolute;left:84px;top:214px;width:960px;height:558px;overflow:hidden;">
+            <div class="mac-bar">
+              <span class="mac-dot" style="background:#FF5F56;"></span>
+              <span class="mac-dot" style="background:#FFBD2E;"></span>
+              <span class="mac-dot" style="background:#27C93F;"></span>
+              <span style="margin-left:8px;font-family:var(--font-mono);font-size:13px;color:#64D2FF;">${esc(beat.win_title || '前期原型仿真工具基础（立项期拓展 50 kg 模块）')}</span>
+            </div>
+            <div style="height:520px;padding:10px;display:flex;align-items:center;justify-content:center;background:#080C14;">
+              <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+            </div>
+          </div>` : ''}
+        <div class="fade-in" style="position:absolute;right:84px;top:214px;width:740px;display:flex;flex-direction:column;gap:18px;">
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.1em;">EXPECTED OUTCOMES · 结题量化考核指标清单</div>
+          ${items.map((it, idx) => `
+            <div style="border-left:2px solid ${esc(it.color || '#2997FF')};padding:4px 0 4px 18px;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:20px;font-weight:500;color:#FFFFFF;">0${idx+1} · ${esc(it.title)}</span>
+                <span style="font-family:var(--font-mono);font-size:13px;color:${esc(it.color || '#64D2FF')};">${esc(it.target_time || '')}</span>
+              </div>
+              <div style="font-size:15px;color:#A1AAB8;margin-top:6px;line-height:1.55;">${esc(it.desc)}</div>
+            </div>`).join('')}
         </div>
-        <div style="text-align:right;font-family:var(--font-mono);font-size:14px;color:#D1D1D6;line-height:1.75;">
-          ${beat.footer_right || ''}
+        ${renderKPIHtml(beat.kpis, 'left:84px;top:808px;width:1752px;')}
+      `;
+    } else {
+      html = `
+        ${renderTopBar(sc, pageNum, true)}
+        <div class="fade-in" style="position:absolute;left:96px;right:96px;top:116px;text-align:center;">
+          <div style="font-family:var(--font-mono);font-size:15px;font-weight:500;color:var(--c-cyan);letter-spacing:0.16em;margin-bottom:16px;">${esc(beat.eyebrow || '')}</div>
+          <h1 style="margin:0;font-size:60px;font-weight:500;color:#FFFFFF;line-height:1.2;letter-spacing:-0.02em;">${beat.headline || ''}</h1>
+          <p style="margin:18px auto 0 auto;max-width:1160px;font-size:20.5px;color:#B8BEC8;line-height:1.52;">${beat.sub || ''}</p>
         </div>
-      </div>
-    `;
+        ${renderKPIHtml(beat.kpis, 'left:180px;top:410px;width:1560px;')}
+        <div class="fade-in" style="position:absolute;left:88px;right:88px;bottom:106px;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div style="font-size:32px;font-weight:500;color:#FFFFFF;">${esc(beat.thanks || '感谢各位评审专家聆听，恳请批评指正')}</div>
+            <div style="font-size:15.5px;color:#B8BEC8;margin-top:8px;">${esc(beat.footer_left || '')}</div>
+          </div>
+          <div style="text-align:right;font-family:var(--font-mono);font-size:14px;color:#CBD5E1;line-height:1.78;">
+            ${beat.footer_right || ''}
+          </div>
+        </div>
+      `;
+    }
   }
 
-  // Sync optional 2K photorealistic hero plate behind particle layer (z-index: 1)
   const hp = document.getElementById('hero-parallax');
   if (hp) {
     if (beat.hero_image_uri) {
@@ -1683,6 +2200,12 @@ function renderSceneOverlay() {
   }
   viewportEl.innerHTML = html;
   if (st === 'split-worlds-drag') syncSplitTextClipping();
+
+  // Attach interactive hover highlighting for geometry-wireframe field cards
+  viewportEl.querySelectorAll('.wf-field-card').forEach(el => {
+    el.addEventListener('pointerenter', () => { state.hoverField = Number(el.dataset.fidx); });
+    el.addEventListener('pointerleave', () => { state.hoverField = -1; });
+  });
   updateHUD();
 }
 
@@ -1694,20 +2217,24 @@ function updateHUD() {
   hudProgBar.style.width = `${pct.toFixed(1)}%`;
 
   const beat = sc.beats[state.beatIdx] || sc.beats[0];
-  notesText.textContent = beat.notes || '（本节拍无备注）';
+  notesText.textContent = beat.notes || '（本节拍无提词备注）';
+  notesQa.textContent = beat.qa_hint ? `【预判评委追问】${beat.qa_hint}` : '';
   const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
   const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
   const ss = String(elapsedSec % 60).padStart(2, '0');
-  notesMeta.innerHTML = `ACT ${state.sceneIdx + 1} / ${DECK.scenes.length}<br>已用时 ${mm}:${ss}`;
+  const targetMin = Number(DECK.target_minutes || 7);
+  const overtime = elapsedSec > targetMin * 60;
+  const actTarget = sc.target_sec ? `本幕建议 ${sc.target_sec}s` : '';
+  notesMeta.innerHTML = `ACT ${state.sceneIdx + 1} / ${DECK.scenes.length}<br><span class="${overtime ? 'overtime' : ''}">总计 ${mm}:${ss} / 0${targetMin}:00</span><br>${actTarget}`;
 }
 setInterval(() => { if (notesPanel.classList.contains('open')) updateHUD(); }, 1000);
 
 function playTransition(kind) {
   transEl.style.transition = 'none';
-  transEl.style.opacity = '0.92';
-  transEl.style.transform = kind === 'portal-in' ? 'scale(1.12)' : (kind === 'tear' ? 'translateX(4%)' : 'scale(1)');
+  transEl.style.opacity = '0.90';
+  transEl.style.transform = kind === 'portal-in' ? 'scale(1.08)' : (kind === 'tear' ? 'translateX(3%)' : 'scale(1)');
   requestAnimationFrame(() => {
-    transEl.style.transition = 'opacity 0.48s cubic-bezier(0.22,1,0.36,1), transform 0.48s cubic-bezier(0.22,1,0.36,1)';
+    transEl.style.transition = 'opacity 0.44s cubic-bezier(0.22,1,0.36,1), transform 0.44s cubic-bezier(0.22,1,0.36,1)';
     transEl.style.opacity = '0';
     transEl.style.transform = 'scale(1)';
   });
@@ -1721,22 +2248,19 @@ function goTo(sIdx, bIdx = 0) {
   const wasBoring = state.sceneIdx === 0 && state.beatIdx === 0 && sc.scene_type === 'boring-shatter-chamber' && clampedB === 1;
 
   if (wasBoring) {
-    // Flash cobalt selection box for 160ms then SHATTER into live 3D chamber!
     const snap = document.getElementById('sel-snap');
     if (snap) snap.style.opacity = '1';
     setTimeout(() => {
-      state.sceneIdx = clampedS;
-      state.beatIdx = clampedB;
-      state.beatAge = 0;
-      triggerShatter();
-      renderSceneOverlay();
-    }, 170);
+      state.sceneIdx = clampedS; state.beatIdx = clampedB; state.beatAge = 0;
+      triggerShatter(); renderSceneOverlay();
+    }, 160);
     return;
   }
 
   state.sceneIdx = clampedS;
   state.beatIdx = clampedB;
   state.beatAge = 0;
+  state.hoverField = -1;
   if (changedScene) {
     state.sceneAge = 0;
     state.shatterTime = -1;
@@ -1747,32 +2271,27 @@ function goTo(sIdx, bIdx = 0) {
 
 function next() {
   const sc = DECK.scenes[state.sceneIdx];
-  if (state.beatIdx + 1 < sc.beats.length) {
-    goTo(state.sceneIdx, state.beatIdx + 1);
-  } else if (state.sceneIdx + 1 < DECK.scenes.length) {
-    goTo(state.sceneIdx + 1, 0);
-  }
+  if (state.beatIdx + 1 < sc.beats.length) goTo(state.sceneIdx, state.beatIdx + 1);
+  else if (state.sceneIdx + 1 < DECK.scenes.length) goTo(state.sceneIdx + 1, 0);
 }
-
 function prev() {
-  if (state.beatIdx > 0) {
-    goTo(state.sceneIdx, state.beatIdx - 1);
-  } else if (state.sceneIdx > 0) {
+  if (state.beatIdx > 0) goTo(state.sceneIdx, state.beatIdx - 1);
+  else if (state.sceneIdx > 0) {
     const prevSc = DECK.scenes[state.sceneIdx - 1];
     goTo(state.sceneIdx - 1, prevSc.beats.length - 1);
   }
 }
 
 // ============================================================================
-// 5. Modals (Overview Grid, Q&A Backup Armor Drawer, Help)
+// 5. Modals (Overview Grid, Clicker-Safe Q&A Backup Armor Drawer, Blackout, Help)
 // ============================================================================
 function renderOverview() {
   const grid = document.getElementById('ov-grid');
   grid.innerHTML = DECK.scenes.map((s, idx) => `
     <button class="ov-card ${idx === state.sceneIdx ? 'active' : ''}" data-idx="${idx}">
-      <div class="num">${esc(s.chapter)} · ${s.beats.length} BEATS</div>
+      <div class="num">${esc(s.chapter)} · ${s.beats.length} BEATS${s.target_sec ? ` · ${s.target_sec}s` : ''}</div>
       <div class="tt">${esc(s.title)}</div>
-      <div class="tp">3D ENGINE: ${esc(s.scene_type)}</div>
+      <div class="tp">${esc(s.scene_type)}</div>
     </button>
   `).join('');
   grid.querySelectorAll('.ov-card').forEach(btn => {
@@ -1797,6 +2316,10 @@ function renderBackup(idx = 0) {
 
   const cur = backups[state.backupIdx];
   const contentEl = document.getElementById('bk-content');
+  const jumpsHtml = (cur.jumps && cur.jumps.length)
+    ? `<div class="bk-jumps"><span style="font-family:var(--font-mono);font-size:12.5px;color:#64D2FF;">高频追问快速跳转主舞台：</span>` +
+      cur.jumps.map(j => `<button class="bk-jump-btn" data-s="${j.scene}" data-b="${j.beat || 0}">${esc(j.q)} →</button>`).join('') + `</div>`
+    : '';
   contentEl.innerHTML = `<div class="bk-grid">` + (cur.cards || []).map(c => `
     <div class="bk-card" style="border-top-color:${esc(c.color || '#2997FF')};">
       <h3>${esc(c.title)}</h3>
@@ -1805,10 +2328,21 @@ function renderBackup(idx = 0) {
       ${c.table ? `<table class="bk-table"><thead><tr>${c.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.table.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
       ${c.image_uri ? `<img class="bk-fig" src="${c.image_uri}" />` : ''}
     </div>
-  `).join('') + `</div>`;
+  `).join('') + `</div>` + jumpsHtml;
+
+  contentEl.querySelectorAll('.bk-jump-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      backupModal.classList.remove('open');
+      goTo(Number(btn.dataset.s), Number(btn.dataset.b || 0));
+    });
+  });
 }
 
-// Wire controls
+function toggleBlackout() {
+  state.blackout = !state.blackout;
+  blackoutEl.classList.toggle('open', state.blackout);
+}
+
 document.getElementById('btn-next').addEventListener('click', (e) => { e.stopPropagation(); next(); });
 document.getElementById('btn-prev').addEventListener('click', (e) => { e.stopPropagation(); prev(); });
 document.getElementById('btn-notes').addEventListener('click', (e) => { e.stopPropagation(); notesPanel.classList.toggle('open'); updateHUD(); });
@@ -1823,9 +2357,10 @@ document.getElementById('btn-full').addEventListener('click', (e) => {
   else document.exitFullscreen?.();
 });
 
-// Click anywhere on main stage advances beat (ignoring HUD / split handle / open modals)
+// Click anywhere advances beat (strictly blocked on split-worlds-drag and right after drag!)
 fxCanvas.addEventListener('click', () => {
-  if (overviewModal.classList.contains('open') || backupModal.classList.contains('open')) return;
+  if (state.dragMoved || state.draggingSplit) return;
+  if (overviewModal.classList.contains('open') || backupModal.classList.contains('open') || state.blackout) return;
   if (DECK.scenes[state.sceneIdx].scene_type === 'split-worlds-drag') return;
   next();
 });
@@ -1836,6 +2371,14 @@ window.addEventListener('keydown', (e) => {
     overviewModal.classList.remove('open');
     backupModal.classList.remove('open');
     helpModal.classList.remove('open');
+    if (state.blackout) toggleBlackout();
+    return;
+  }
+  if (e.key === 'b' || e.key === 'B') { toggleBlackout(); return; }
+  if (state.blackout) return;
+  if (e.key === 'q' || e.key === 'Q') {
+    if (backupModal.classList.contains('open')) backupModal.classList.remove('open');
+    else { renderBackup(state.backupIdx); backupModal.classList.add('open'); }
     return;
   }
   if (overviewModal.classList.contains('open') || backupModal.classList.contains('open')) return;
@@ -1843,7 +2386,6 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') { e.preventDefault(); prev(); }
   else if (e.key === 'n' || e.key === 'N') { notesPanel.classList.toggle('open'); updateHUD(); }
   else if (e.key === 'o' || e.key === 'O') { renderOverview(); overviewModal.classList.toggle('open'); }
-  else if (e.key === 'b' || e.key === 'B') { renderBackup(state.backupIdx); backupModal.classList.toggle('open'); }
   else if (e.key === 'h' || e.key === 'H' || e.key === '?') { helpModal.classList.toggle('open'); }
   else if (e.key === 'f' || e.key === 'F') {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -1858,11 +2400,15 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ============================================================================
-// 6. Main 60fps Render Loop
+// 6. Main 60fps Render Loop (with ?lite=1 30fps cap & hidden-tab pause)
 // ============================================================================
 let lastTs = performance.now();
 function tick(now) {
-  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  requestAnimationFrame(tick);
+  if (state.paused || state.blackout) return;
+  const rawDt = (now - lastTs) / 1000;
+  if (LITE_MODE && rawDt < 0.032) return;
+  const dt = Math.min(0.05, rawDt);
   lastTs = now;
   state.t += dt;
   state.sceneAge += dt;
@@ -1873,22 +2419,21 @@ function tick(now) {
   const sc = DECK.scenes[state.sceneIdx];
   const beat = sc.beats[state.beatIdx] || sc.beats[0];
 
-  // Choose WebGL 2 shader mode per scene
   let glMode = 1;
   if (sc.scene_type === 'boring-shatter-chamber') {
     glMode = (beat.mode === 'boring' || beat.hero_image_uri) ? 4 : 0;
     const hp = document.getElementById('hero-parallax');
     if (hp) {
-      const dx = (state.mouseX - 0.5) * -18;
-      const dy = (state.mouseY - 0.5) * -12;
+      const dx = (state.mouseX - 0.5) * -14;
+      const dy = (state.mouseY - 0.5) * -10;
       hp.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.02)`;
     }
   }
-  else if (sc.scene_type === 'titanium-eclipse-finale') glMode = 2;
+  else if (sc.scene_type === 'titanium-eclipse-finale') glMode = beat.outcomes_mode ? 1 : 2;
   else if (sc.scene_type === 'split-worlds-drag') glMode = 3;
-  else if (sc.scene_type === 'retort-flow-3d' || sc.scene_type === 'radial-flux-eds' || sc.scene_type === 'scaleup-cascade') glMode = 4;
+  else if (sc.scene_type === 'retort-flow-3d' || sc.scene_type === 'radial-flux-eds' || sc.scene_type === 'scaleup-cascade' || sc.scene_type === 'dark-figure-stage') glMode = 4;
 
-  if (gl && glProg) {
+  if (webglReady && gl && glProg) {
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
     gl.useProgram(glProg);
     gl.uniform2f(glUniforms.uRes, glCanvas.width, glCanvas.height);
@@ -1900,12 +2445,12 @@ function tick(now) {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
-  drawSceneCanvas(sc, beat, dt);
-  requestAnimationFrame(tick);
+  drawSceneCanvas(sc, beat, dt, glMode);
 }
 
 resize();
 renderSceneOverlay();
+bumpIdle();
 requestAnimationFrame(tick);
 </script>
 </body>
@@ -1925,7 +2470,7 @@ def compile_cinema_3d_html(spec: dict[str, Any], *, base_dir: Path | None = None
     out = out.replace("__LANG__", lang)
     out = out.replace("__TITLE__", title)
     out = out.replace("__PRIMARY__", str(pal.get("primary") or "#2997FF"))
-    out = out.replace("__HOT__", str(pal.get("hot") or "#FF6B2B"))
+    out = out.replace("__HOT__", str(pal.get("hot") or "#FF8A3D"))
     out = out.replace("__DANGER__", str(pal.get("danger") or "#E8453C"))
     out = out.replace("__SUCCESS__", str(pal.get("success") or "#30D158"))
     out = out.replace("__CYAN__", str(pal.get("cyan") or "#64D2FF"))
