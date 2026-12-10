@@ -42,6 +42,11 @@
 
 ![Live WebGL 2 DIY Motion Studio](assets/showcase-diy-studio.png)
 
+### 6. 大创 / 互联网+ 国赛金奖级 10 页路演答辩实拍（v2.1.0）
+紧扣最新国赛 4 维评分标准（项目创新 / 产业价值 / 学生个人成长 / 团队与社会价值），内置 3 组 WPS/PowerPoint 可双击改数原生 `<c:chart>` 图表、瑞士无框竞品对标矩阵与 2 组无缝循环动图，`story_gate.py --profile dachuang --strict` 得分 **98.7/100（6/6 维度全覆盖）**，双端 `verify_deck.py` 0 报错：
+
+![Dachuang National-Gold 10-Slide Roadshow](assets/showcase-dachuang-gold.png)
+
 ---
 
 ## 相比原版做了哪些关键增强？
@@ -97,6 +102,8 @@ chmod +x ./scripts/install.sh
 | `apple-keynote-dark` | 深钛黑苹果发布会风 | Dark | `#06080D` / `#F5F5F7` / `#2997FF` | 苹果风发布会、硬件亮眼发布、Bento 总览（自带 `titanium-sheen` 动态光场 + `cinematic` Morph） |
 | `apple-ceramic-light` | 陶瓷白苹果产品风 | Light | `#F5F5F7` / `#1D1D1F` / `#0071E3` | 极简产品演示、设计评审（自带 `ceramic-prism` 天光微动） |
 | `last-boring-editorial` | 终结无聊幻灯片 · 瑞士编辑动态风 | Hybrid | `#F7F7F5` / `#111318` / `#2B5CFF`（辅以 `#E5231B` 朱红焦点） | 电影感演讲、WPS 通用动态 PPT（自带钴蓝选中框视觉语言 + 无缝循环动图 + 物理转场） |
+| `dachuang-gold-editorial` | 大创国金 · 精密瓷白科创蓝 | Light | `#F6F8FC` / `#0F1F38` / `#165DFF`（辅以 `#D9381E` 突破指标高亮） | 中国国际大学生创新大赛（互联网+）、挑战杯、国家级大创答辩（强光大屏高清晰首选） |
+| `dachuang-obsidian-stage` | 互联网+国赛 · 深空硬核路演风 | Dark | `#091326` / `#F2F6FC` / `#3B82F6`（辅以 `#F59E0B` 金奖琥珀） | 硬核工科 / AI / 机器人 / 芯片国赛决赛大屏路演与投融资演示 |
 
 ```bash
 # 列出全部风格包

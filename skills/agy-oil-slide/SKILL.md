@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 
@@ -63,6 +63,7 @@ python <skill>/scripts/doctor.py
 - **文档直转 PPT（MD / TXT / HTML / DOCX / PDF）**：先跑 `scripts/import_source.py <file> --out brief.json --json`，自动提取标题层级、要点、表格与真实数据指标，不丢失任何原始数字。
 - **原生双端可编辑数据图表（借鉴 Anthropic pptx skill & Presenton）**：在 `sNN.html` 中直接写 `<div class="oil-chart" data-pptx-chart='{"type":"column|bar|line|doughnut|pie","title":"...","categories":[...],"series":[...]}'></div>`，`deck_shell.py` 自动渲染瑞士编辑风 SVG，`html_to_pptx.py` 自动编译为 **WPS/PowerPoint 可双击改数的原生 `<c:chart>` 图表**！
 - **叙事结构与 PPTEval 机械质检门禁（借鉴 McKinsey & PPTAgent）**：组装完单页后运行 `python <skill>/scripts/story_gate.py <deck_dir> --json`，自动跑 Ghost Deck 结论标题检查、单页字词密度预算、版式节奏多样性与 Content/Design/Coherence 三维 PPTEval 评分。
+- **大创 / 互联网+ / 挑战杯国金路演模式**：制作国家级大创答辩或创新创业竞赛路演时，优先套用 `dachuang-gold-editorial`（强光礼堂瓷白科创蓝）或 `dachuang-obsidian-stage`（硬核工科深空蓝），参考 [大创国金路演指南](references/dachuang-playbook.md) 并调用 `scripts/dachuang_components.py`（顶部 6 章节进度条、KPI 巨数卡、佐证上墙条、瑞士竞品矩阵与双端可编辑图表），完稿后务必跑 `python <skill>/scripts/story_gate.py <deck_dir> --profile dachuang --strict --json` 校验 6 大评委必答维度覆盖率与 5 分钟路演口播时长预算。
 - **内置演讲者控制台（借鉴 Slidev）**：打开导出的 `web/index.html` 按 **`P`** 键即可呼出瑞士暗调 Presenter HUD（实时计时器、当前页与下一页标题预览，自动在核验截图与打印模式隐藏）。
 - **真实产品截图智能留位**：有真实图直接入画；需展示自家软件界面但暂未提供截图时，阶段一留素净圆角画板（零假界面/假仪表盘），阶段二写标准 `data-media-slot`，交付后可用 `scripts/fill_media_slot.py` 或 `scripts/studio_workbench.py` 本地填图重编。
 
@@ -136,6 +137,7 @@ python <skill>/scripts/studio_workbench.py <deck_dir>
 | `template_dna.py` | 解析任意企业/高校 `.pptx` 母版的主题色板、字体与占位符空间契约，一键沉淀为 Style Pack |
 | `story_gate.py` | 麦肯锡 Ghost Deck 结论标题检查、字词密度预算、版式多样性与 PPTEval 三维质量评分门禁 |
 | `native_chart.py` | 双端原生数据图表引擎：`data-pptx-chart` → HTML 瑞士 SVG + WPS/PowerPoint 可双击编辑 `<c:chart>` |
+| `dachuang_components.py` | 大创/互联网+国赛金奖专属组件库（顶部 6 章节导航条、巨数 KPI、佐证上墙条、竞品无框表与图表卡） |
 | `brand_ref.py` / `extract_pptx.py` / `prepare_plate.py` | 品牌参考卡、旧 PPT 拆解、参考图压缩与总览拼图 |
 | `asset_sheet.py` / `crop_asset.py` / `measure_slide_layout.py` | 透底素材切片、坐标裁切与像素骨架量测 |
 | `deck_shell.py` / `html_to_pptx.py` / `verify_deck.py` | 分片 HTML 壳组装、原生 `.pptx` 编译（Windows 字体映射增强）与双端视觉核验 |

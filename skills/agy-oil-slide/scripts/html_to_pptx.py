@@ -3932,6 +3932,14 @@ def _build_slide_from_extracted(
                         has_picture_bg = True
                         continue
 
+            raw_local_p = resolver.resolve(item.get("src", ""))
+            if raw_local_p is not None and _is_animated_gif(raw_local_p):
+                slide.shapes.add_picture(str(raw_local_p), px_emu(x), px_emu(y), px_emu(w), px_emu(h))
+                counts["img"] += 1
+                fg_emitted += 1
+                _register_item_motion(item, list(slide.shapes)[before_n:])
+                continue
+
             if not item.get("needsCapture"):
                 local_p = resolver.resolve(item.get("src", ""))
                 if local_p is not None:

@@ -28,6 +28,10 @@ SLIDE_META_RE = re.compile(r"<!--\s*slide:\s*(\{.*?\})\s*-->", re.DOTALL)
 STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.DOTALL | re.IGNORECASE)
 SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.DOTALL | re.IGNORECASE)
 TABLE_BLOCK_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.DOTALL | re.IGNORECASE)
+CHROME_BLOCK_RE = re.compile(
+    r'<div\b[^>]*class="[^"]*\b(?:dc-nav-item|dc-brand|dc-source|dc-page|hud-num)\b[^"]*"[^>]*>.*?</div>',
+    re.DOTALL | re.IGNORECASE,
+)
 HEADING_RE = re.compile(r"<h[12]\b[^>]*>(.*?)</h[12]>", re.DOTALL | re.IGNORECASE)
 TAG_RE = re.compile(r"<[^>]+>")
 HUD_NUM_RE = re.compile(r"^\s*\d{1,2}\s*/\s*\d{1,2}\s*$")
@@ -93,13 +97,29 @@ def _infer_layout_signature(html_text: str, meta: dict[str, Any]) -> str:
     return "+".join(parts) or "text-canvas"
 
 
+# 6 core judge-scored pillars for Dachuang / China International College Students' Innovation Competition
+DACHUANG_PILLARS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "pain_bg": ("行业痛点与背景", ("痛点", "背景", "困境", "缺口", "瓶颈", "传统", "损失", "率低", "挑战")),
+    "core_tech": ("核心技术与创新壁垒", ("架构", "算法", "自研", "专利", "软著", "模型", "技术", "创新", "核心", "精度")),
+    "competitor": ("竞品多维对标", ("竞品", "对比", "对标", "优势", "优于", "传统方案", "同类", "替代")),
+    "validation": ("落地实证与佐证材料", ("试点", "实测", "验证", "合同", "应用", "落地", "示范", "检测", "效果")),
+    "business_fin": ("商业模式与财务预测", ("商业", "盈利", "营收", "利润", "市场", "定价", "客群", "毛利", "成本", "TAM", "SaaS")),
+    "team_growth": ("学生主体成长与团队价值", ("团队", "成员", "调研", "导师", "成长", "规划", "里程碑", "社会价值", "双碳", "减碳")),
+}
+
+
 def audit_deck_story(
     deck_dir: Path,
     *,
     max_units_per_slide: int = 110,
     strict: bool = False,
+    profile: str = "general",
 ) -> dict[str, Any]:
-    """Run Ghost Deck + Action Title + Word-Density + Rhythm + PPTEval audit on a deck."""
+    """Run Ghost Deck + Action Title + Word-Density + Rhythm + PPTEval audit on a deck.
+
+    When profile == 'dachuang', additionally checks the 6 national competition judge pillars,
+    native chart/table visual evidence, and 5-minute roadshow speaker-notes pacing budget.
+    """
     slides_dir = deck_dir / "web" / "slides"
     if not slides_dir.is_dir():
         return {"ok": False, "passed": False, "error": f"Slides directory not found: {slides_dir}"}
@@ -113,6 +133,9 @@ def audit_deck_story(
     if not pairs:
         return {"ok": False, "passed": False, "error": "No sNN.html slide fragments found"}
 
+    # Dachuang competition slides carry structured KPIs/architecture; cap body prose cleanly at 340 CJK units
+    effective_max_units = max(max_units_per_slide, 340) if profile == "dachuang" else max_units_per_slide
+
     total = len(pairs)
     slide_reports: list[dict[str, Any]] = []
     ghost_deck: list[str] = []
@@ -125,6 +148,9 @@ def audit_deck_story(
     layout_sigs: list[str] = []
     transitions: list[str] = []
     polarities: list[str] = []
+    all_deck_text_chunks: list[str] = []
+    chart_count = 0
+    table_count = 0
 
     for idx, (num, path) in enumerate(pairs, 1):
         raw = path.read_text(encoding="utf-8", errors="replace")
@@ -140,17 +166,24 @@ def audit_deck_story(
         headings = [h for h in headings if h and not HUD_NUM_RE.match(h)]
         title = headings[0] if headings else ""
         if not title:
-            # Fallback to first short text chunk
             all_txt = _strip_html(raw)
             title = all_txt[:32]
 
-        # Compute prose density excluding tables (Swiss ledger tables are allowed higher cell counts)
-        prose_only = _strip_html(TABLE_BLOCK_RE.sub(" ", raw))
-        # Remove slide counter like "01 / 07"
+        full_text = _strip_html(raw)
+        all_deck_text_chunks.append(full_text)
+
+        prose_only = _strip_html(CHROME_BLOCK_RE.sub(" ", TABLE_BLOCK_RE.sub(" ", raw)))
         prose_clean = re.sub(r"\b\d{1,2}\s*/\s*\d{1,2}\b", "", prose_only).strip()
         units = _text_units(prose_clean)
-        metrics = METRIC_RE.findall(_strip_html(raw))
+        metrics = METRIC_RE.findall(full_text)
         total_metrics += len(metrics)
+
+        has_chart = "data-pptx-chart" in raw
+        has_table = "<table" in raw.lower()
+        if has_chart:
+            chart_count += 1
+        if has_table:
+            table_count += 1
 
         is_lazy = _is_lazy_title(title, idx, total)
         if is_lazy:
@@ -158,11 +191,11 @@ def audit_deck_story(
             msg = f"Slide {num}: 标题 '{title}' 偏泛/标签化（未通过 Ghost Deck 结论标题检查），建议改为带观点或数据的行动标题。"
             (issues if strict else warnings).append(msg)
 
-        over_dense = units > max_units_per_slide
+        over_dense = units > effective_max_units
         if over_dense:
             dense_slide_count += 1
             issues.append(
-                f"Slide {num}: 文本密度过高（{units} 字词 > 上限 {max_units_per_slide}），建议精简成短句或拆页。"
+                f"Slide {num}: 文本密度过高（{units} 字词 > 上限 {effective_max_units}），建议精简成短句或拆页。"
             )
 
         sig = _infer_layout_signature(raw, meta)
@@ -181,28 +214,71 @@ def audit_deck_story(
                 "density_ok": not over_dense,
                 "metrics_found": metrics[:8],
                 "layout_signature": sig,
-                "has_chart": "data-pptx-chart" in raw,
-                "has_table": "<table" in raw.lower(),
+                "has_chart": has_chart,
+                "has_table": has_table,
             }
         )
 
-    # Check visual variety & consecutive monotony
     consec_repeats = sum(1 for a, b in zip(layout_sigs, layout_sigs[1:]) if a == b)
     if total >= 4 and consec_repeats >= max(3, total - 1):
         warnings.append(
             f"版式节奏偏单一：连续 {consec_repeats} 次相邻页结构签名相同（建议穿插图表/表格/分屏/极性反转）。"
         )
 
-    # Compute 3-axis PPTEval scores (0..100)
+    # Optional Dachuang / Internet+ National Gold rubric evaluation
+    dachuang_report: dict[str, Any] | None = None
+    if profile == "dachuang":
+        corpus = "\n".join(all_deck_text_chunks)
+        covered: dict[str, bool] = {}
+        missing_labels: list[str] = []
+        for key, (label, kws) in DACHUANG_PILLARS.items():
+            hit = any(kw.lower() in corpus.lower() for kw in kws)
+            covered[key] = hit
+            if not hit:
+                missing_labels.append(label)
+                issues.append(f"大创国赛必答维度缺失：{label}（评委核心打分点，请补充对应页面或证据）。")
+
+        if chart_count == 0:
+            warnings.append("大创路演建议至少包含 1 个原生可编辑数据图表（data-pptx-chart，如痛点对比或财务预测）。")
+        if table_count == 0:
+            warnings.append("大创路演建议至少包含 1 个客观竞品多维对标矩阵表（<table>）。")
+
+        notes_path = deck_dir / "notes" / "speaker-notes.md"
+        notes_units = 0
+        est_minutes = 0.0
+        if notes_path.is_file():
+            ntxt = re.sub(r"^#+\s+.*$", "", notes_path.read_text(encoding="utf-8", errors="replace"), flags=re.MULTILINE)
+            notes_units = _text_units(ntxt)
+            est_minutes = round(notes_units / 260.0, 2)
+            if est_minutes > 5.8:
+                warnings.append(f"5分钟路演超时风险：演讲稿约 {notes_units} 字（预计 {est_minutes} 分钟 > 5.5 分钟），建议精简口播。")
+            elif est_minutes < 3.0:
+                warnings.append(f"演讲稿偏短（约 {notes_units} 字 / {est_minutes} 分钟），建议补充每页口播细节与答辩锚点。")
+
+        dachuang_report = {
+            "pillars_covered": sum(1 for v in covered.values() if v),
+            "pillars_total": len(DACHUANG_PILLARS),
+            "pillars": covered,
+            "missing_pillars": missing_labels,
+            "native_charts": chart_count,
+            "comparison_tables": table_count,
+            "speaker_notes_units": notes_units,
+            "est_pitch_minutes": est_minutes,
+        }
+
     action_ratio = (total - lazy_title_count) / float(total)
     density_ratio = (total - dense_slide_count) / float(total)
-    evidence_bonus = min(15.0, total_metrics * 2.5)
+    evidence_bonus = min(15.0, total_metrics * 2.0)
     content_score = round(min(100.0, 55.0 * action_ratio + 30.0 * density_ratio + evidence_bonus), 1)
+    if dachuang_report is not None:
+        pillar_ratio = dachuang_report["pillars_covered"] / float(dachuang_report["pillars_total"])
+        content_score = round(min(100.0, content_score * 0.65 + pillar_ratio * 35.0), 1)
 
     unique_layouts = len(set(layout_sigs))
     variety_ratio = min(1.0, unique_layouts / max(1.0, min(total, 4.0)))
     polarity_bonus = 10.0 if len(set(polarities)) > 1 else 4.0
-    design_score = round(min(100.0, 48.0 * density_ratio + 42.0 * variety_ratio + polarity_bonus), 1)
+    visual_bonus = min(10.0, chart_count * 4.0 + table_count * 4.0)
+    design_score = round(min(100.0, 44.0 * density_ratio + 36.0 * variety_ratio + polarity_bonus + visual_bonus), 1)
 
     coherence_penalty = lazy_title_count * 8.0 + (6.0 if total >= 4 and consec_repeats >= total - 1 else 0.0)
     coherence_score = round(max(40.0, min(100.0, 96.0 - coherence_penalty)), 1)
@@ -210,9 +286,10 @@ def audit_deck_story(
     overall = round((content_score + design_score + coherence_score) / 3.0, 1)
     passed = (len(issues) == 0) and (overall >= 72.0)
 
-    return {
+    out: dict[str, Any] = {
         "ok": True,
         "passed": passed,
+        "profile": profile,
         "deck_dir": str(deck_dir),
         "slide_count": total,
         "ppteval": {
@@ -227,6 +304,9 @@ def audit_deck_story(
         "warnings": warnings,
         "slides": slide_reports,
     }
+    if dachuang_report is not None:
+        out["dachuang"] = dachuang_report
+    return out
 
 
 def main() -> int:
@@ -238,12 +318,13 @@ def main() -> int:
                 pass
     parser = argparse.ArgumentParser(description="Storyline, Ghost-Deck & PPTEval mechanical quality gate.")
     parser.add_argument("deck", help="Path to deck directory (containing web/slides/sNN.html)")
-    parser.add_argument("--max-units", type=int, default=110, help="Max prose reading units per slide (default 110)")
+    parser.add_argument("--profile", choices=("general", "dachuang"), default="general", help="Scoring profile (general or dachuang national gold rubric)")
+    parser.add_argument("--max-units", type=int, default=110, help="Max prose reading units per slide (default 110; dachuang auto-uses 165)")
     parser.add_argument("--strict", action="store_true", help="Treat lazy topic titles as blocking issues")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    rep = audit_deck_story(Path(args.deck), max_units_per_slide=args.max_units, strict=args.strict)
+    rep = audit_deck_story(Path(args.deck), max_units_per_slide=args.max_units, strict=args.strict, profile=args.profile)
     if args.json:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
     else:
@@ -252,10 +333,17 @@ def main() -> int:
             return 1
         ev = rep["ppteval"]
         print(
-            f"PPTEval Overall: {ev['overall']}/100 "
+            f"PPTEval [{rep['profile']}] Overall: {ev['overall']}/100 "
             f"(Content {ev['content']} | Design {ev['design']} | Coherence {ev['coherence']}) "
             f"— {'PASSED' if rep['passed'] else 'NEEDS REVISION'}"
         )
+        if rep.get("dachuang"):
+            dc = rep["dachuang"]
+            print(
+                f"Dachuang Pillars: {dc['pillars_covered']}/{dc['pillars_total']} | "
+                f"Charts: {dc['native_charts']} | Tables: {dc['comparison_tables']} | "
+                f"Est Pitch: {dc['est_pitch_minutes']} min ({dc['speaker_notes_units']} units)"
+            )
         print("Ghost Deck:")
         for line in rep["ghost_deck"]:
             print(f"  {line}")

@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "skills" / "agy-oil-slide" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+import dachuang_components  # noqa: E402
 import deck_shell  # noqa: E402
 import diy_motion_studio  # noqa: E402
 import doctor  # noqa: E402
@@ -510,6 +511,38 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
                 chart_xmls = [n for n in zf.namelist() if n.startswith("ppt/charts/chart")]
                 self.assertEqual(len(chart_xmls), 1)
                 self.assertIn("自主任务时长演进", zf.read(chart_xmls[0]).decode("utf-8"))
+
+    def test_dachuang_style_packs_components_and_story_profile(self):
+        packs = {p["id"] for p in style_pack.list_packs()}
+        self.assertTrue({"dachuang-gold-editorial", "dachuang-obsidian-stage"}.issubset(packs))
+
+        hdr = dachuang_components.render_header(
+            project_code="TEST",
+            section_idx=2,
+            action_title="自研核心算法提效 4.6 倍",
+            subtitle="副标题",
+        )
+        self.assertIn("is-cur", hdr)
+        self.assertIn("自研核心算法提效 4.6 倍", hdr)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "dc"
+            (deck / "web" / "slides").mkdir(parents=True)
+            (deck / "notes").mkdir(parents=True)
+            (deck / "web" / "slides" / "s01.html").write_text(
+                '<!-- slide: {"slide_number": 1, "polarity": "dark"} -->\n'
+                "<h1>痛点盲区高达 41%，自研专利算法对比竞品降本 68%</h1>"
+                "<p>试点验证营收 240 万，团队一线调研 42 天助力双碳减碳。</p>"
+                '<table><tr><th>维度</th><th>本团队</th></tr><tr><td>成本</td><td>3.1万</td></tr></table>'
+                '<div data-pptx-chart=\'{"type":"column","categories":["A"],"series":[{"name":"S","values":[1]}]}\'></div>',
+                encoding="utf-8",
+            )
+            (deck / "notes" / "speaker-notes.md").write_text("## Slide 1\n" + "测试演讲稿内容" * 160, encoding="utf-8")
+            rep = story_gate.audit_deck_story(deck, profile="dachuang", strict=True)
+            self.assertTrue(rep["passed"])
+            self.assertEqual(rep["dachuang"]["pillars_covered"], 6)
+            self.assertEqual(rep["dachuang"]["native_charts"], 1)
+            self.assertEqual(rep["dachuang"]["comparison_tables"], 1)
 
 
 if __name__ == "__main__":

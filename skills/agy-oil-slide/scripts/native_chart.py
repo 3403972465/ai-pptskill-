@@ -161,7 +161,16 @@ def add_native_pptx_chart(
         dl.font.name = font_name
         dl.font.size = Pt(10)
         dl.font.color.rgb = ink_rgb
-        if spec["type"] in ("column", "bar"):
+        if spec["type"] in ("pie", "doughnut"):
+            try:
+                dl.show_percentage = True
+                dl.show_value = False
+                dl.show_category_name = False
+                dl.font.bold = True
+                dl.font.color.rgb = RGBColor(255, 255, 255)
+            except Exception:
+                pass
+        elif spec["type"] in ("column", "bar"):
             try:
                 dl.position = XL_LABEL_POSITION.OUTSIDE_END
             except Exception:

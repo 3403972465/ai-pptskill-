@@ -1,0 +1,35 @@
+{
+  "id": "dachuang-gold-editorial",
+  "name": "大创国金 · 精密瓷白科创蓝",
+  "en_name": "Dachuang Gold — Precision Alabaster & Tech Navy",
+  "polarity": "light",
+  "occasion": "中国国际大学生创新大赛（互联网+）、挑战杯、国家级大创结题与立项答辩（强光大屏高清晰度首选）",
+  "palette": {
+    "bg": "#F6F8FC",
+    "ink": "#0F1F38",
+    "ink_muted": "#4F607A",
+    "accent": "#165DFF",
+    "accent_signal": "#D9381E",
+    "surface": "#FFFFFF",
+    "border": "#DCE4F0",
+    "cover_dark": "#0B1D3A"
+  },
+  "typography": {
+    "font_style": "sans",
+    "display_weight": 600,
+    "body_weight": 400,
+    "numeric_font": "Consolas, 'DIN Alternate', monospace"
+  },
+  "theme_json": {
+    "ratio": "16:9",
+    "bg": "#F6F8FC",
+    "ink": "#0F1F38",
+    "ink_muted": "#4F607A",
+    "accent": "#165DFF",
+    "font_style": "sans",
+    "motion": "refined",
+    "bg_motion": "none",
+    "style_pack": "dachuang-gold-editorial"
+  },
+  "style_dna": "National Gold Award competition pitch aesthetic: crisp architectural alabaster ground (#F6F8FC) built for bright auditorium projectors, deep engineering navy ink (#0F1F38), authoritative tech cobalt (#165DFF) for hierarchy and self-team highlights, and surgical vermilion (#D9381E) strictly reserved for top 1-3 breakthrough metrics per slide. Top 6-chapter progress bar + conclusion-first action titles + bottom data source footnotes; zero student-template clipart, zero cheap rounded-full rainbow badges, high information clarity with native editable charts and Swiss hairline matrices."
+}
