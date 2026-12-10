@@ -1,0 +1,47 @@
+{
+  "id": "keynote-science-cinema",
+  "name": "苹果剧场 × 科研精工双极风",
+  "name_en": "Apple Keynote x Nature Science Dual-Polarity",
+  "category": "srtp / keynote / scientific-defense / engineering",
+  "polarity": "dark",
+  "finale_dark_bg": "#000000",
+  "palette": {
+    "bg": "#000000",
+    "surface": "#14161B",
+    "light_bg": "#F5F5F7",
+    "light_surface": "#FFFFFF",
+    "ink": "#F5F5F7",
+    "light_ink": "#1D1D1F",
+    "muted": "#A1A1A6",
+    "light_muted": "#6E6E73",
+    "hairline": "#2A2E38",
+    "accent": "#2997FF",
+    "accent_light": "#0071E3",
+    "signal": "#FF6B2B",
+    "steel_red": "#D9381E",
+    "emerald": "#30D158"
+  },
+  "typography": {
+    "font_style": "sans",
+    "headline_weight": 600,
+    "body_weight": 400,
+    "kpi_weight": 700
+  },
+  "art_direction": {
+    "genre": "苹果发布会暗棚剧场与 Nature 科研珍珠白画廊交替融合",
+    "texture": "暗场页用纯黑曜石与无缝 24 帧呼吸极光；科研数据页切至苹果珍珠白（#F5F5F7）配 22px 圆角纯白 Bento 卡片无缝承载 300 DPI 白底科研图",
+    "lighting": "极克制单向高光与 3px 顶部光带，零廉价霓虹外发光与胶囊徽章堆砌",
+    "accent_rule": "前注意聚焦原则：对比图中基准柱弱化为冷静灰，仅对核心突破柱与关键指标施加科技蓝（#2997FF/#0071E3）或熔融钛橙（#FF6B2B）"
+  },
+  "style_dna_zh": "苹果发布会剧场与硬核科研双极融合风：纯黑暗棚（#000000）搭配深蓝/熔橙 24 帧流光极光用于封面、核心突破非对称 Bento 与软件发布；遇到 300 DPI 白底科学图表、文献矩阵与实拍验证时，无缝切换至苹果珍珠白（#F5F5F7）与圆角纯白 Bento 画廊。严守断言-证据标题、视觉前注意图表聚焦与色盲友好双编码规范，适配高校 SRTP 立项、硕博开题与高水平工程答辩。",
+  "style_dna_en": "Dual-polarity Apple Special Event x Nature Science presentation aesthetic: pitch-black obsidian cinema stages (#000000) with seamless 24-frame WebGL aurora for hero reveals, asymmetric Bento breakthroughs, and dark-UI showcases; crisp Apple Pearl (#F5F5F7) with 22px rounded white Bento sheets for 300 DPI scientific plots, spec matrices, and Gantt roadmaps. Enforces Assertion-Evidence titles, pre-attentive chart highlighting, and colorblind-safe semantics.",
+  "theme_defaults": {
+    "font_style": "sans",
+    "polarity": "dark",
+    "bg": "#000000",
+    "ink": "#F5F5F7",
+    "accent": "#2997FF",
+    "motion": "cinematic",
+    "bg_motion": "none"
+  }
+}

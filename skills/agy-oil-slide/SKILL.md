@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 
@@ -61,9 +61,12 @@ python <skill>/scripts/doctor.py
   - 拆解旧稿内容：先跑 `scripts/extract_pptx.py` 拆出文字、表格、演讲备注与嵌入原图到 `assets/media/` 复用。
   - **提取公司/学校专属 `.pptx` 母版 DNA（借鉴 `agent-slides` & `PPTAgent`）**：运行 `python <skill>/scripts/template_dna.py company-template.pptx --save-pack references/style-packs/my-brand.json --json`，自动解析 `clrScheme` 主题色、`fontScheme` 字体与母版占位符区域，一键沉淀为可复用 Style Pack！
 - **文档直转 PPT（MD / TXT / HTML / DOCX / PDF）**：先跑 `scripts/import_source.py <file> --out brief.json --json`，自动提取标题层级、要点、表格与真实数据指标，不丢失任何原始数字。
-- **原生双端可编辑数据图表（借鉴 Anthropic pptx skill & Presenton）**：在 `sNN.html` 中直接写 `<div class="oil-chart" data-pptx-chart='{"type":"column|bar|line|doughnut|pie","title":"...","categories":[...],"series":[...]}'></div>`，`deck_shell.py` 自动渲染瑞士编辑风 SVG，`html_to_pptx.py` 自动编译为 **WPS/PowerPoint 可双击改数的原生 `<c:chart>` 图表**！
+- **原生双端可编辑数据图表（支持前注意聚焦 & 暗色自适应）**：在 `sNN.html` 中直接写 `<div class="oil-chart" data-pptx-chart='{"type":"column|bar|line|doughnut|pie","title":"...","categories":[...],"series":[...],"highlight_index":-1,"palette":[...]}'></div>`，`deck_shell.py` 自动渲染编辑风 SVG，`html_to_pptx.py` 自动编译为 **WPS/PowerPoint 可双击改数的原生 `<c:chart>` 图表**（内置 *Storytelling With Data* `highlight_index`/`bar_colors` 单柱前注意高亮与暗场深灰网格线自适应）。
 - **叙事结构与 PPTEval 机械质检门禁（借鉴 McKinsey & PPTAgent）**：组装完单页后运行 `python <skill>/scripts/story_gate.py <deck_dir> --json`，自动跑 Ghost Deck 结论标题检查、单页字词密度预算、版式节奏多样性与 Content/Design/Coherence 三维 PPTEval 评分。
-- **大创 / 互联网+ / 挑战杯国金路演模式**：制作国家级大创答辩或创新创业竞赛路演时，优先套用 `dachuang-gold-editorial`（强光礼堂瓷白科创蓝）或 `dachuang-obsidian-stage`（硬核工科深空蓝），参考 [大创国金路演指南](references/dachuang-playbook.md) 并调用 `scripts/dachuang_components.py`（顶部 6 章节进度条、KPI 巨数卡、佐证上墙条、瑞士竞品矩阵与双端可编辑图表），完稿后务必跑 `python <skill>/scripts/story_gate.py <deck_dir> --profile dachuang --strict --json` 校验 6 大评委必答维度覆盖率与 5 分钟路演口播时长预算。
+- **大创 / SRTP 立项答辩 × 苹果发布会双极工艺**：
+  - 制作 **高校 SRTP 立项答辩 / 硕博开题 / 科技发布会** 时，优先套用 **`keynote-science-cinema`**（纯黑剧场 × 苹果珍珠白科研双极融合风），精读 [SRTP 科研立项与苹果发布会融合工艺指南](references/srtp-keynote-craft.md) 并调用 `scripts/keynote_components.py`（非对称 Bento 突破卡、原生可编辑矢量技术路线图、12 个月甘特里程碑图与 Q&A 备答装甲页）；完稿后跑 `python <skill>/scripts/story_gate.py <deck_dir> --profile srtp --strict --json`（校验 6 大立项评审支柱并自动将 `role: "backup"` 备答页排除出主口播计时）。
+  - 制作 **互联网+ / 挑战杯 / 大创国赛路演** 时，可选用 `dachuang-gold-editorial` / `dachuang-obsidian-stage` 配合 [大创国金路演指南](references/dachuang-playbook.md) 与 `scripts/dachuang_components.py`，跑 `--profile dachuang --strict`。
+- **零隐私开源自检（推送仓库前）**：运行 `python <skill>/scripts/pii_audit.py <dir> [--forbid <token>]` 拦截手机号、硬编码本机路径与敏感关键词泄露。
 - **内置演讲者控制台（借鉴 Slidev）**：打开导出的 `web/index.html` 按 **`P`** 键即可呼出瑞士暗调 Presenter HUD（实时计时器、当前页与下一页标题预览，自动在核验截图与打印模式隐藏）。
 - **真实产品截图智能留位**：有真实图直接入画；需展示自家软件界面但暂未提供截图时，阶段一留素净圆角画板（零假界面/假仪表盘），阶段二写标准 `data-media-slot`，交付后可用 `scripts/fill_media_slot.py` 或 `scripts/studio_workbench.py` 本地填图重编。
 

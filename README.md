@@ -58,11 +58,12 @@
 | **Windows 端 PPTX 终审** | 查 `soffice.exe` 且强依赖 `pdftoppm`，Windows 无法自动拼出对比图 | 优先调用阻塞同步的 `soffice.com`，内置纯 Python **`pypdfium2` / PyMuPDF 回退**，Windows 也能开箱输出 `compare-html-vs-pptx.png` |
 | **Windows 轻字重映射** | CSS 字体栈易误选 macOS 专属 `Hiragino Sans GB` | `html_to_pptx.py` 自动跳过非 macOS 平台的苹果字体，优先映射 `Noto Sans SC` / `Microsoft YaHei Light`，保住纤细高级感 |
 | **去字净板与配额保护** | 全部依赖 AI 重绘净板，耗配额且易漂移 | 新增 **`local_clean_plate.py`**：文字在安静区时 0.2s 本地无缝纹理平铺去字，零配额、0.0 ΔE、零几何漂移 |
-| **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 7 套高审美 **Style Packs**（含苹果风与 *The Last Boring Slide* 瑞士编辑动态风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
+| **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 10 套高审美 **Style Packs**（含苹果风、大创国金与 `keynote-science-cinema` 苹果剧场×科研双极风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
 | **WPS / 跨平台动态特效** | 静态底图 + 基础淡入 | `html_to_pptx.py` 自动保留多帧动图 `<p:pic>` 防冻结 + 全套标准 ECMA-376 原生转场（`zoom`/`split`/`wipe`/`pull`/`push`/`morph`）+ 9 引擎 WebGL 2 `diy_motion_studio.py` |
 | **企业母版 DNA 提取** | 无 | 借鉴 `agent-slides` / `PPTAgent`：新增 **`template_dna.py`**，自动解析任意 `.pptx` 企业/高校母版的主题色、字体与占位区，一键沉淀为 Style Pack |
-| **叙事与 PPTEval 质检** | 仅像素核验 | 借鉴 `Mck-ppt-design-skill` / `academic-pptx-skill` / `PPTAgent`：新增 **`story_gate.py`**，机械校验 Ghost Deck 行动标题、字词密度与三维 PPTEval 评分 |
-| **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & `Presenton`：新增 **`native_chart.py`**（`data-pptx-chart`），HTML 呈瑞士 SVG，PPTX 自动编译为可双击改数据的原生 `<c:chart>` |
+| **叙事与 PPTEval 质检** | 仅像素核验 | 借鉴 Penn State Assertion-Evidence / McKinsey / PPTAgent：新增 **`story_gate.py`**（`general` / `dachuang` / **`srtp`** 三模式 + `backup` 备答页计时豁免），机械校验行动标题、字词密度与三维 PPTEval 评分 |
+| **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & *Storytelling With Data*：新增 **`native_chart.py`**（`data-pptx-chart`），支持 **`highlight_index` / `bar_colors` 前注意单柱聚焦、自定义 `palette` 与暗场深灰网格线**，编译为 WPS/PowerPoint 可双击改数的原生 `<c:chart>` |
+| **SRTP / 发布会高阶组件** | 手写散乱 DIV | 新增 **`keynote_components.py`** + **`dachuang_components.py`**（非对称 Apple Bento 突破卡、原生可编辑矢量技术路线图、12 月甘特里程碑图与 Q&A 备答装甲页）+ **`pii_audit.py`** 零隐私自检 |
 | **演讲者模式（Presenter HUD）** | 仅翻页键 | 借鉴 `Slidev` / `frontend-slides`：网页版按 **`P`** 键呼出演讲者计时器与下一页预览；工作台支持一键切换 Style Pack 实时试妆 |
 | **本地预览工作台** | 仅媒体槽位填图 | 新增零依赖瑞士暗调 **`studio_workbench.py`**：胶片导览、Ref vs HTML 实时对照、改文案/演讲备注/动效、一键导出 PPTX & PDF |
 | **环境自检** | 手动排查依赖 | 新增 **`doctor.py`**：一键检查 Python、Playwright、Chromium、LibreOffice、`pypdfium2`、Node 与中文字体 |
@@ -104,6 +105,7 @@ chmod +x ./scripts/install.sh
 | `last-boring-editorial` | 终结无聊幻灯片 · 瑞士编辑动态风 | Hybrid | `#F7F7F5` / `#111318` / `#2B5CFF`（辅以 `#E5231B` 朱红焦点） | 电影感演讲、WPS 通用动态 PPT（自带钴蓝选中框视觉语言 + 无缝循环动图 + 物理转场） |
 | `dachuang-gold-editorial` | 大创国金 · 精密瓷白科创蓝 | Light | `#F6F8FC` / `#0F1F38` / `#165DFF`（辅以 `#D9381E` 突破指标高亮） | 中国国际大学生创新大赛（互联网+）、挑战杯、国家级大创答辩（强光大屏高清晰首选） |
 | `dachuang-obsidian-stage` | 互联网+国赛 · 深空硬核路演风 | Dark | `#091326` / `#F2F6FC` / `#3B82F6`（辅以 `#F59E0B` 金奖琥珀） | 硬核工科 / AI / 机器人 / 芯片国赛决赛大屏路演与投融资演示 |
+| `keynote-science-cinema` | 苹果剧场 × 科研精工双极风 | Hybrid | `#000000` & `#F5F5F7` / `#2997FF` & `#FF6B2B`（辅以 `#30D158` 进度绿） | 高校 SRTP 立项答辩、硕博开题、硬核工程发布会（暗棚极光 + 珍珠白科研 Bento + 前注意图表聚焦 + Q&A 备答装甲） |
 
 ```bash
 # 列出全部风格包

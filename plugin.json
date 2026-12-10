@@ -1,8 +1,8 @@
 {
   "name": "agy-oil-slide",
   "displayName": "Oil Slide for Antigravity",
-  "version": "2.1.0",
-  "description": "National-Gold competition & studio-grade presentation engine for Antigravity: Dachuang/Internet+ pitch playbook & components, corporate PPTX template DNA extraction, PPTEval storyline gate, native editable Office charts, live WebGL 2 DIY Motion Studio, WPS-universal animated PPTX, and verified dual-end HTML/PPTX delivery.",
+  "version": "2.2.0",
+  "description": "Apple Keynote x Scientific Defense & National-Gold competition presentation engine for Antigravity: SRTP/Dachuang pitch playbooks, asymmetric Bento/Roadmap/Gantt components, pre-attentive native editable Office charts, PPTEval storyline gate (dachuang & srtp profiles with Q&A backup armor), live WebGL 2 DIY Motion Studio, WPS-universal animated PPTX, zero-PII audit, and verified dual-end HTML/PPTX delivery.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "帮我做一套 6 页的 16:9 产品或科普演示 PPT，导出可编辑 PPTX 和网页版",

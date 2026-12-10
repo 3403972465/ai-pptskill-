@@ -26,8 +26,10 @@ import doctor  # noqa: E402
 import generate_motion_bg  # noqa: E402
 import html_to_pptx  # noqa: E402
 import import_source  # noqa: E402
+import keynote_components  # noqa: E402
 import local_clean_plate  # noqa: E402
 import native_chart  # noqa: E402
+import pii_audit  # noqa: E402
 import stage_artifact_image  # noqa: E402
 import story_gate  # noqa: E402
 import studio_workbench  # noqa: E402
@@ -543,6 +545,109 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
             self.assertEqual(rep["dachuang"]["pillars_covered"], 6)
             self.assertEqual(rep["dachuang"]["native_charts"], 1)
             self.assertEqual(rep["dachuang"]["comparison_tables"], 1)
+
+    def test_v22_srtp_profile_keynote_components_preattentive_chart_and_pii_audit(self):
+        from pptx import Presentation
+
+        # 1. Style Pack #10 exists
+        packs = {p["id"] for p in style_pack.list_packs()}
+        self.assertIn("keynote-science-cinema", packs)
+
+        # 2. Pre-attentive highlight_index & custom palette on native_chart (SVG + OOXML)
+        spec = {
+            "type": "column",
+            "title": "Yield Comparison (%)",
+            "categories": ["Legacy A", "Legacy B", "Breakthrough"],
+            "series": [{"name": "Yield", "values": [48.0, 60.0, 85.6], "color": "#2997FF"}],
+            "highlight_index": -1,
+            "ink": "#F5F5F7",
+            "muted": "#A1A1A6",
+            "unit": "%",
+        }
+        svg = native_chart.render_chart_svg(spec, width=640, height=360)
+        self.assertIn("#3A3F4B", svg)
+        self.assertIn("#2997FF", svg)
+
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        gf = native_chart.add_native_pptx_chart(slide, 914400, 914400, 7315200, 4114800, spec)
+        self.assertIsNotNone(gf)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "preatt.pptx"
+            prs.save(str(p))
+            with zipfile.ZipFile(p) as zf:
+                cxml = zf.read("ppt/charts/chart1.xml").decode("utf-8")
+                self.assertIn("3A3F4B", cxml)
+                self.assertIn("2997FF", cxml)
+
+        # 3. Keynote components render cleanly (bento, roadmap, gantt, nested chart)
+        bento = keynote_components.render_asymmetric_bento(
+            hero={"eyebrow": "HERO", "value": "85.6%", "delta": "+6.4 pp", "bullets": ["Item A"]},
+            satellites=[{"eyebrow": "S1", "value": "0.00%", "title": "Zero", "desc": "Desc"}],
+        )
+        self.assertIn("85.6%", bento)
+        rm = keynote_components.render_process_roadmap(
+            stages=[
+                {"step": "STEP 01", "title": "Input", "method": "M1", "method_sub": "Sub", "items": ["A"], "output": "O1"},
+                {"step": "STEP 02", "title": "Core", "method": "M2", "method_sub": "Sub", "items": ["B"], "output": "O2"},
+            ]
+        )
+        self.assertIn("→", rm)
+        gantt = keynote_components.render_gantt_timeline(
+            rows=[{"phase": "P1", "title": "Init", "desc": "D", "start": 1, "end": 3, "status": "done", "deliverable": "GCI"}]
+        )
+        self.assertIn("M1–M3", gantt)
+        ch = keynote_components.render_keynote_chart(left=84, top=240, width=720, height=500, spec=spec, dark=True)
+        self.assertIn('class="oil-chart"', ch)
+        self.assertIn("data-pptx-chart=", ch)
+
+        # 4. Regression guard: extract_slide_dom.js must continue (not return) after data-pptx-chart
+        dom_js = (SCRIPTS_DIR / "extract_slide_dom.js").read_text(encoding="utf-8")
+        idx_chart = dom_js.find("data-pptx-chart")
+        self.assertNotEqual(idx_chart, -1)
+        snippet = dom_js[idx_chart : idx_chart + 480]
+        self.assertIn("continue;", snippet)
+        self.assertNotIn("return;", snippet)
+
+        # 5. SRTP profile + backup slide pitch timing exclusion
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "srtp"
+            (deck / "web" / "slides").mkdir(parents=True)
+            (deck / "notes").mkdir(parents=True)
+            (deck / "web" / "slides" / "s01.html").write_text(
+                '<!-- slide: {"slide_number": 1, "polarity": "dark"} -->\n'
+                "<h1>面向绿色双碳瓶颈，首次提出多物理场耦合技术路线并完成前置实测验证</h1>"
+                "<p>国内外文献对比存在空白；本方案具创新性、超算平台可行性与风险预案，本科生团队明确分工与经费预算产出论文软著。</p>"
+                '<table><tr><th>文献</th><th>空白</th></tr><tr><td>A</td><td>缺失耦合</td></tr></table>'
+                '<div data-pptx-chart=\'{"type":"column","categories":["A"],"series":[{"name":"S","values":[1]}]}\'></div>',
+                encoding="utf-8",
+            )
+            (deck / "web" / "slides" / "s02.html").write_text(
+                '<!-- slide: {"slide_number": 2, "polarity": "light", "role": "backup"} -->\n'
+                "<h1>备答一：控制方程、无量纲准则与三档 GCI 网格无关性验证</h1>"
+                "<p>备答细节不计入主汇报限时。</p>",
+                encoding="utf-8",
+            )
+            (deck / "notes" / "speaker-notes.md").write_text(
+                "## Slide 1\n" + "主陈述核心讲解内容" * 110 + "\n\n## Slide 2 (Backup)\n" + "冗长备答扩展" * 400,
+                encoding="utf-8",
+            )
+            rep = story_gate.audit_deck_story(deck, profile="srtp", strict=True)
+            self.assertTrue(rep["passed"], f"SRTP gate failed: {rep['issues']} / {rep['warnings']}")
+            self.assertEqual(rep["dachuang"]["pillars_covered"], 6)
+            self.assertEqual(rep["dachuang"]["backup_slides"], [2])
+            self.assertLess(rep["dachuang"]["est_pitch_minutes"], 6.0)
+
+        # 6. Zero-PII scanner detects phone/home path and passes clean repo
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            (td / "clean.md").write_text("Clean documentation without secrets.\n", encoding="utf-8")
+            self.assertTrue(pii_audit.scan_repo(td)["ok"])
+            fake_phone = "138" + "12345678"
+            (td / "leak.txt").write_text(f"Contact: {fake_phone} and SecretName\n", encoding="utf-8")
+            res = pii_audit.scan_repo(td, forbidden=["SecretName"])
+            self.assertFalse(res["ok"])
+            self.assertEqual(res["findings_count"], 2)
 
 
 if __name__ == "__main__":

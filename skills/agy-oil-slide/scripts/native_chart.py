@@ -79,18 +79,49 @@ def normalize_chart_spec(spec: dict[str, Any]) -> dict[str, Any]:
         )
     if not categories and series:
         categories = [f"#{i + 1}" for i in range(len(series[0]["values"]))]
+    raw_palette = [str(c) for c in (spec.get("palette") or []) if str(c).strip()]
+    palette = raw_palette if raw_palette else list(SWISS_PALETTE)
+    raw_bar_colors = [str(c) for c in (spec.get("bar_colors") or []) if str(c).strip()]
+    highlight_index = spec.get("highlight_index", None)
+    if highlight_index is not None:
+        try:
+            highlight_index = int(highlight_index)
+            if highlight_index < 0 and categories:
+                highlight_index = len(categories) + highlight_index
+        except (TypeError, ValueError):
+            highlight_index = None
+    ink = str(spec.get("ink") or "#141821")
+    is_dark = sum(_parse_hex(ink, "#141821")) > 480
+    muted_color = str(spec.get("muted_color") or ("#3A3F4B" if is_dark else "#CBD5E1"))
     return {
         "type": chart_type,
         "title": str(spec.get("title") or "").strip(),
         "unit": str(spec.get("unit") or "").strip(),
         "categories": categories,
         "series": series,
-        "ink": str(spec.get("ink") or "#141821"),
+        "palette": palette,
+        "bar_colors": raw_bar_colors,
+        "highlight_index": highlight_index,
+        "muted_color": muted_color,
+        "ink": ink,
         "muted": str(spec.get("muted") or "#64748B"),
-        "grid": str(spec.get("grid") or "rgba(100,116,139,0.22)"),
+        "grid": str(spec.get("grid") or ("rgba(255,255,255,0.12)" if is_dark else "rgba(100,116,139,0.22)")),
         "show_legend": bool(spec.get("show_legend", len(series) > 1 or chart_type in ("pie", "doughnut"))),
         "show_labels": bool(spec.get("show_labels", True)),
     }
+
+
+def _bar_fill_hex(spec: dict[str, Any], series_idx: int, cat_idx: int) -> str:
+    """Resolve bar color with Storytelling-With-Data pre-attentive highlight support."""
+    base = spec["series"][series_idx]["color"]
+    if len(spec["series"]) == 1:
+        bcols = spec.get("bar_colors") or []
+        if cat_idx < len(bcols):
+            return bcols[cat_idx]
+        hi = spec.get("highlight_index")
+        if hi is not None:
+            return base if cat_idx == hi else str(spec.get("muted_color") or "#CBD5E1")
+    return base
 
 
 def add_native_pptx_chart(
@@ -176,11 +207,12 @@ def add_native_pptx_chart(
             except Exception:
                 pass
 
+    palette = spec.get("palette") or list(SWISS_PALETTE)
     if spec["type"] in ("pie", "doughnut"):
         s0 = chart.series[0]
         for idx, pt in enumerate(s0.points):
             pt.format.fill.solid()
-            pt.format.fill.fore_color.rgb = _rgb(SWISS_PALETTE[idx % len(SWISS_PALETTE)])
+            pt.format.fill.fore_color.rgb = _rgb(palette[idx % len(palette)])
     else:
         for idx, ser in enumerate(chart.series):
             col_rgb = _rgb(series_list[idx]["color"])
@@ -192,6 +224,12 @@ def add_native_pptx_chart(
                 ser.format.fill.solid()
                 ser.format.fill.fore_color.rgb = col_rgb
                 ser.format.line.fill.background()
+                # Storytelling-With-Data pre-attentive per-bar color highlighting
+                if len(series_list) == 1 and (spec.get("bar_colors") or spec.get("highlight_index") is not None):
+                    for pt_idx, pt in enumerate(ser.points):
+                        pt.format.fill.solid()
+                        pt.format.fill.fore_color.rgb = _rgb(_bar_fill_hex(spec, 0, pt_idx))
+                        pt.format.line.fill.background()
 
         # Restrained hairline axes (Swiss editorial aesthetic)
         try:
@@ -209,7 +247,8 @@ def add_native_pptx_chart(
             val_ax.tick_labels.font.size = Pt(10)
             val_ax.tick_labels.font.color.rgb = muted_rgb
             val_ax.has_major_gridlines = True
-            val_ax.major_gridlines.format.line.color.rgb = RGBColor(210, 216, 224)
+            _is_dark_chart = sum(_parse_hex(spec["ink"], "#141821")) > 480
+            val_ax.major_gridlines.format.line.color.rgb = RGBColor(48, 54, 68) if _is_dark_chart else RGBColor(210, 216, 224)
             val_ax.format.line.fill.background()
         except Exception:
             pass
@@ -253,6 +292,7 @@ def render_chart_svg(raw_spec: dict[str, Any], width: int = 860, height: int = 4
         r_out = min(pw, ph) * 0.42
         r_in = r_out * 0.56 if spec["type"] == "doughnut" else 0.0
         ang = -math.pi / 2.0
+        palette = spec.get("palette") or list(SWISS_PALETTE)
         for idx, v in enumerate(vals):
             frac = max(0.0, v) / tot
             sweep = frac * 2.0 * math.pi
@@ -260,7 +300,7 @@ def render_chart_svg(raw_spec: dict[str, Any], width: int = 860, height: int = 4
             large = 1 if sweep > math.pi else 0
             x0, y0 = cx + r_out * math.cos(ang), cy + r_out * math.sin(ang)
             x1, y1 = cx + r_out * math.cos(a1), cy + r_out * math.sin(a1)
-            col = SWISS_PALETTE[idx % len(SWISS_PALETTE)]
+            col = palette[idx % len(palette)]
             if r_in > 0:
                 xi0, yi0 = cx + r_in * math.cos(a1), cy + r_in * math.sin(a1)
                 xi1, yi1 = cx + r_in * math.cos(ang), cy + r_in * math.sin(ang)
@@ -305,7 +345,8 @@ def render_chart_svg(raw_spec: dict[str, Any], width: int = 860, height: int = 4
                     val = ser["values"][ci] if ci < len(ser["values"]) else 0.0
                     bw = max(2.0, (max(0.0, val) / vmax) * pw)
                     by = cy0 + si * bar_h
-                    parts.append(f'<rect x="{left_pad}" y="{by:.1f}" width="{bw:.1f}" height="{max(4.0, bar_h - 3):.1f}" fill="{ser["color"]}" rx="2" />')
+                    bfill = html_lib.escape(_bar_fill_hex(spec, si, ci))
+                    parts.append(f'<rect x="{left_pad}" y="{by:.1f}" width="{bw:.1f}" height="{max(4.0, bar_h - 3):.1f}" fill="{bfill}" rx="2" />')
                     if spec["show_labels"]:
                         parts.append(
                             f'<text x="{left_pad + bw + 8:.1f}" y="{by + bar_h * 0.68:.1f}" fill="{ink}" '
@@ -337,7 +378,8 @@ def render_chart_svg(raw_spec: dict[str, Any], width: int = 860, height: int = 4
                         bh = max(2.0, (max(0.0, val) / vmax) * ph)
                         bx = gx0 + si * bar_w
                         by = top_pad + ph - bh
-                        parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(6.0, bar_w - 4):.1f}" height="{bh:.1f}" fill="{ser["color"]}" rx="2" />')
+                        bfill = html_lib.escape(_bar_fill_hex(spec, si, ci))
+                        parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(6.0, bar_w - 4):.1f}" height="{bh:.1f}" fill="{bfill}" rx="2" />')
                         if spec["show_labels"]:
                             parts.append(
                                 f'<text x="{bx + (bar_w - 4) / 2.0:.1f}" y="{by - 8:.1f}" text-anchor="middle" '

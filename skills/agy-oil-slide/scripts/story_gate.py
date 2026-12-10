@@ -29,7 +29,7 @@ STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.DOTALL | re.IGNOREC
 SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.DOTALL | re.IGNORECASE)
 TABLE_BLOCK_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.DOTALL | re.IGNORECASE)
 CHROME_BLOCK_RE = re.compile(
-    r'<div\b[^>]*class="[^"]*\b(?:dc-nav-item|dc-brand|dc-source|dc-page|hud-num)\b[^"]*"[^>]*>.*?</div>',
+    r'<(?:div|span)\b[^>]*class="[^"]*\b(?:dc-nav-item|dc-brand|dc-source|dc-page|hud-num|ak-top|ak-footer)\b[^"]*"[^>]*>.*?</(?:div|span)>',
     re.DOTALL | re.IGNORECASE,
 )
 HEADING_RE = re.compile(r"<h[12]\b[^>]*>(.*?)</h[12]>", re.DOTALL | re.IGNORECASE)
@@ -107,6 +107,16 @@ DACHUANG_PILLARS: dict[str, tuple[str, tuple[str, ...]]] = {
     "team_growth": ("学生主体成长与团队价值", ("团队", "成员", "调研", "导师", "成长", "规划", "里程碑", "社会价值", "双碳", "减碳")),
 }
 
+# 6 core faculty-scored pillars for University SRTP / Research Proposal Defense
+SRTP_PILLARS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "scientific_value": ("立项依据与科学价值", ("痛点", "瓶颈", "双碳", "绿色", "资源化", "意义", "矛盾", "反常", "科学问题")),
+    "literature_gap": ("国内外现状与研究空白", ("国内外", "文献", "研究现状", "割裂", "局限", "空白", "对标", "对比")),
+    "tech_route": ("研究内容与整体技术路线", ("技术路线", "方案", "耦合", "建模", "流程", "架构", "方法", "关键问题")),
+    "innovation_prelim": ("核心创新点与前期预研基础", ("创新", "突破", "首次", "前置", "预研", "实测", "验证", "软件", "误差")),
+    "feasibility_risk": ("可行性、风险与应对预案", ("可行", "平台", "超算", "数据", "风险", "预案", "补测", "校准", "安全")),
+    "team_budget_outcomes": ("本科生分工、进度与经费预期", ("分工", "团队", "导师", "进度", "阶段", "经费", "预算", "成果", "论文", "软著")),
+}
+
 
 def audit_deck_story(
     deck_dir: Path,
@@ -133,8 +143,8 @@ def audit_deck_story(
     if not pairs:
         return {"ok": False, "passed": False, "error": "No sNN.html slide fragments found"}
 
-    # Dachuang competition slides carry structured KPIs/architecture; cap body prose cleanly at 340 CJK units
-    effective_max_units = max(max_units_per_slide, 340) if profile == "dachuang" else max_units_per_slide
+    # Competition & SRTP research slides carry structured KPIs/diagrams; cap body prose cleanly at 340 CJK units
+    effective_max_units = max(max_units_per_slide, 340) if profile in ("dachuang", "srtp") else max_units_per_slide
 
     total = len(pairs)
     slide_reports: list[dict[str, Any]] = []
@@ -151,6 +161,7 @@ def audit_deck_story(
     all_deck_text_chunks: list[str] = []
     chart_count = 0
     table_count = 0
+    backup_slides: list[int] = []
 
     for idx, (num, path) in enumerate(pairs, 1):
         raw = path.read_text(encoding="utf-8", errors="replace")
@@ -185,6 +196,10 @@ def audit_deck_story(
         if has_table:
             table_count += 1
 
+        is_backup = str(meta.get("role") or "").strip().lower() == "backup" or title.startswith(("备答", "附录", "Backup", "Appendix"))
+        if is_backup:
+            backup_slides.append(num)
+
         is_lazy = _is_lazy_title(title, idx, total)
         if is_lazy:
             lazy_title_count += 1
@@ -202,13 +217,14 @@ def audit_deck_story(
         layout_sigs.append(sig)
         transitions.append(str(meta.get("transition") or "default"))
         polarities.append(str(meta.get("polarity") or "light"))
-        ghost_deck.append(f"{num:02d}. {title}")
+        ghost_deck.append(f"{num:02d}. {'[备答] ' if is_backup else ''}{title}")
 
         slide_reports.append(
             {
                 "slide": num,
                 "file": path.name,
                 "title": title,
+                "is_backup": is_backup,
                 "action_title_ok": not is_lazy,
                 "reading_units": units,
                 "density_ok": not over_dense,
@@ -225,43 +241,60 @@ def audit_deck_story(
             f"版式节奏偏单一：连续 {consec_repeats} 次相邻页结构签名相同（建议穿插图表/表格/分屏/极性反转）。"
         )
 
-    # Optional Dachuang / Internet+ National Gold rubric evaluation
+    # Optional Dachuang / SRTP rubric evaluation
     dachuang_report: dict[str, Any] | None = None
-    if profile == "dachuang":
+    if profile in ("dachuang", "srtp"):
+        active_pillars = SRTP_PILLARS if profile == "srtp" else DACHUANG_PILLARS
+        pillar_label = "SRTP 立项答辩必答维度缺失" if profile == "srtp" else "大创国赛必答维度缺失"
         corpus = "\n".join(all_deck_text_chunks)
         covered: dict[str, bool] = {}
         missing_labels: list[str] = []
-        for key, (label, kws) in DACHUANG_PILLARS.items():
+        for key, (label, kws) in active_pillars.items():
             hit = any(kw.lower() in corpus.lower() for kw in kws)
             covered[key] = hit
             if not hit:
                 missing_labels.append(label)
-                issues.append(f"大创国赛必答维度缺失：{label}（评委核心打分点，请补充对应页面或证据）。")
+                issues.append(f"{pillar_label}：{label}（评委核心打分点，请补充对应页面或证据）。")
 
         if chart_count == 0:
-            warnings.append("大创路演建议至少包含 1 个原生可编辑数据图表（data-pptx-chart，如痛点对比或财务预测）。")
+            warnings.append("答辩演示建议至少包含 1 个原生可编辑数据图表（data-pptx-chart，如痛点对比或经费分布）。")
         if table_count == 0:
-            warnings.append("大创路演建议至少包含 1 个客观竞品多维对标矩阵表（<table>）。")
+            warnings.append("答辩演示建议至少包含 1 个客观文献/竞品多维对标矩阵表（<table>）。")
 
         notes_path = deck_dir / "notes" / "speaker-notes.md"
         notes_units = 0
         est_minutes = 0.0
         if notes_path.is_file():
-            ntxt = re.sub(r"^#+\s+.*$", "", notes_path.read_text(encoding="utf-8", errors="replace"), flags=re.MULTILINE)
-            notes_units = _text_units(ntxt)
+            raw_notes = notes_path.read_text(encoding="utf-8", errors="replace")
+            # Exclude backup/appendix slide notes from main timed pitch budget
+            main_note_chunks: list[str] = []
+            cur_is_backup = False
+            for line in raw_notes.splitlines():
+                m_head = re.match(r"^##\s+Slide\s+(\d+)(.*)$", line.strip(), re.IGNORECASE)
+                if m_head:
+                    s_num = int(m_head.group(1))
+                    cur_is_backup = (s_num in backup_slides) or ("backup" in m_head.group(2).lower()) or ("备答" in m_head.group(2))
+                    continue
+                if line.strip().startswith("#"):
+                    continue
+                if not cur_is_backup:
+                    main_note_chunks.append(line)
+            notes_units = _text_units("\n".join(main_note_chunks))
             est_minutes = round(notes_units / 260.0, 2)
-            if est_minutes > 5.8:
-                warnings.append(f"5分钟路演超时风险：演讲稿约 {notes_units} 字（预计 {est_minutes} 分钟 > 5.5 分钟），建议精简口播。")
+            max_min = 7.5 if profile == "srtp" else 5.8
+            if est_minutes > max_min:
+                warnings.append(f"主陈述超时风险：核心演讲稿约 {notes_units} 字（预计 {est_minutes} 分钟 > {max_min} 分钟），建议精简口播。")
             elif est_minutes < 3.0:
                 warnings.append(f"演讲稿偏短（约 {notes_units} 字 / {est_minutes} 分钟），建议补充每页口播细节与答辩锚点。")
 
         dachuang_report = {
             "pillars_covered": sum(1 for v in covered.values() if v),
-            "pillars_total": len(DACHUANG_PILLARS),
+            "pillars_total": len(active_pillars),
             "pillars": covered,
             "missing_pillars": missing_labels,
             "native_charts": chart_count,
             "comparison_tables": table_count,
+            "backup_slides": backup_slides,
             "speaker_notes_units": notes_units,
             "est_pitch_minutes": est_minutes,
         }
@@ -318,8 +351,8 @@ def main() -> int:
                 pass
     parser = argparse.ArgumentParser(description="Storyline, Ghost-Deck & PPTEval mechanical quality gate.")
     parser.add_argument("deck", help="Path to deck directory (containing web/slides/sNN.html)")
-    parser.add_argument("--profile", choices=("general", "dachuang"), default="general", help="Scoring profile (general or dachuang national gold rubric)")
-    parser.add_argument("--max-units", type=int, default=110, help="Max prose reading units per slide (default 110; dachuang auto-uses 165)")
+    parser.add_argument("--profile", choices=("general", "dachuang", "srtp"), default="general", help="Scoring profile (general, dachuang national gold rubric, or srtp research proposal rubric)")
+    parser.add_argument("--max-units", type=int, default=110, help="Max prose reading units per slide (default 110; dachuang/srtp auto-uses 340)")
     parser.add_argument("--strict", action="store_true", help="Treat lazy topic titles as blocking issues")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
@@ -339,9 +372,11 @@ def main() -> int:
         )
         if rep.get("dachuang"):
             dc = rep["dachuang"]
+            tag = "SRTP Pillars" if rep["profile"] == "srtp" else "Dachuang Pillars"
+            bkp = f" | Backup: {len(dc.get('backup_slides', []))}" if dc.get("backup_slides") else ""
             print(
-                f"Dachuang Pillars: {dc['pillars_covered']}/{dc['pillars_total']} | "
-                f"Charts: {dc['native_charts']} | Tables: {dc['comparison_tables']} | "
+                f"{tag}: {dc['pillars_covered']}/{dc['pillars_total']} | "
+                f"Charts: {dc['native_charts']} | Tables: {dc['comparison_tables']}{bkp} | "
                 f"Est Pitch: {dc['est_pitch_minutes']} min ({dc['speaker_notes_units']} units)"
             )
         print("Ghost Deck:")

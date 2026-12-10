@@ -831,7 +831,7 @@
               domOrder: ++domOrder,
               motion,
             }, stackInfo);
-            return;
+            continue;
           } catch (_e) {}
         }
 
