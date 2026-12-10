@@ -59,7 +59,7 @@
 | **Windows 轻字重映射** | CSS 字体栈易误选 macOS 专属 `Hiragino Sans GB` | `html_to_pptx.py` 自动跳过非 macOS 平台的苹果字体，优先映射 `Noto Sans SC` / `Microsoft YaHei Light`，保住纤细高级感 |
 | **去字净板与配额保护** | 全部依赖 AI 重绘净板，耗配额且易漂移 | 新增 **`local_clean_plate.py`**：文字在安静区时 0.2s 本地无缝纹理平铺去字，零配额、0.0 ΔE、零几何漂移 |
 | **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 10 套高审美 **Style Packs**（含苹果风、大创国金与 `keynote-science-cinema` 苹果剧场×科研双极风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
-| **WPS / 跨平台动态与 2K 底板** | 静态底图 + 基础淡入 | 2K 影棚级无损底板四件套规范（像素安全区零遮挡 + 零灰黑蒙版）+ `<a:effectRef idx="0">` 清除 LibreOffice/WPS 陈旧卡片重阴影 + 11 引擎无噪点 `--dither none` WebGL 2 `diy_motion_studio.py` + 全套标准 ECMA-376 原生转场 |
+| **WPS / 跨平台动态与 3D 电影引擎** | 静态底图 + 基础淡入 | **v3.0.0 新增 `cinema_3d_deck.py`**（致敬 *The Last Boring Slide*：单文件零 CDN 离线 60fps WebGL2/3D 交互电影引擎，支持 9 大领域可定制 3D 物理世界、无聊页 3D 碎裂破框、**鼠标左右拖拽对比双世界**与 `B` 键 Q&A 备答抽屉）+ 2K 影棚底板规范 + `<a:effectRef idx="0">` 阴影清理 + 11 引擎无噪点 `diy_motion_studio.py` |
 | **企业母版 DNA 提取** | 无 | 借鉴 `agent-slides` / `PPTAgent`：新增 **`template_dna.py`**，自动解析任意 `.pptx` 企业/高校母版的主题色、字体与占位区，一键沉淀为 Style Pack |
 | **叙事、去盒化与 PPTEval 质检** | 仅像素核验 | 借鉴 Penn State Assertion-Evidence / McKinsey / PPTAgent：新增 **`story_gate.py`**（`general` / `dachuang` / **`srtp`** 三模式 + `backup` 备答页计时豁免 + **v2.4.0 卡片盒审美疲劳 & 连续同底板机械检测**）与 **`plate_safezone.py`**（自动实测 2K 底板安全区、主体碰撞与噪点分） |
 | **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & *Storytelling With Data*：新增 **`native_chart.py`**（`data-pptx-chart`），支持 **`highlight_index` / `bar_colors` 前注意单柱聚焦、自定义 `palette` 与暗场深灰网格线**，编译为 WPS/PowerPoint 可双击改数的原生 `<c:chart>` |

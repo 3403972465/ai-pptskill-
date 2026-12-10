@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "skills" / "agy-oil-slide" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+import cinema_3d_deck  # noqa: E402
 import dachuang_components  # noqa: E402
 import deck_shell  # noqa: E402
 import diy_motion_studio  # noqa: E402
@@ -773,6 +774,33 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
             joined_w = "\n".join(rep["warnings"])
             self.assertIn("背景底板连续重复", joined_w)
             self.assertIn("卡片盒审美疲劳", joined_w)
+
+    def test_v30_cinema_3d_deck_engine_and_zero_cdn_offline_html(self):
+        from PIL import Image
+
+        # 1. Demo spec compiles cleanly into a zero-CDN self-contained 60fps 3D Cinema HTML
+        demo = cinema_3d_deck.build_demo_spec()
+        self.assertGreaterEqual(len(demo["scenes"]), 5)
+        self.assertGreaterEqual(len(cinema_3d_deck.SCENE_TYPES), 9)
+        html_out = cinema_3d_deck.compile_cinema_3d_html(demo)
+        self.assertIn("<!doctype html>", html_out.lower())
+        self.assertIn("flex-shrink: 0", html_out)
+        self.assertIn("split-handle", html_out)
+        self.assertIn("backup-modal", html_out)
+        self.assertIn("triggerShatter", html_out)
+        self.assertNotIn("https://cdn", html_out)
+        self.assertNotIn("unpkg.com", html_out)
+
+        # 2. Local figure & 2K hero plate paths inline cleanly as base64 data URIs
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            hero = td / "hero.png"
+            Image.new("RGB", (640, 360), (10, 20, 40)).save(hero, format="PNG")
+            spec = cinema_3d_deck.build_demo_spec()
+            spec["scenes"][0]["beats"][1]["hero_image_path"] = "hero.png"
+            compiled = cinema_3d_deck.compile_cinema_3d_html(spec, base_dir=td)
+            self.assertIn("data:image/png;base64,", compiled)
+            self.assertIn("hero_image_uri", compiled)
 
 
 if __name__ == "__main__":

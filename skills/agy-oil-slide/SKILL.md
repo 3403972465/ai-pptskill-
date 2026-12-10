@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "2.4.0"
+  version: "3.0.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 
@@ -59,6 +59,8 @@ python <skill>/scripts/doctor.py
     1. **严禁拉伸低清强抖动暗雾 GIF 当旗舰封面/内容底图**（`720p` + 256 色 Floyd-Steinberg 抖动拉满 1080p 会产生明显灰雾颗粒感）；旗舰封面、暗场内容页、亮场科研页与收尾页必须使用 **`image-generator` 生成 4 张统一材质语言的 2K 影棚级无损 16:9 PNG 底板**（如：左侧纯黑右侧硬核雕塑封面、中央纯黑边缘微钛折角暗底、苹果陶瓷白建筑光面亮底、上黑下弧日蚀地平线尾页），`python-pptx` 自动按内容哈希去重（全套 15 页仅 ~3 MB）。
     2. **自动化安全区测绘 + 严禁全屏灰黑蒙版（Zero Muddy Veil）**：每张 2K 底板生成后运行 `python <skill>/scripts/plate_safezone.py <plate.png> --json` 实测纯静区坐标、主体边界与噪点分（`< 1.0`），文字严格排布于原生安静区，绝不叠盖 `rgba(0,0,0,0.45–0.65)` 全屏灰罩。
     3. **彻底去盒化与零连续同底板疲劳**：亮色页交替使用 2 张差异化冷瓷白/建筑天光 2K 底板（`max_same_bg_streak <= 2`）；严禁全套页页堆满圆角卡片或双层套娃卡片，优先使用 `keynote_components.py` v2.4.0 开放排版原语（`render_editorial_kpi_ribbon`、`render_hairline_stack`、`render_open_roadmap`、`render_open_gantt`、`render_macos_window_frame`），配合 `story_gate.py` 机械检测卡片盒疲劳与连续同底板重复。
+  - **单文件 60fps 3D 交互电影演示引擎（v3.0.0，致敬 *The Last Boring Slide*）**：
+    - 当用户需要浏览器全屏 60fps 交互电影级答辩/发布会（支持“假无聊传统页 3D 碎裂破框”、实时物理粒子流场、**鼠标左右自由拖拽对比两个 3D 物理世界**、三维网格旋转、实时 WebGL2 视差地平线与 `N` 备注/`O` 总览/`B` 专家 Q&A 备答抽屉）时，直接编写领域贴切 JSON 规格并调用 `python <skill>/scripts/cinema_3d_deck.py --spec deck_spec.json --out deck_3d.html`（或 `--demo` 生成零依赖体验版）。自动将本地 2K 影棚原图与 300 DPI 科研实测图内联为 Base64 Data URI，**零外网 CDN、双击离线秒开**！
 
 ### 门禁 3：多源真实素材优先与旧稿翻新
 - **旧 PPT 翻新与企业母版 DNA 提取**：
