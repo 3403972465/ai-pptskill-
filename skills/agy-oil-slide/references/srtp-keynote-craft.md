@@ -69,6 +69,10 @@
 2. **零灰蒙蒙全屏遮罩（Zero Muddy Veil）**：严禁在暗场底板上方硬盖 `rgba(0,0,0,0.45–0.65)` 全屏黑雾把光学质感糊成脏灰；应依靠底板原生纯黑安静区 + 半透明深黑曜石卡片（`rgba(12,16,24,0.82)`）保字迹清晰。
 3. **动态背景必须无噪点**：如需 WPS 动态背景，调用 `diy_motion_studio.py` 的 `titanium-horizon` 或 `obsidian-bevel` 引擎，坚持 `--dither none`、`--colors 240`、`--width 960 --height 540` 杜绝暗部抖动噪点。
 4. **清除 PowerPoint/LibreOffice 主题遗留重阴影**：`html_to_pptx.py` 在 `_clear_shape_shadow()` 中同步清零 `<a:effectRef idx="0">`，避免 WPS/LibreOffice 给瓷白圆角卡片套上陈旧灰黑投影；每一张底板与每一页 LibreOffice 渲染图交付前必须经视觉逐页核验。
+5. **彻底去盒化 + 自动化安全区测绘（v2.4.0）**：
+   - 严禁每页堆叠 5+ 个圆角卡片盒或“卡片套卡片”，优先采用 `keynote_components.py` 的无框 1px 极细线开放原语（`render_editorial_kpi_ribbon`、`render_hairline_stack`、`render_open_roadmap`、`render_open_gantt`、`render_macos_window_frame`）。
+   - 核心装置架构页与核心创新页优先定制 2K 3D 剖视 / 爆炸图主视觉，配合 `python scripts/plate_safezone.py <plate.png> --check-rect x,y,w,h --json` 机械核验 0 遮挡与低噪点。
+   - 亮色科研页至少准备 2 套差异化冷瓷白/天光建筑 2K 底板交替轮换，确保 `story_gate.py` 的 `box_fatigue_slides == []` 且相邻页不连续重复同一底板。
 
 ---
 

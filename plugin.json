@@ -1,8 +1,8 @@
 {
   "name": "agy-oil-slide",
   "displayName": "Oil Slide for Antigravity",
-  "version": "2.3.0",
-  "description": "Apple Keynote x Scientific Defense & National-Gold presentation engine for Antigravity: 2K studio background plates with measured quiet zones, zero-shadow OOXML card hygiene, 11-engine dither-free WebGL 2 DIY Motion Studio (incl. titanium-horizon & obsidian-bevel), SRTP/Dachuang playbooks, asymmetric Bento/Roadmap/Gantt components, pre-attentive native editable Office charts, PPTEval storyline gate, zero-PII audit, and verified dual-end HTML/PPTX delivery.",
+  "version": "2.4.0",
+  "description": "Apple Keynote x Scientific Defense & National-Gold presentation engine for Antigravity: automated 2K studio plate safe-zone & speckle auditor (plate_safezone.py), de-boxified Swiss/Apple editorial components (hairline stacks, KPI ribbons, open rail roadmaps, open Gantt, macOS software frames), anti-box-fatigue & plate-monotony storyline gate, zero-shadow OOXML card hygiene, 11-engine dither-free WebGL 2 DIY Motion Studio, pre-attentive native editable Office charts, zero-PII audit, and verified dual-end HTML/PPTX delivery.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "帮我做一套 6 页的 16:9 产品或科普演示 PPT，导出可编辑 PPTX 和网页版",

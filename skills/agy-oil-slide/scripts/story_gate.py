@@ -158,6 +158,8 @@ def audit_deck_story(
     layout_sigs: list[str] = []
     transitions: list[str] = []
     polarities: list[str] = []
+    bg_images: list[str] = []
+    box_fatigue_slides: list[int] = []
     all_deck_text_chunks: list[str] = []
     chart_count = 0
     table_count = 0
@@ -217,6 +219,11 @@ def audit_deck_story(
         layout_sigs.append(sig)
         transitions.append(str(meta.get("transition") or "default"))
         polarities.append(str(meta.get("polarity") or "light"))
+        bg_img = str(meta.get("bg_image") or "").strip()
+        bg_images.append(bg_img)
+        card_hits = len(re.findall(r"\b(?:ak-bento-(?:light|dark|glass)|dc-card)\b", raw))
+        if card_hits >= 5:
+            box_fatigue_slides.append(num)
         ghost_deck.append(f"{num:02d}. {'[备答] ' if is_backup else ''}{title}")
 
         slide_reports.append(
@@ -230,6 +237,8 @@ def audit_deck_story(
                 "density_ok": not over_dense,
                 "metrics_found": metrics[:8],
                 "layout_signature": sig,
+                "card_containers": card_hits,
+                "bg_image": bg_img,
                 "has_chart": has_chart,
                 "has_table": has_table,
             }
@@ -239,6 +248,23 @@ def audit_deck_story(
     if total >= 4 and consec_repeats >= max(3, total - 1):
         warnings.append(
             f"版式节奏偏单一：连续 {consec_repeats} 次相邻页结构签名相同（建议穿插图表/表格/分屏/极性反转）。"
+        )
+
+    max_same_bg_streak = 1
+    cur_streak = 1
+    for a, b in zip(bg_images, bg_images[1:]):
+        if a and a == b:
+            cur_streak += 1
+            max_same_bg_streak = max(max_same_bg_streak, cur_streak)
+        else:
+            cur_streak = 1
+    if total >= 6 and max_same_bg_streak >= 4:
+        warnings.append(
+            f"背景底板连续重复（连续 {max_same_bg_streak} 页复用同一 bg_image）：建议交替差异化 2K 亮/暗底板或主题剖视主视觉。"
+        )
+    if total >= 6 and len(box_fatigue_slides) >= max(3, int(total * 0.45)):
+        warnings.append(
+            f"卡片盒审美疲劳风险（第 {box_fatigue_slides} 页各自堆叠 >=5 个圆角卡片）：建议改用开放无框排版 + 1px 细线分割（render_editorial_kpi_ribbon / render_hairline_stack / render_open_roadmap）。"
         )
 
     # Optional Dachuang / SRTP rubric evaluation
@@ -330,6 +356,10 @@ def audit_deck_story(
             "content": content_score,
             "design": design_score,
             "coherence": coherence_score,
+        },
+        "visual_craft": {
+            "box_fatigue_slides": box_fatigue_slides,
+            "max_same_bg_streak": max_same_bg_streak,
         },
         "ghost_deck": ghost_deck,
         "metrics_total": total_metrics,

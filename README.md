@@ -61,9 +61,9 @@
 | **风格复用 & 多源导入** | 每次手写 `style_dna`，仅支持 `.pptx` 拆解 | 内置 10 套高审美 **Style Packs**（含苹果风、大创国金与 `keynote-science-cinema` 苹果剧场×科研双极风，`style_pack.py` 支持自定义沉淀）+ **`import_source.py`**（直读 Markdown / DOCX / HTML / PDF） |
 | **WPS / 跨平台动态与 2K 底板** | 静态底图 + 基础淡入 | 2K 影棚级无损底板四件套规范（像素安全区零遮挡 + 零灰黑蒙版）+ `<a:effectRef idx="0">` 清除 LibreOffice/WPS 陈旧卡片重阴影 + 11 引擎无噪点 `--dither none` WebGL 2 `diy_motion_studio.py` + 全套标准 ECMA-376 原生转场 |
 | **企业母版 DNA 提取** | 无 | 借鉴 `agent-slides` / `PPTAgent`：新增 **`template_dna.py`**，自动解析任意 `.pptx` 企业/高校母版的主题色、字体与占位区，一键沉淀为 Style Pack |
-| **叙事与 PPTEval 质检** | 仅像素核验 | 借鉴 Penn State Assertion-Evidence / McKinsey / PPTAgent：新增 **`story_gate.py`**（`general` / `dachuang` / **`srtp`** 三模式 + `backup` 备答页计时豁免），机械校验行动标题、字词密度与三维 PPTEval 评分 |
+| **叙事、去盒化与 PPTEval 质检** | 仅像素核验 | 借鉴 Penn State Assertion-Evidence / McKinsey / PPTAgent：新增 **`story_gate.py`**（`general` / `dachuang` / **`srtp`** 三模式 + `backup` 备答页计时豁免 + **v2.4.0 卡片盒审美疲劳 & 连续同底板机械检测**）与 **`plate_safezone.py`**（自动实测 2K 底板安全区、主体碰撞与噪点分） |
 | **双端原生可编辑图表** | 静态 SVG 截图 | 借鉴 Anthropic `pptx` skill & *Storytelling With Data*：新增 **`native_chart.py`**（`data-pptx-chart`），支持 **`highlight_index` / `bar_colors` 前注意单柱聚焦、自定义 `palette` 与暗场深灰网格线**，编译为 WPS/PowerPoint 可双击改数的原生 `<c:chart>` |
-| **SRTP / 发布会高阶组件** | 手写散乱 DIV | 新增 **`keynote_components.py`** + **`dachuang_components.py`**（非对称 Apple Bento 突破卡、原生可编辑矢量技术路线图、12 月甘特里程碑图与 Q&A 备答装甲页）+ **`pii_audit.py`** 零隐私自检 |
+| **SRTP / 发布会去盒化组件** | 手写散乱 DIV | 新增 **`keynote_components.py`**（v2.4.0 去盒化极细线指标带、开放竖排栈、顶轨矢量路线图、无框瑞士甘特图、WWDC 钛金 macOS 软件窗框与非对称 Bento）+ **`dachuang_components.py`** + **`pii_audit.py`** 零隐私自检 |
 | **演讲者模式（Presenter HUD）** | 仅翻页键 | 借鉴 `Slidev` / `frontend-slides`：网页版按 **`P`** 键呼出演讲者计时器与下一页预览；工作台支持一键切换 Style Pack 实时试妆 |
 | **本地预览工作台** | 仅媒体槽位填图 | 新增零依赖瑞士暗调 **`studio_workbench.py`**：胶片导览、Ref vs HTML 实时对照、改文案/演讲备注/动效、一键导出 PPTX & PDF |
 | **环境自检** | 手动排查依赖 | 新增 **`doctor.py`**：一键检查 Python、Playwright、Chromium、LibreOffice、`pypdfium2`、Node 与中文字体 |

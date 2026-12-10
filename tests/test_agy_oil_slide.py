@@ -30,6 +30,7 @@ import keynote_components  # noqa: E402
 import local_clean_plate  # noqa: E402
 import native_chart  # noqa: E402
 import pii_audit  # noqa: E402
+import plate_safezone  # noqa: E402
 import stage_artifact_image  # noqa: E402
 import story_gate  # noqa: E402
 import studio_workbench  # noqa: E402
@@ -702,6 +703,76 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
                 sxml = zf.read("ppt/slides/slide1.xml").decode("utf-8")
                 self.assertIn('effectRef idx="0"', sxml)
                 self.assertNotIn('effectRef idx="2"', sxml)
+
+    def test_v24_plate_safezone_deboxified_components_and_anti_fatigue_gate(self):
+        from PIL import Image, ImageDraw
+
+        # 1. plate_safezone.py detects left-quiet hero split, safe rect vs collision rect, and clean speckle
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "hero_split.png"
+            im = Image.new("RGB", (1920, 1080), (0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            draw.ellipse([1040, 140, 1840, 940], fill=(180, 200, 220))
+            im.save(p, format="PNG")
+
+            rep = plate_safezone.analyze_plate(
+                p,
+                polarity="dark",
+                check_rects=[(84, 140, 880, 760), (1100, 200, 600, 600)],
+            )
+            self.assertTrue(rep["ok"])
+            self.assertEqual(rep["recommended_layout"], "left-quiet-hero-split")
+            self.assertGreaterEqual(rep["quiet_bands_px"]["left_w"], 1000)
+            self.assertLess(rep["speckle_score"], 1.0)
+            self.assertTrue(rep["rect_checks"][0]["safe"])
+            self.assertFalse(rep["rect_checks"][1]["safe"])
+
+        # 2. De-boxified editorial primitives render clean open HTML
+        rib = keynote_components.render_editorial_kpi_ribbon(
+            items=[{"label": "MAE", "value": "2.38 pp", "sub": "Verified"}],
+            dark=True,
+        )
+        self.assertIn("2.38 pp", rib)
+        stk = keynote_components.render_hairline_stack(
+            items=[{"eyebrow": "A1", "value": "197 m/s", "title": "Jet", "desc": "High speed"}],
+            dark=True,
+        )
+        self.assertIn("197 m/s", stk)
+        win = keynote_components.render_macos_window_frame(
+            left=84, top=220, width=800, height=500, title="GUI 01", img_src="app.png"
+        )
+        self.assertIn("#FF5F56", win)
+        self.assertIn("app.png", win)
+        orm = keynote_components.render_open_roadmap(
+            stages=[
+                {"step": "STEP 01", "title": "Init", "method": "M1", "method_sub": "Sub", "items": ["A"], "output": "O1"},
+                {"step": "STEP 02", "title": "Opt", "method": "M2", "method_sub": "Sub", "items": ["B"], "output": "O2"},
+            ]
+        )
+        self.assertIn("01", orm)
+        self.assertIn("02", orm)
+        og = keynote_components.render_open_gantt(
+            rows=[{"phase": "S1", "title": "Phase", "desc": "Desc", "start": 1, "end": 4, "status": "done", "deliverable": "OK"}]
+        )
+        self.assertIn("M1–M4", og)
+
+        # 3. story_gate.py v2.4.0 flags box-fatigue and consecutive identical bg_image streaks
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "fatigue_deck"
+            (deck / "web" / "slides").mkdir(parents=True)
+            for i in range(1, 7):
+                cards = "".join('<div class="ak-bento-light">Card</div>' for _ in range(5))
+                (deck / "web" / "slides" / f"s{i:02d}.html").write_text(
+                    f'<!-- slide: {{"slide_number": {i}, "polarity": "light", "bg_image": "../assets/same.png"}} -->\n'
+                    f"<h1>第 {i} 页测试数据提升 18.5% 的结论标题</h1>{cards}",
+                    encoding="utf-8",
+                )
+            rep = story_gate.audit_deck_story(deck, strict=False)
+            self.assertEqual(rep["visual_craft"]["max_same_bg_streak"], 6)
+            self.assertEqual(len(rep["visual_craft"]["box_fatigue_slides"]), 6)
+            joined_w = "\n".join(rep["warnings"])
+            self.assertIn("背景底板连续重复", joined_w)
+            self.assertIn("卡片盒审美疲劳", joined_w)
 
 
 if __name__ == "__main__":
