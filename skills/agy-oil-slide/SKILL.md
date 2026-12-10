@@ -4,7 +4,7 @@ description: 面向 Antigravity 深度适配的高审美演示文稿与图文卡
 license: MIT
 compatibility: 面向 Google Antigravity 原生工具链（ask_question / browser / image-generator / subagents）深度优化；本地脚本需 Python 3.10+（Pillow、python-pptx、Playwright/Chromium，PPTX 双端视觉比对推荐安装 pypdfium2 + LibreOffice）；Windows 原生支持 soffice.com 同步导出与 Noto Sans SC / Microsoft YaHei Light 轻字重映射；可选 Node.js 22+ 用于 Oil Slide CLI。
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   upstream: "oil-oil/oil-slide@0.10.0"
 ---
 

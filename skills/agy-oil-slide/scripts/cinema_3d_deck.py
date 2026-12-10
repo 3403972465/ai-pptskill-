@@ -476,38 +476,77 @@ body.idle #hud-bar .hud-left, body.idle #hud-bar .hud-right { pointer-events: no
   position: absolute; width: 14px; height: 14px; background: #fff; border: 3px solid #2B5CFF;
 }
 
-/* Restrained Editorial Typography (v3.1.0: 500 weight headlines, quiet 38% inner header) */
+/* Restrained Editorial Typography (v3.2.0: two-tone eye-anchor headlines + light/dark polarity) */
 .c-top {
   position: absolute; left: 84px; right: 84px; top: 36px;
   display: flex; justify-content: space-between; align-items: center;
   font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; color: rgba(245,245,247,0.38);
 }
-.c-top .brand { color: rgba(245,245,247,0.42); font-weight: 500; }
+.c-top .brand { color: rgba(245,245,247,0.44); font-weight: 500; }
 .c-top.cover-top .brand { color: var(--c-solution); font-weight: 600; }
 .c-headline {
   position: absolute; left: 84px; right: 84px; top: 74px; margin: 0;
   font-size: 42px; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; color: #FFFFFF;
-  text-shadow: 0 4px 24px rgba(0,0,0,0.55);
+  text-shadow: 0 4px 24px rgba(0,0,0,0.45);
 }
+.c-headline .dim { color: #8B97AA; font-weight: 400; }
 .c-sub {
   position: absolute; left: 84px; right: 110px; top: 136px; margin: 0;
-  font-size: 19.5px; font-weight: 400; line-height: 1.48; color: #B8BEC8;
-  text-shadow: 0 2px 14px rgba(0,0,0,0.65);
+  font-size: 19px; font-weight: 400; line-height: 1.48; color: #9BA6B8;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.55);
 }
 .c-kpis {
-  position: absolute; display: flex; border-top: 1px solid rgba(255,255,255,0.16); padding-top: 18px;
+  position: absolute; display: flex; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 18px;
 }
 .c-kpi { flex: 1; padding: 0 22px 0 0; position: relative; }
-.c-kpi + .c-kpi { padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.14); }
-.c-kpi .bar { width: 28px; height: 3px; border-radius: 2px; margin-bottom: 10px; }
+.c-kpi + .c-kpi { padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.12); }
+.c-kpi .bar { width: 26px; height: 2.5px; border-radius: 2px; margin-bottom: 10px; }
 .c-kpi .lbl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.c-kpi .lbl { font-size: 14.5px; color: #A1A1A6; font-weight: 400; }
+.c-kpi .lbl { font-size: 14.5px; color: #9CA7B8; font-weight: 400; }
 .c-kpi .src-tag {
   font-family: var(--font-mono); font-size: 12.5px; padding: 1px 7px; border-radius: 3px;
-  border: 1px solid rgba(255,255,255,0.18); color: #CBD5E1; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.16); color: #B8C4D4; background: rgba(255,255,255,0.04);
 }
-.c-kpi .val { font-family: var(--font-mono); font-size: 40px; font-weight: 600; margin-top: 6px; line-height: 1.08; }
-.c-kpi .sub { font-size: 14px; color: #8E95A2; margin-top: 6px; line-height: 1.4; }
+.c-kpi .val { font-family: var(--font-mono); font-size: 38px; font-weight: 600; margin-top: 6px; line-height: 1.08; }
+.c-kpi .sub { font-size: 14px; color: #8591A4; margin-top: 6px; line-height: 1.42; }
+
+/* Cold Ceramic-White Architectural Breathing Polarity (v3.2.0 Light Slides!) */
+#slide-viewport.light-slide { color: #0F172A; }
+#slide-viewport.light-slide .c-top { color: rgba(15,23,42,0.48); }
+#slide-viewport.light-slide .c-top .brand { color: #1E40AF; font-weight: 600; }
+#slide-viewport.light-slide .c-headline { color: #0F172A; text-shadow: none; }
+#slide-viewport.light-slide .c-headline .dim { color: #64748B; font-weight: 400; }
+#slide-viewport.light-slide .c-sub { color: #475569; text-shadow: none; }
+#slide-viewport.light-slide .swiss-table th {
+  color: #334155; border-bottom: 1.5px solid #0F172A;
+}
+#slide-viewport.light-slide .swiss-table td {
+  color: #1E293B; border-bottom: 1px solid #CBD5E1;
+}
+#slide-viewport.light-slide .swiss-table tr.highlight-row td {
+  background: rgba(37, 99, 235, 0.08); color: #0F172A;
+  border-top: 1.5px solid #2563EB; border-bottom: 1.5px solid #2563EB;
+}
+#slide-viewport.light-slide .gap-callout {
+  background: rgba(30, 64, 175, 0.06) !important; color: #1E293B !important;
+  border-left-color: #2563EB !important;
+}
+
+/* Borderless Floating Transparent-PNG Figure Stage (ZERO triple-nested boxes!) */
+.floating-fig {
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; padding: 0; overflow: hidden;
+}
+.eng-frame {
+  background: #06090F; border: 1px solid rgba(148, 175, 210, 0.18);
+  border-radius: 10px; overflow: hidden;
+}
+.eng-bar {
+  height: 34px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; font-family: var(--font-mono); font-size: 12.5px; color: #7CC2E8;
+  background: rgba(255,255,255,0.02);
+}
 
 /* Draggable Split-Screen Curtain */
 .split-handle {
@@ -945,23 +984,38 @@ vec3 renderObsidianIsotherm(vec2 uv) {
 
 vec3 renderEclipse(vec2 uv) {
   float asp = uRes.x / uRes.y;
-  vec2 par = (uMouse - 0.5) * vec2(0.035, -0.018);
-  float R = 2.45;
-  vec2 center = vec2(0.5 + par.x, 0.31 + par.y - R);
+  vec2 par = (uMouse - 0.5) * vec2(0.032, -0.015);
+  float R = 2.42;
+  // Slightly lifted horizon so bottom-left thanks text sits cleanly in deep obsidian contrast
+  vec2 center = vec2(0.5 + par.x, 0.36 + par.y - R);
   vec2 p = (uv - center) * vec2(asp, 1.0);
   float d = length(p) - R;
 
-  float t = smoothstep(0.16, 0.84, uv.x + 0.04 * sin(uTime * 0.4));
-  vec3 tint = mix(vec3(0.16, 0.59, 1.0), vec3(0.95, 0.50, 0.22), t);
-  float core = exp(-pow(d / 0.005, 2.0));
-  float inner = exp(-max(0.0, -d) * 7.8) * smoothstep(0.02, -0.002, d) * 0.48;
-  float outer = exp(-max(0.0, d) * 24.0) * smoothstep(-0.002, 0.015, d) * 0.32;
+  float t = smoothstep(0.18, 0.82, uv.x + 0.035 * sin(uTime * 0.38));
+  vec3 tint = mix(vec3(0.28, 0.56, 0.86), vec3(0.86, 0.52, 0.30), t);
+  float core = exp(-pow(d / 0.0045, 2.0));
+  float inner = exp(-max(0.0, -d) * 8.2) * smoothstep(0.02, -0.002, d) * 0.42;
+  float outer = exp(-max(0.0, d) * 26.0) * smoothstep(-0.002, 0.015, d) * 0.28;
   float zenith = exp(-pow((uv.x - 0.50) / 0.22, 2.0));
 
   vec3 col = vec3(0.004, 0.006, 0.010);
-  col += tint * (inner + outer) * (0.94 + 0.06 * cos(uTime * 0.8));
-  col += mix(tint, vec3(1.0, 0.98, 0.96), 0.52 + 0.35 * zenith) * core * 1.35;
+  col += tint * (inner + outer) * (0.94 + 0.06 * cos(uTime * 0.7));
+  col += mix(tint, vec3(0.98, 0.98, 0.99), 0.48 + 0.32 * zenith) * core * 1.25;
   if (d > 0.22) col = vec3(0.004, 0.006, 0.010);
+  // Subtle lower-floor darkness floor so footer typography stays 100% crisp
+  float floorCalm = smoothstep(0.02, 0.16, uv.y);
+  return mix(vec3(0.004, 0.006, 0.010), col, 0.25 + 0.75 * floorCalm);
+}
+
+// Cold Ceramic-White Architectural Light Studio Stage (uMode == 5)
+vec3 renderCeramicLight(vec2 uv) {
+  vec3 base = vec3(0.961, 0.969, 0.980); // #F5F7FA cool ceramic paper
+  float lift = exp(-pow(length((uv - vec2(0.5, 0.78)) * vec2(1.1, 1.4)), 2.0) * 1.4);
+  vec3 col = base + vec3(0.022, 0.024, 0.020) * lift;
+  // Subtle architectural drafting hairlines
+  float gx = exp(-pow(abs(fract(uv.x * 12.0) - 0.5) / 0.008, 2.0));
+  float gy = exp(-pow(abs(fract(uv.y * 8.0) - 0.5) / 0.008, 2.0));
+  col -= vec3(0.018, 0.022, 0.030) * max(gx, gy) * 0.35;
   return col;
 }
 
@@ -991,6 +1045,7 @@ void main() {
   else if (uMode == 1) c = renderObsidianIsotherm(vUv);
   else if (uMode == 2) c = renderEclipse(vUv);
   else if (uMode == 3) c = renderSplitThermal(vUv);
+  else if (uMode == 5) c = renderCeramicLight(vUv);
   else c = vec3(0.005, 0.008, 0.013);
   fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
@@ -1037,6 +1092,14 @@ initWebGL();
 
 // Canvas2D fallback backdrop when WebGL2 is unavailable or ?lite=1 is active (zero black screens!)
 function drawCanvas2DBackdrop(glMode) {
+  if (glMode === 5) {
+    ctx.fillStyle = '#F5F7FA'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(15,23,42,0.035)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 12; i++) {
+      ctx.beginPath(); ctx.moveTo((W / 12) * i, 0); ctx.lineTo((W / 12) * i, H); ctx.stroke();
+    }
+    return;
+  }
   if (glMode === 3) {
     const sx = state.splitX * W;
     const gL = ctx.createLinearGradient(0, 0, 0, H);
@@ -1092,18 +1155,30 @@ for (let ri = 0; ri < RETORT_RINGS; ri++) {
 function triggerShatter() {
   state.shatterTime = 0;
   state.shatterShards = [];
-  const cols = 8, rows = 5;
+  const cols = 7, rows = 4;
+  // Irregular triangulated glass/paper fracture shards (cinema-grade, no boxy grid tiles!)
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const cx = (c + 0.5) / cols - 0.5;
-      const cy = (r + 0.5) / rows - 0.5;
-      state.shatterShards.push({
-        x: c / cols, y: r / rows, w: 1 / cols, h: 1 / rows,
-        vx: cx * (2.2 + Math.random() * 2.4),
-        vy: cy * (1.8 + Math.random() * 2.2) - 0.45,
-        rot: (Math.random() - 0.5) * 6.5,
-        delay: Math.hypot(cx, cy) * 0.18,
-      });
+      const x0 = c / cols, y0 = r / rows, x1 = (c + 1) / cols, y1 = (r + 1) / rows;
+      const mx = x0 + (0.35 + ((c * 17 + r * 31) % 30) / 100) * (1 / cols);
+      const my = y0 + (0.35 + ((c * 23 + r * 13) % 30) / 100) * (1 / rows);
+      const tris = [
+        [[x0, y0], [x1, y0], [mx, my]],
+        [[x1, y0], [x1, y1], [mx, my]],
+        [[x1, y1], [x0, y1], [mx, my]],
+        [[x0, y1], [x0, y0], [mx, my]],
+      ];
+      for (const pts of tris) {
+        const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3 - 0.5;
+        const cy = (pts[0][1] + pts[1][1] + pts[2][1]) / 3 - 0.5;
+        state.shatterShards.push({
+          pts, cx: cx + 0.5, cy: cy + 0.5,
+          vx: cx * (2.6 + Math.random() * 2.2),
+          vy: cy * (2.1 + Math.random() * 1.9) - 0.55,
+          rot: (Math.random() - 0.5) * 7.2,
+          delay: Math.hypot(cx, cy) * 0.16,
+        });
+      }
     }
   }
 }
@@ -1170,29 +1245,31 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
         ctx.arc(px, py, p.size * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (state.shatterTime >= 0 && state.shatterTime < 1.35) {
+      if (state.shatterTime >= 0 && state.shatterTime < 1.15) {
         state.shatterTime += dt;
         for (const sh of state.shatterShards) {
           const k = Math.max(0, state.shatterTime - sh.delay);
-          if (k <= 0) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(sh.x * W, sh.y * H, sh.w * W + 1, sh.h * H + 1);
-            continue;
-          }
-          const alpha = Math.max(0, 1 - k * 1.15);
+          const alpha = k <= 0 ? 1 : Math.max(0, 1 - k * 1.35);
           if (alpha <= 0.01) continue;
-          const px = (sh.x + sh.w * 0.5) * W + sh.vx * W * k * 0.55;
-          const py = (sh.y + sh.h * 0.5) * H + sh.vy * H * k * 0.55 + 0.5 * 980 * k * k;
-          const sc = Math.max(0.2, 1 - k * 0.55);
+          const ox = sh.cx * W, oy = sh.cy * H;
+          const px = ox + sh.vx * W * k * 0.62;
+          const py = oy + sh.vy * H * k * 0.62 + 0.5 * 1080 * k * k;
+          const sc = Math.max(0.15, 1 - k * 0.65);
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(sh.rot * k);
           ctx.scale(sc, sc);
-          ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
-          ctx.strokeStyle = `rgba(43, 92, 255, ${alpha * 0.85})`;
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(-sh.w * W * 0.5, -sh.h * H * 0.5, sh.w * W, sh.h * H);
-          ctx.strokeRect(-sh.w * W * 0.5, -sh.h * H * 0.5, sh.w * W, sh.h * H);
+          ctx.fillStyle = `rgba(244, 247, 251, ${alpha})`;
+          ctx.strokeStyle = `rgba(76, 142, 218, ${alpha * 0.72})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          sh.pts.forEach((pt, idx) => {
+            const vx = pt[0] * W - ox, vy = pt[1] * H - oy;
+            if (idx === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
           ctx.restore();
         }
       }
@@ -1231,9 +1308,9 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
     // Source legend cleanly placed top-right of chart area
     const legY = topY - 16;
     const legs = [
-      { txt: '文献湿法指标（不同口径）', fill: '#475569', hatch: false },
-      { txt: '火法中试实测（粗锌毛重）', fill: '#30D158', hatch: false },
-      { txt: 'V3.2 三维模型预测（待验证）', fill: '#2997FF', hatch: true },
+      { txt: '文献湿法指标（不同口径）', fill: '#526072', hatch: false },
+      { txt: '火法中试实测（粗锌毛重）', fill: '#4AB885', hatch: false },
+      { txt: 'V3.2 三维模型预测（待验证）', fill: '#4C8EDA', hatch: true },
     ];
     let lx = rightX;
     ctx.font = '500 13.5px var(--font-display)';
@@ -1292,9 +1369,9 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
       } else {
         const g = ctx.createLinearGradient(bx, by, bx, baseY);
         if (isLit) {
-          g.addColorStop(0, '#64748B'); g.addColorStop(1, '#334155');
+          g.addColorStop(0, '#5E6D80'); g.addColorStop(1, '#2D3748');
         } else {
-          g.addColorStop(0, '#30D158'); g.addColorStop(1, '#156A30');
+          g.addColorStop(0, '#4AB885'); g.addColorStop(1, '#1E5B42');
         }
         ctx.fillStyle = g;
         ctx.fillRect(bx, by, barW, bh);
@@ -1304,7 +1381,7 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
       // Value + Source badge above bar (large legible projection font!)
       ctx.textAlign = 'center';
       if (!isSim || state.towerBlend > 0.25) {
-        ctx.fillStyle = isSim ? '#64D2FF' : (isLit ? '#CBD5E1' : '#86EFAC');
+        ctx.fillStyle = isSim ? '#7CC2E8' : (isLit ? '#CBD5E1' : '#8AD4B0');
         ctx.font = `600 ${isSim ? 26 : 22}px var(--font-mono)`;
         ctx.fillText(`${b.value.toFixed(1)}%`, bx + barW * 0.5, by - 14);
         if (isSim) {
@@ -1334,36 +1411,57 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
     const z1End = rx + rw * (750 / 1690);
     const z2End = rx + rw * (1030 / 1690);
 
-    // Outer 40 mm thick-wall stainless steel retort shell
+    // Outer 40 mm thick-wall machined stainless steel retort shell with CAD section hatching
     const shellGrad = ctx.createLinearGradient(rx, ry, rx, ry + rh);
-    shellGrad.addColorStop(0, '#4E5A6C'); shellGrad.addColorStop(0.11, '#1C222D');
-    shellGrad.addColorStop(0.89, '#191E28'); shellGrad.addColorStop(1, '#445062');
+    shellGrad.addColorStop(0, '#4A5668'); shellGrad.addColorStop(0.11, '#1B212C');
+    shellGrad.addColorStop(0.89, '#171C26'); shellGrad.addColorStop(1, '#3F4B5C');
     ctx.fillStyle = shellGrad;
-    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 18); ctx.fill();
-    ctx.strokeStyle = 'rgba(180,206,240,0.34)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 12); ctx.fill();
+    // Subtle 45-deg industrial section hatching inside 40 mm cast-steel wall thickness
+    const wall = Math.max(16, rh * 0.095);
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 12); ctx.clip();
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.10)'; ctx.lineWidth = 1;
+    for (let hx = -rh; hx < rw + rh; hx += 16) {
+      ctx.beginPath(); ctx.moveTo(rx + hx, ry); ctx.lineTo(rx + hx + rh, ry + rh); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(180,206,240,0.34)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 12); ctx.stroke();
 
-    const wall = Math.max(15, rh * 0.095);
     const ix = rx + wall, iy = ry + wall, iw = rw - wall * 2, ih = rh - wall * 2;
     const cavGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy);
-    // Dim left heating zone so viewer's eye locks immediately onto the baffle + condenser transformation
-    cavGrad.addColorStop(0, '#1B0B08'); cavGrad.addColorStop(0.42, '#140B09');
-    cavGrad.addColorStop(0.55, '#09111E'); cavGrad.addColorStop(1, '#051426');
+    cavGrad.addColorStop(0, '#190B08'); cavGrad.addColorStop(0.42, '#130B09');
+    cavGrad.addColorStop(0.55, '#08101C'); cavGrad.addColorStop(1, '#051222');
     ctx.fillStyle = cavGrad;
     ctx.fillRect(ix, iy, iw, ih);
 
-    // Subtle glowing ZnO+C pellet bed (quiet ember, not distracting)
-    const bedW = (z1End - ix) - 16;
-    const bedGlow = ctx.createRadialGradient(ix + bedW * 0.5, iy + ih * 0.88, 8, ix + bedW * 0.5, iy + ih * 0.65, bedW * 0.68);
-    bedGlow.addColorStop(0, 'rgba(230, 108, 34, 0.45)');
-    bedGlow.addColorStop(0.55, 'rgba(180, 52, 20, 0.14)');
+    // Organic natural-repose sintered ZnO+C briquette heap (ZERO periodic grid dots!)
+    const bedW = (z1End - ix) - 18;
+    const bedGlow = ctx.createRadialGradient(ix + bedW * 0.48, iy + ih * 0.92, 10, ix + bedW * 0.48, iy + ih * 0.65, bedW * 0.72);
+    bedGlow.addColorStop(0, 'rgba(222, 118, 48, 0.44)');
+    bedGlow.addColorStop(0.58, 'rgba(165, 52, 24, 0.14)');
     bedGlow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = bedGlow;
-    ctx.fillRect(ix, iy, bedW + 16, ih);
-    for (let p = 0; p < 44; p++) {
-      const px = ix + 14 + ((p * 33.1) % Math.max(20, bedW - 22));
-      const py = iy + ih - 10 - ((p * 16.7) % (ih * 0.22));
-      ctx.fillStyle = 'rgba(210, 96, 40, 0.72)';
-      ctx.beginPath(); ctx.arc(px, py, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(ix, iy, bedW + 18, ih);
+
+    // Sintered bed silhouette + quasi-random briquette pebbles (no repeating columns!)
+    ctx.fillStyle = 'rgba(72, 28, 16, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(ix + 6, iy + ih);
+    ctx.quadraticCurveTo(ix + bedW * 0.25, iy + ih * 0.70, ix + bedW * 0.52, iy + ih * 0.72);
+    ctx.quadraticCurveTo(ix + bedW * 0.85, iy + ih * 0.74, ix + bedW, iy + ih);
+    ctx.closePath();
+    ctx.fill();
+    for (let p = 0; p < 62; p++) {
+      const pu = (p * 0.7548776662 + 0.09) % 1;
+      const pv = (p * 0.5698402909 + 0.17) % 1;
+      const px = ix + 14 + pu * Math.max(20, bedW - 28);
+      const arch = Math.sin(pu * Math.PI) * 0.24 + 0.04;
+      const py = iy + ih - 7 - pv * ih * arch;
+      const radP = 3.2 + (p % 4) * 0.9;
+      ctx.fillStyle = `rgba(${175 + (p % 5) * 14}, ${78 + (p % 4) * 12}, 36, ${0.52 + 0.25 * pv})`;
+      ctx.beginPath(); ctx.ellipse(px, py, radP * 1.25, radP * 0.85, (p * 0.7) % Math.PI, 0, Math.PI * 2); ctx.fill();
     }
 
     // Zone 2: Baffles + FLUSH-MOUNTED 85 mm white ceramic insulation collar (strictly inside 40 mm steel wall!)
@@ -1508,105 +1606,140 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
       ctx.lineWidth = p.size * 1.05;
       ctx.beginPath(); ctx.moveTo(px - 48, py); ctx.lineTo(px, py); ctx.stroke();
     }
-    for (let d = 0; d < Math.round(22 * pScale); d++) {
+    // Tapered molten zinc drips detaching from the hot upper condenser sleeve (not floating raindrops)
+    for (let d = 0; d < Math.round(18 * pScale); d++) {
       const p = PARTICLES[d + 120];
-      const dy = ((p.u + t * 0.32 * p.speed) % 1.0) * H * 0.40 + H * 0.46;
-      const dx = (0.06 + p.seed * 0.86) * W;
-      ctx.fillStyle = 'rgba(255, 134, 60, 0.74)';
-      ctx.beginPath(); ctx.ellipse(dx, dy, 3.0, 7.2, 0, 0, Math.PI * 2); ctx.fill();
+      const frac = (p.u + t * 0.28 * p.speed) % 1.0;
+      const dy = H * 0.20 + frac * frac * H * 0.66;
+      const dx = (0.05 + p.seed * 0.86) * W;
+      const dg = ctx.createLinearGradient(dx, dy - 18, dx, dy + 6);
+      dg.addColorStop(0, 'rgba(222, 110, 54, 0)');
+      dg.addColorStop(1, `rgba(235, 132, 68, ${0.72 * (1 - frac * 0.4)})`);
+      ctx.strokeStyle = dg; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(dx, dy - 18); ctx.lineTo(dx, dy); ctx.stroke();
+      ctx.fillStyle = `rgba(246, 152, 82, ${0.78 * (1 - frac * 0.35)})`;
+      ctx.beginPath(); ctx.arc(dx, dy, 2.8, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    // RIGHT WORLD: Calm sapphire laminar streamlines + metallic silver-slate faceted hexagonal zinc plates
+    // RIGHT WORLD: Calm steel-blue laminar streamlines + wall-anchored hexagonal zinc crystal clusters!
     ctx.save();
     ctx.beginPath(); ctx.rect(sx, 0, W - sx, H); ctx.clip();
-    const rCnt = Math.round(75 * pScale);
+    // Subtle brushed steel top & bottom condenser sleeve rims so crystals physically anchor to the cold walls
+    const rimT = ctx.createLinearGradient(0, H * 0.16, 0, H * 0.24);
+    rimT.addColorStop(0, 'rgba(148,175,205,0.16)'); rimT.addColorStop(1, 'rgba(148,175,205,0)');
+    ctx.fillStyle = rimT; ctx.fillRect(sx, H * 0.16, W - sx, H * 0.08);
+    const rimB = ctx.createLinearGradient(0, H * 0.84, 0, H * 0.94);
+    rimB.addColorStop(0, 'rgba(148,175,205,0)'); rimB.addColorStop(1, 'rgba(148,175,205,0.18)');
+    ctx.fillStyle = rimB; ctx.fillRect(sx, H * 0.84, W - sx, H * 0.10);
+
+    const rCnt = Math.round(72 * pScale);
     for (let i = 0; i < rCnt; i++) {
       const p = PARTICLES[i];
-      const prog = (p.u + t * (0.11 + p.speed * 0.07)) % 1.0;
+      const prog = (p.u + t * (0.10 + p.speed * 0.06)) % 1.0;
       const px = prog * W;
-      const py = H * (0.22 + 0.62 * p.seed) + Math.sin(prog * 4.5 - t * 1.5 + i * 0.4) * 10;
+      const py = H * (0.24 + 0.56 * p.seed) + Math.sin(prog * 4.5 - t * 1.4 + i * 0.4) * 9;
       const grad = ctx.createLinearGradient(px - 36, py, px, py);
-      grad.addColorStop(0, 'rgba(74,188,255,0)');
-      grad.addColorStop(1, 'rgba(92,196,255,0.58)');
+      grad.addColorStop(0, 'rgba(92,164,230,0)');
+      grad.addColorStop(1, 'rgba(124,194,232,0.52)');
       ctx.strokeStyle = grad;
-      ctx.lineWidth = p.size * 0.9;
+      ctx.lineWidth = p.size * 0.88;
       ctx.beginPath(); ctx.moveTo(px - 36, py); ctx.lineTo(px, py); ctx.stroke();
     }
-    for (let c = 0; c < Math.round(28 * pScale); c++) {
+    // Wall-anchored metallic hexagonal zinc rosettes strictly hugging upper & lower sleeve bands
+    for (let c = 0; c < Math.round(30 * pScale); c++) {
       const p = PARTICLES[c + 150];
-      const cx = (0.06 + p.seed * 0.88) * W;
-      const cy = H * (0.23 + (c % 2 === 0 ? 0.05 : 0.61) + (p.u - 0.5) * 0.08);
+      const cx = (0.04 + p.seed * 0.92) * W;
+      const onTop = c % 2 === 0;
+      const cy = onTop ? H * (0.19 + p.u * 0.045) : H * (0.875 + p.u * 0.045);
       const r = 8 + p.size * 3.8;
-      const alpha = 0.28 + 0.22 * Math.sin(t * 1.4 + c);
-      drawMetallicHexPlate(cx, cy, r, t * 0.08 + c, alpha);
+      const alpha = 0.28 + 0.18 * Math.sin(t * 1.2 + c);
+      drawMetallicHexPlate(cx, cy, r, c * 0.52, alpha);
     }
     ctx.restore();
   }
 
-  // 5. Authentic 3D Horizontal Retort Cylinder + Baffles + Tetrahedral Surface Wireframe (E9!)
+  // 5. True Depth-Sorted Z-Fogged 3D Horizontal Retort Cylinder + Baffles + Translucent Shell (v3.2.0!)
   else if (st === 'geometry-wireframe' || (st === 'mesh-constellation' && !beat.show_figure)) {
     const cx = W * 0.50;
-    const cy = H * 0.44;
-    const sc = Math.min(W, H) * 0.255;
-    const ry = 0.36 + Math.sin(t * 0.28) * 0.16 + (state.mouseX - 0.5) * 0.45;
-    const rx = 0.24 + (state.mouseY - 0.5) * 0.28;
+    const cy = H * 0.435;
+    const sc = Math.min(W, H) * 0.295;
+    const ry = 0.34 + Math.sin(t * 0.26) * 0.14 + (state.mouseX - 0.5) * 0.42;
+    const rx = 0.22 + (state.mouseY - 0.5) * 0.25;
     const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
 
     const proj3 = (x, y, z) => {
       const x1 = x * cosY - z * sinY;
       const z1 = x * sinY + z * cosY;
       const y2 = y * cosX - z1 * sinX;
-      const z2 = y * sinX + z1 * cosX + 4.4;
-      const f = sc * 2.55 / Math.max(0.6, z2);
+      const z2 = y * sinX + z1 * cosX + 4.35;
+      const f = sc * 2.65 / Math.max(0.6, z2);
       return { sx: cx + x1 * f, sy: cy + y2 * f, z: z2 };
     };
 
     const projPts = RETORT_PTS.map(pt => ({ ...pt, ...proj3(pt.x, pt.y, pt.z) }));
-    const hf = state.hoverField; // 0..5 if hovering a field card
-    const zoneCol = (z) => {
-      if (hf === 0 || hf === 1 || hf === 2) return z === 0 ? 'rgba(255,138,61,0.72)' : 'rgba(100,150,210,0.16)';
-      if (hf === 3) return z === 1 ? 'rgba(41,151,255,0.85)' : 'rgba(100,150,210,0.16)';
-      if (hf === 4) return z === 2 ? 'rgba(100,210,255,0.85)' : 'rgba(100,150,210,0.16)';
-      if (hf === 5) return 'rgba(48,209,88,0.68)';
-      return z === 0 ? 'rgba(255,138,61,0.34)' : (z === 1 ? 'rgba(148,196,255,0.52)' : 'rgba(41,151,255,0.38)');
-    };
-
-    // Draw cylindrical rings + axial ribs + tetrahedral diagonal triangles
-    ctx.lineWidth = 1.05;
+    const hf = state.hoverField;
+    // Collect all cylindrical mesh segments and depth-sort back-to-front with atmospheric Z-fog!
+    const segs = [];
     for (let ri = 0; ri < RETORT_RINGS; ri++) {
       for (let si = 0; si < RETORT_SEGS; si++) {
         const a = projPts[ri * RETORT_SEGS + si];
         const b = projPts[ri * RETORT_SEGS + ((si + 1) % RETORT_SEGS)];
-        ctx.strokeStyle = zoneCol(a.zone);
-        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        segs.push({ a, b, z: (a.z + b.z) * 0.5, zone: a.zone, diag: false });
         if (ri + 1 < RETORT_RINGS) {
           const c = projPts[(ri + 1) * RETORT_SEGS + si];
           const d = projPts[(ri + 1) * RETORT_SEGS + ((si + 1) % RETORT_SEGS)];
-          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(c.sx, c.sy); ctx.stroke();
-          // Tetrahedral mesh diagonal
-          ctx.strokeStyle = 'rgba(100, 170, 240, 0.14)';
-          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+          segs.push({ a, b: c, z: (a.z + c.z) * 0.5, zone: a.zone, diag: false });
+          segs.push({ a, b: d, z: (a.z + d.z) * 0.5, zone: a.zone, diag: true });
         }
       }
     }
-    // Highlight internal twin staggered baffle discs at x = -0.05 and +0.20 + condenser sleeve rim
-    for (const bx of [-0.06, 0.18]) {
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.78)';
-      ctx.lineWidth = 1.8;
+    segs.sort((u, v) => v.z - u.z); // Painter's algorithm back -> front
+
+    // Subtle backlit thermal/condenser aura behind cylinder
+    const pHeat = proj3(-1.1, 0, 0), pCond = proj3(1.1, 0, 0);
+    const gH = ctx.createRadialGradient(pHeat.sx, pHeat.sy, 8, pHeat.sx, pHeat.sy, sc * 0.95);
+    gH.addColorStop(0, 'rgba(222,138,82,0.16)'); gH.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gH; ctx.fillRect(0, H * 0.18, W, H * 0.55);
+    const gC = ctx.createRadialGradient(pCond.sx, pCond.sy, 8, pCond.sx, pCond.sy, sc * 0.95);
+    gC.addColorStop(0, 'rgba(76,142,218,0.16)'); gC.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gC; ctx.fillRect(0, H * 0.18, W, H * 0.55);
+
+    for (const s of segs) {
+      // Atmospheric depth fog: back ribs (z ~ 5.3) dim to 0.10, front ribs (z ~ 3.4) shine 0.80!
+      const depthF = Math.max(0.10, Math.min(0.88, (5.25 - s.z) / 1.85));
+      const baseA = s.diag ? depthF * 0.20 : depthF * 0.72;
+      let rgb = s.zone === 0 ? '222,138,82' : (s.zone === 1 ? '203,213,225' : '92,164,230');
+      let boost = 1.0;
+      if (hf >= 0) {
+        const match = (hf <= 2 && s.zone === 0) || (hf === 3 && s.zone === 1) || (hf === 4 && s.zone === 2) || (hf === 5);
+        boost = match ? 1.35 : 0.25;
+        if (hf === 5) rgb = '74,184,133';
+      }
+      ctx.strokeStyle = `rgba(${rgb}, ${Math.min(0.95, baseA * boost).toFixed(3)})`;
+      ctx.lineWidth = s.diag ? 0.7 : (0.75 + depthF * 0.85);
+      ctx.beginPath(); ctx.moveTo(s.a.sx, s.a.sy); ctx.lineTo(s.b.sx, s.b.sy); ctx.stroke();
+    }
+
+    // Internal twin metallic baffle rings + shaded disc translucency
+    for (const bx of [-0.08, 0.16]) {
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.08)';
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.82)';
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      for (let k = 0; k <= 24; k++) {
-        const a = (k / 24) * Math.PI * 2;
+      for (let k = 0; k <= 28; k++) {
+        const a = (k / 28) * Math.PI * 2;
         const p = proj3(bx, 0.56 * Math.sin(a), 0.56 * Math.cos(a));
         if (k === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
       }
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    // Zone callout tags cleanly anchored (left & right above, middle baffle below -> ZERO overlap!)
+
+    // Clean zone callouts with tiny hairline anchor ticks
     const lbls = [
-      { x: -1.35, y: -0.84, txt: '还原段 750 mm (导热 / 辐射 / JMAK)', col: '#FF8A3D' },
-      { x: 0.06,  y:  0.90, txt: '分级双挡板 + 85 mm 嵌入式隔热环', col: '#E2E8F0' },
-      { x: 1.32,  y: -0.84, txt: '水冷冷凝段 660 mm (滑移流 / 相变)', col: '#64D2FF' },
+      { x: -1.32, y: -0.86, txt: '还原段 750 mm · 导热 / 辐射 / JMAK', col: '#DE8A52' },
+      { x: 0.04,  y:  0.90, txt: '分级双挡板 + 85 mm 嵌入式隔热环', col: '#CBD5E1' },
+      { x: 1.32,  y: -0.86, txt: '水冷冷凝段 660 mm · 滑移流 / 相变', col: '#7CC2E8' },
     ];
     ctx.font = '500 14px var(--font-display)'; ctx.textAlign = 'center';
     for (const lb of lbls) {
@@ -1655,83 +1788,125 @@ function drawSceneCanvas(scene, beat, dt, glMode) {
     ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Direct readable zone labels inside the disc (subtle dark scrim behind upper bright peak for AAA legibility)
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(8, 12, 20, 0.62)';
-    ctx.beginPath(); ctx.roundRect(cx - 94, cy - rad * 0.58, 188, 66, 8); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '600 15px var(--font-display)';
-    ctx.fillText('上半圆射流冲刷区', cx, cy - rad * 0.44);
-    ctx.font = '600 14.5px var(--font-mono)'; ctx.fillStyle = '#FDE68A';
-    ctx.fillText('33.4 mmol/(m²·s)', cx, cy - rad * 0.30);
-
-    ctx.fillStyle = '#CBD5E1'; ctx.font = '500 15px var(--font-display)';
-    ctx.fillText('下半圆背风影区', cx, cy + rad * 0.44);
-    ctx.font = '500 14.5px var(--font-mono)'; ctx.fillStyle = '#93C5FD';
-    ctx.fillText('11.4 mmol/(m²·s)', cx, cy + rad * 0.60);
+    // Pure unobstructed optical flux gradient (NO band-aid rectangle inside disc!)
     ctx.restore();
 
     // Disc steel rim
-    ctx.strokeStyle = 'rgba(226, 238, 252, 0.58)'; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'rgba(216, 228, 244, 0.58)'; ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#94A3B8'; ctx.font = '500 12.5px var(--font-mono)'; ctx.textAlign = 'center';
-    ctx.fillText('Ø240 mm 实体探针前盘 · 外圈 15 mm 环隙', cx, cy - rad * 1.18);
+
+    // Crisp external architectural leader lines pointing cleanly outside the disc!
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.68)'; ctx.lineWidth = 1.3;
+    // Upper peak leader -> upper-right external callout
+    const u0x = cx + rad * 0.20, u0y = cy + rad * bias;
+    const u1x = cx + rad * 1.18, u1y = cy - rad * 0.62;
+    ctx.beginPath(); ctx.moveTo(u0x, u0y); ctx.lineTo(u1x, u1y); ctx.lineTo(u1x + 150, u1y); ctx.stroke();
+    ctx.fillStyle = '#DE8A52'; ctx.beginPath(); ctx.arc(u0x, u0y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#F8FAFC'; ctx.font = '500 15px var(--font-display)';
+    ctx.fillText('上半圆射流冲刷区', u1x + 8, u1y - 8);
+    ctx.fillStyle = '#DE8A52'; ctx.font = '600 15px var(--font-mono)';
+    ctx.fillText('33.4 mmol/(m²·s)', u1x + 8, u1y + 18);
+
+    // Lower shadow leader -> lower-right external callout
+    const l0x = cx + rad * 0.18, l0y = cy + rad * 0.46;
+    const l1x = cx + rad * 1.18, l1y = cy + rad * 0.56;
+    ctx.beginPath(); ctx.moveTo(l0x, l0y); ctx.lineTo(l1x, l1y); ctx.lineTo(l1x + 150, l1y); ctx.stroke();
+    ctx.fillStyle = '#7CC2E8'; ctx.beginPath(); ctx.arc(l0x, l0y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '500 15px var(--font-display)';
+    ctx.fillText('下半圆背风影区', l1x + 8, l1y - 8);
+    ctx.fillStyle = '#7CC2E8'; ctx.font = '600 15px var(--font-mono)';
+    ctx.fillText('11.4 mmol/(m²·s)', l1x + 8, l1y + 18);
+
+    ctx.fillStyle = '#8F9CAE'; ctx.font = '500 13px var(--font-mono)'; ctx.textAlign = 'center';
+    ctx.fillText('Ø240 mm 实体探针前盘 · 外圈 15 mm 环隙', cx, cy - rad * 1.19);
   }
 
-  // 7. True Proportional Engineering Retort Cross-Sections (2.5 kg -> 10 kg Ø270 -> 50 kg Ø500, replaces spring ellipses!)
+  // 7. CAD Blueprint Proportional Engineering Retort Cutaways (replaces stick-figure boxes!)
   else if (st === 'scaleup-cascade') {
-    const cy = H * 0.625;
+    const cy = H * 0.64;
     const units = [
-      { x: W * 0.175, w: 170, h: 66, col: '#94A3B8', title: '2.5 kg 小料基准', dim: 'Ø270 × 30 mm 料层', note: 'Pe ≈ 3–15 · 扩散可控', plates: 1 },
-      { x: W * 0.465, w: 240, h: 86, col: '#2997FF', title: '10 kg 中试闭环（前期基础）', dim: 'Ø270×40 mm × 1690 mm', note: 'MAE 2.38 pp · 6 炉实测对账', plates: 2 },
-      { x: W * 0.790, w: 300, h: 146, col: '#30D158', title: '50 kg 工业单元（立项主攻）', dim: 'Ø500 mm 多级内冷交错盘', note: 'Pe > 200 · 潜热反转 · 310S 蠕变', plates: 4 },
+      { x: W * 0.175, w: 184, h: 72, wall: 7, col: '#8F9CAE', title: '2.5 kg 小料基准', dim: 'Ø270 × 30 mm 料层', note: 'Pe ≈ 3–15 · 扩散主导', plates: 1 },
+      { x: W * 0.470, w: 256, h: 92, wall: 9, col: '#4C8EDA', title: '10 kg 中试闭环（前期基础）', dim: 'Ø270×40 mm × 1690 mm', note: 'MAE 2.38 pp · 六炉实测对账', plates: 2 },
+      { x: W * 0.795, w: 320, h: 156, wall: 12, col: '#4AB885', title: '50 kg 工业单元（立项主攻）', dim: 'Ø500 mm 多级内冷交错盘', note: 'Pe > 200 · 潜热反转 · 310S 蠕变', plates: 4 },
     ];
 
-    // Flow arrows between scales
-    ctx.strokeStyle = 'rgba(148, 179, 224, 0.42)'; ctx.lineWidth = 1.8;
+    // Subtle hairline vertical guides connecting top Scientific Questions 1-3 down to each scale
+    ctx.strokeStyle = 'rgba(148, 175, 210, 0.12)'; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
+    units.forEach(u => {
+      ctx.beginPath(); ctx.moveTo(u.x, H * 0.39); ctx.lineTo(u.x, cy - u.h * 0.5 - 38); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // CAD transition arrows between scales
+    ctx.strokeStyle = 'rgba(148, 175, 210, 0.40)'; ctx.lineWidth = 1.5;
     for (let i = 0; i < 2; i++) {
-      const x1 = units[i].x + units[i].w * 0.5 + 18;
-      const x2 = units[i + 1].x - units[i + 1].w * 0.5 - 18;
+      const x1 = units[i].x + units[i].w * 0.5 + 16;
+      const x2 = units[i + 1].x - units[i + 1].w * 0.5 - 16;
       ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x2 - 9, cy - 6); ctx.lineTo(x2, cy); ctx.lineTo(x2 - 9, cy + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2 - 8, cy - 5); ctx.lineTo(x2, cy); ctx.lineTo(x2 - 8, cy + 5); ctx.stroke();
     }
 
     units.forEach((u, idx) => {
       const ux = u.x - u.w * 0.5, uy = cy - u.h * 0.5;
-      // Outer shell cutaway
-      ctx.fillStyle = 'rgba(15, 22, 34, 0.90)';
-      ctx.strokeStyle = u.col;
-      ctx.lineWidth = idx === 2 ? 2.4 : 1.6;
-      ctx.beginPath(); ctx.roundRect(ux, uy, u.w, u.h, 10); ctx.fill(); ctx.stroke();
+      // Outer CAD steel wall with 45-degree engineering section hatching
+      ctx.fillStyle = '#141B27';
+      ctx.beginPath(); ctx.roundRect(ux, uy, u.w, u.h, 8); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(ux, uy, u.w, u.h, 8); ctx.clip();
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.14)'; ctx.lineWidth = 1;
+      for (let hx = -u.h; hx < u.w + u.h; hx += 12) {
+        ctx.beginPath(); ctx.moveTo(ux + hx, uy); ctx.lineTo(ux + hx + u.h, uy + u.h); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = u.col; ctx.lineWidth = idx === 2 ? 2.0 : 1.5;
+      ctx.beginPath(); ctx.roundRect(ux, uy, u.w, u.h, 8); ctx.stroke();
 
-      // Inner pellet bed (left 42%)
-      ctx.fillStyle = 'rgba(255, 138, 61, 0.22)';
-      ctx.fillRect(ux + 8, uy + u.h * 0.58, u.w * 0.40, u.h * 0.34);
+      // Inner hollow bore
+      const ix = ux + u.wall, iy = uy + u.wall, iw = u.w - u.wall * 2, ih = u.h - u.wall * 2;
+      const cg = ctx.createLinearGradient(ix, iy, ix + iw, iy);
+      cg.addColorStop(0, '#1B0E0B'); cg.addColorStop(0.45, '#0C121D'); cg.addColorStop(1, '#071322');
+      ctx.fillStyle = cg; ctx.fillRect(ix, iy, iw, ih);
 
-      // Internal baffles / staggered inner-cooled plates (right 50%)
+      // Sintered pellet bed mound inside left 40%
+      const bg = ctx.createLinearGradient(ix, iy + ih * 0.55, ix, iy + ih);
+      bg.addColorStop(0, 'rgba(222,138,82,0.42)'); bg.addColorStop(1, 'rgba(130,52,26,0.68)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(ix + 2, iy + ih);
+      ctx.quadraticCurveTo(ix + iw * 0.21, iy + ih * 0.50, ix + iw * 0.42, iy + ih);
+      ctx.closePath(); ctx.fill();
+
+      // Internal baffles / Ø500 inner-cooled staggered plates with water channel manifolds
       for (let p = 0; p < u.plates; p++) {
-        const px = ux + u.w * (0.48 + p * (0.42 / Math.max(1, u.plates)));
-        const topStart = (p % 2 === 0) ? uy + 8 : uy + u.h * 0.28;
-        const ph = u.h * 0.64;
-        ctx.fillStyle = idx === 2 ? '#30D158' : '#CBD5E1';
-        ctx.fillRect(px, topStart, 5, ph);
+        const px = ix + iw * (0.48 + p * (0.42 / Math.max(1, u.plates)));
+        const topStart = (p % 2 === 0) ? iy : iy + ih * 0.28;
+        const ph = ih * 0.70;
+        ctx.fillStyle = idx === 2 ? '#4AB885' : '#CBD5E1';
+        ctx.fillRect(px, topStart, 6, ph);
         if (idx === 2) {
-          // Inner water-cooling channels inside staggered plates
-          ctx.fillStyle = '#64D2FF';
-          ctx.fillRect(px + 1.5, topStart + 4, 2, ph - 8);
+          ctx.fillStyle = '#7CC2E8';
+          ctx.fillRect(px + 2, topStart + 3, 2, ph - 6);
+          // External cooling port nozzle on shell rim
+          const portY = (p % 2 === 0) ? uy - 5 : uy + u.h - 2;
+          ctx.fillStyle = '#7CC2E8';
+          ctx.fillRect(px + 1, portY, 4, 7);
         }
       }
 
-      // Dimension callout line above cylinder
-      ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(ux, uy - 14); ctx.lineTo(ux + u.w, uy - 14); ctx.stroke();
+      // CAD witness & dimension lines above cylinder
+      ctx.strokeStyle = 'rgba(203,213,225,0.28)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ux, uy - 6); ctx.lineTo(ux, uy - 22);
+      ctx.moveTo(ux + u.w, uy - 6); ctx.lineTo(ux + u.w, uy - 22);
+      ctx.moveTo(ux, uy - 15); ctx.lineTo(ux + u.w, uy - 15);
+      ctx.stroke();
       ctx.fillStyle = u.col; ctx.font = '600 13.5px var(--font-mono)'; ctx.textAlign = 'center';
-      ctx.fillText(u.dim, u.x, uy - 22);
+      ctx.fillText(u.dim, u.x, uy - 24);
 
-      // Labels below cylinder
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '500 18px var(--font-display)';
-      ctx.fillText(u.title, u.x, uy + u.h + 30);
-      ctx.fillStyle = '#94A3B8'; ctx.font = '400 14px var(--font-display)';
-      ctx.fillText(u.note, u.x, uy + u.h + 52);
+      ctx.fillStyle = '#F1F5F9'; ctx.font = '500 18px var(--font-display)';
+      ctx.fillText(u.title, u.x, uy + u.h + 32);
+      ctx.fillStyle = '#8F9CAE'; ctx.font = '400 14px var(--font-display)';
+      ctx.fillText(u.note, u.x, uy + u.h + 54);
     });
   }
 
@@ -1804,17 +1979,27 @@ function renderSceneOverlay() {
   const sc = DECK.scenes[state.sceneIdx];
   const beat = sc.beats[state.beatIdx] || sc.beats[0];
   const st = sc.scene_type;
+  const isLight = sc.polarity === 'light';
   const pageNum = `${String(state.sceneIdx + 1).padStart(2, '0')} / ${String(DECK.scenes.length).padStart(2, '0')}`;
+
+  viewportEl.classList.toggle('light-slide', isLight);
 
   if (st === 'split-worlds-drag') {
     splitHandle.style.display = 'flex';
+    const hasFig = !!beat.image_uri;
+    // On Beat 2 (wall-temperature curve), tuck split laser softly behind the chart so it NEVER slices through curves!
+    splitHandle.style.zIndex = hasFig ? '4' : '12';
+    const lineEl = splitHandle.querySelector('.line');
+    const knobEl = splitHandle.querySelector('.knob');
     const tipEl = splitHandle.querySelector('.split-drag-tip');
-    if (tipEl) tipEl.style.display = beat.image_uri ? 'none' : 'block';
+    if (lineEl) lineEl.style.opacity = hasFig ? '0.22' : '1';
+    if (knobEl) knobEl.style.opacity = hasFig ? '0' : '1';
+    if (tipEl) tipEl.style.display = hasFig ? 'none' : 'block';
     updateSplitHandlePos();
   } else {
     splitHandle.style.display = 'none';
   }
-  hudBar.classList.toggle('light-hud', st === 'boring-shatter-chamber' && beat.mode === 'boring');
+  hudBar.classList.toggle('light-hud', isLight || (st === 'boring-shatter-chamber' && beat.mode === 'boring'));
 
   let html = '';
 
@@ -1826,7 +2011,6 @@ function renderSceneOverlay() {
           <div class="b-top"><span>${esc(m.header || '学术汇报')}</span><span>01</span></div>
           <h1>${esc(m.title || '课题汇报')}</h1>
           <ul>${(m.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-          <div class="boring-hint">[ 停留 ≤ 2 秒 · 按空格走进真实炉膛 → ]</div>
           <div class="b-foot"><span>${esc(m.footer || '')}</span><span>Microsoft PowerPoint · 默认模板</span></div>
         </div>
         <div class="select-box-snap" id="sel-snap">
@@ -1874,7 +2058,7 @@ function renderSceneOverlay() {
         </table>
       </div>
       ${beat.gap_summary ? `
-        <div class="fade-in" style="position:absolute;left:84px;right:84px;bottom:76px;border-left:3px solid var(--c-solution);padding:12px 22px;background:rgba(41,151,255,0.08);font-size:17.5px;color:#E2E8F0;line-height:1.55;">
+        <div class="gap-callout fade-in" style="position:absolute;left:84px;right:84px;bottom:76px;border-left:3px solid var(--c-solution);padding:14px 22px;background:rgba(76,142,218,0.08);font-size:17px;color:#E2E8F0;line-height:1.58;">
           ${beat.gap_summary}
         </div>` : ''}
     `;
@@ -1912,7 +2096,7 @@ function renderSceneOverlay() {
       ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      <div class="fade-in" style="position:absolute;right:84px;top:198px;padding:6px 16px;border-radius:6px;background:rgba(10,14,22,0.88);border:1px solid ${esc(beat.badge_color || '#2997FF')};font-family:var(--font-mono);font-size:14px;font-weight:600;color:${esc(beat.badge_color || '#2997FF')};">${esc(beat.badge || '')}</div>
+      <div class="fade-in" style="position:absolute;right:126px;top:210px;border-left:2.5px solid ${esc(beat.badge_color || '#4C8EDA')};padding:2px 0 2px 14px;font-family:var(--font-mono);font-size:14px;font-weight:500;color:${esc(beat.badge_color || '#7CC2E8')};letter-spacing:0.04em;">${esc(beat.badge || '')}</div>
       ${renderKPIHtml(beat.kpis, 'left:84px;top:814px;width:1752px;')}
     `;
   }
@@ -1985,25 +2169,30 @@ function renderSceneOverlay() {
       ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
-      <div class="fade-in" style="position:absolute;left:84px;right:84px;top:226px;display:flex;align-items:stretch;gap:14px;">
+      <!-- Open Architectural Swiss Hairline Workflow (ZERO SaaS dashboard boxes, ZERO 140px chasm!) -->
+      <div class="fade-in" style="position:absolute;left:84px;right:84px;top:230px;display:grid;grid-template-columns:repeat(${nodes.length},1fr);gap:28px;">
         ${nodes.map((n, i) => `
-          <div style="flex:1;background:rgba(14,20,32,0.88);border:1px solid rgba(148,179,224,0.22);border-top:3px solid ${esc(n.color || '#2997FF')};border-radius:10px;padding:18px 20px;">
-            <div style="font-family:var(--font-mono);font-size:12.5px;color:${esc(n.color || '#2997FF')};font-weight:600;">${esc(n.phase || 'STAGE ' + (i+1))}</div>
-            <div style="font-size:21px;font-weight:500;color:#fff;margin-top:8px;">${esc(n.title)}</div>
-            <div style="font-size:14.5px;color:#A1AAB8;margin-top:10px;line-height:1.58;">${esc(n.desc)}</div>
+          <div style="border-top:2px solid ${esc(n.color || '#4C8EDA')};padding-top:18px;position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-family:var(--font-mono);font-size:13px;color:${esc(n.color || '#7CC2E8')};font-weight:600;letter-spacing:0.06em;">${esc(n.phase || 'STAGE ' + (i+1))}</span>
+              ${i + 1 < nodes.length ? `<span style="font-family:var(--font-mono);font-size:18px;color:#475569;">→</span>` : ''}
+            </div>
+            <div style="font-size:23px;font-weight:500;color:#FFFFFF;margin-top:10px;">${esc(n.title)}</div>
+            <div style="font-size:15.5px;color:#9BA6B8;margin-top:10px;line-height:1.62;">${esc(n.desc)}</div>
+            <div style="margin-top:22px;height:44px;border-left:1px dashed rgba(148,175,210,0.22);margin-left:8px;"></div>
           </div>
-          ${i + 1 < nodes.length ? `<div style="display:flex;align-items:center;font-family:var(--font-mono);font-size:22px;color:#475569;">→</div>` : ''}
         `).join('')}
       </div>
       ${innovs.length ? `
-        <div class="fade-in" style="position:absolute;left:84px;right:84px;top:548px;border-top:1px solid rgba(255,255,255,0.16);padding-top:26px;">
-          <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.12em;margin-bottom:18px;">PROJECT INNOVATIONS · 三大核心创新点（对照国内外文献突破）</div>
-          <div style="display:grid;grid-template-columns:repeat(${innovs.length},1fr);gap:28px;">
+        <div class="fade-in" style="position:absolute;left:84px;right:84px;top:524px;border-top:1px solid rgba(255,255,255,0.16);padding-top:28px;">
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.12em;margin-bottom:22px;">PROJECT INNOVATIONS · 三大核心创新点（对照国内外文献突破）</div>
+          <div style="display:grid;grid-template-columns:repeat(${innovs.length},1fr);gap:36px;">
             ${innovs.map((iv, idx) => `
-              <div style="border-left:2px solid ${esc(iv.color || '#2997FF')};padding-left:18px;">
-                <div style="font-size:20px;font-weight:500;color:#FFFFFF;line-height:1.38;">0${idx+1} · ${esc(iv.title)}</div>
-                <div style="font-size:15px;color:#A1AAB8;margin-top:10px;line-height:1.6;">${esc(iv.desc)}</div>
-                ${iv.diff ? `<div style="font-size:13.5px;color:#64D2FF;margin-top:10px;">较已有研究：${esc(iv.diff)}</div>` : ''}
+              <div style="border-left:2px solid ${esc(iv.color || '#4C8EDA')};padding-left:20px;">
+                <div style="font-family:var(--font-mono);font-size:13px;color:${esc(iv.color || '#7CC2E8')};margin-bottom:6px;">INNOVATION 0${idx+1}</div>
+                <div style="font-size:21px;font-weight:500;color:#FFFFFF;line-height:1.38;">${esc(iv.title)}</div>
+                <div style="font-size:15.5px;color:#9BA6B8;margin-top:12px;line-height:1.64;">${esc(iv.desc)}</div>
+                ${iv.diff ? `<div style="font-size:14px;color:#7CC2E8;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">较已有研究：${esc(iv.diff)}</div>` : ''}
               </div>`).join('')}
           </div>
         </div>` : ''}
@@ -2016,7 +2205,7 @@ function renderSceneOverlay() {
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
       ${beat.image_uri ? `
-        <div class="dark-fig-frame fade-in" style="position:absolute;left:84px;right:84px;top:204px;height:560px;">
+        <div class="floating-fig fade-in" style="position:absolute;left:76px;right:76px;top:200px;height:568px;">
           <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
         </div>` : ''}
       ${renderKPIHtml(beat.kpis, 'left:84px;top:798px;width:1752px;')}
@@ -2030,18 +2219,18 @@ function renderSceneOverlay() {
       <p class="c-sub fade-in">${beat.sub || ''}</p>
       ${beat.hide_disc ? `
         ${beat.image_uri ? `
-          <div class="dark-fig-frame fade-in" style="position:absolute;left:84px;right:84px;top:206px;height:572px;">
+          <div class="floating-fig fade-in" style="position:absolute;left:76px;right:76px;top:204px;height:576px;">
             <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
           </div>` : ''}
         ${renderKPIHtml(beat.kpis, 'left:84px;top:808px;width:1752px;')}
       ` : `
-        <div style="position:absolute;left:84px;top:866px;width:720px;font-family:var(--font-mono);font-size:14.5px;color:#CBD5E1;border-top:1px solid rgba(255,255,255,0.18);padding-top:14px;">
-          <span style="color:#FF8A3D;">上半圆冲刷 33.4</span> &nbsp;vs&nbsp; <span style="color:#64D2FF;">下半圆背风影区 11.4 mmol/(m²·s)</span> &nbsp;→&nbsp; <strong style="color:#30D158;">2.94× 实拍偏析吻合</strong>
+        <div style="position:absolute;left:84px;top:876px;width:820px;font-family:var(--font-mono);font-size:14.5px;color:#B8C4D4;border-top:1px solid rgba(255,255,255,0.14);padding-top:14px;">
+          <span style="color:#DE8A52;">上半圆冲刷 33.4</span> &nbsp;vs&nbsp; <span style="color:#7CC2E8;">下半圆背风影区 11.4 mmol/(m²·s)</span> &nbsp;→&nbsp; <strong style="color:#4AB885;">2.94× 实拍偏析吻合</strong>
         </div>
         ${beat.image_uri ? `
-          <div class="dark-fig-frame fade-in" style="position:absolute;left:880px;top:220px;width:956px;height:688px;flex-direction:column;gap:14px;padding:18px;">
-            <img src="${beat.image_uri}" style="max-width:100%;max-height:570px;object-fit:contain;border-radius:8px;" />
-            <div style="font-size:15.5px;color:#CBD5E1;text-align:center;">${esc(beat.fig_caption || '中试 #3 紧孔炉次拆炉圆鼓探针前盘实拍（真实照片，零经验参数互证）')}</div>
+          <div class="floating-fig fade-in" style="position:absolute;left:1040px;top:212px;width:796px;height:710px;flex-direction:column;gap:14px;">
+            <img src="${beat.image_uri}" style="max-width:100%;max-height:636px;object-fit:contain;border-radius:10px;border:1px solid rgba(148,175,210,0.16);" />
+            <div style="font-size:14.5px;color:#9BA6B8;text-align:center;">${esc(beat.fig_caption || '中试 #3 紧孔炉次拆炉圆鼓探针前盘真实照片')}</div>
           </div>` : ''}
       `}
     `;
@@ -2051,59 +2240,71 @@ function renderSceneOverlay() {
     const team = beat.team || sc.team || [];
     const gantt = beat.gantt || sc.gantt || [];
     const budget = beat.budget || sc.budget || [];
+    const inkMain = isLight ? '#0F172A' : '#FFFFFF';
+    const inkSub = isLight ? '#475569' : '#A1AAB8';
+    const inkMute = isLight ? '#64748B' : '#7C8696';
+    const ruleCol = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.16)';
+    const accentHead = isLight ? '#1E40AF' : 'var(--c-cyan)';
+    const m0Col = isLight ? '#15803D' : '#8AD4B0';
     html = `
       ${renderTopBar(sc, pageNum)}
       <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
       <p class="c-sub fade-in">${beat.sub || ''}</p>
 
-      <!-- Left Top: Undergraduate modular division -->
-      <div class="fade-in" style="position:absolute;left:84px;top:216px;width:1060px;display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;">
+      <!-- Left Top: Undergraduate modular division (strictly aligned to 1052px width!) -->
+      <div class="fade-in" style="position:absolute;left:84px;top:214px;width:1052px;display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;">
         ${team.map(m => `
-          <div style="border-left:2px solid var(--c-solution);padding:4px 0 4px 16px;">
-            <div style="font-size:20px;font-weight:500;color:#fff;">${esc(m.name)} <span style="font-size:14px;color:var(--c-cyan);font-weight:400;">${esc(m.role)}</span></div>
-            <div style="font-size:14.5px;color:#A1AAB8;margin-top:6px;line-height:1.52;">${esc(m.duty)}</div>
+          <div style="border-left:2.5px solid ${isLight ? '#2563EB' : 'var(--c-solution)'};padding:4px 0 4px 18px;">
+            <div style="font-size:21px;font-weight:600;color:${inkMain};">${esc(m.name)} <span style="font-size:14.5px;color:${accentHead};font-weight:500;margin-left:4px;">${esc(m.role)}</span></div>
+            <div style="font-size:15px;color:${inkSub};margin-top:8px;line-height:1.58;">${esc(m.duty)}</div>
           </div>`).join('')}
       </div>
 
-      <!-- Left Bottom: M1-M12 Gantt Chart starting cleanly from approval date! -->
-      <div class="fade-in" style="position:absolute;left:84px;top:492px;width:1060px;border-top:1px solid rgba(255,255,255,0.16);padding-top:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
-          <span style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.1em;">PROJECT GANTT · 立项日起 12 个月执行计划（M1–M12）</span>
-          <span style="font-size:13px;color:#86EFAC;">前期基础（M0）：已完成 Ø270 中试六炉对账，不占立项工期</span>
+      <!-- Left Bottom: M1-M12 Monochrome Steel-Blue Gantt Chart filling vertical space harmoniously! -->
+      <div class="fade-in" style="position:absolute;left:84px;top:492px;width:1052px;border-top:1px solid ${ruleCol};padding-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;">
+          <span style="font-family:var(--font-mono);font-size:13.5px;color:${accentHead};font-weight:600;letter-spacing:0.08em;">PROJECT GANTT · 立项日起 12 个月执行计划（M1–M12）</span>
+          <span style="font-size:13.5px;color:${m0Col};font-weight:500;">前期基础（M0）：已完成 Ø270 中试六炉对账，不占立项工期</span>
         </div>
-        <div style="display:grid;grid-template-columns:230px repeat(12,1fr);gap:4px;align-items:center;font-family:var(--font-mono);font-size:12px;color:#7C8696;margin-bottom:8px;">
+        <div style="display:grid;grid-template-columns:224px repeat(12,1fr);gap:4px;align-items:center;font-family:var(--font-mono);font-size:12.5px;color:${inkMute};margin-bottom:12px;">
           <span>阶段任务</span>${Array.from({length:12}, (_,i)=>`<span style="text-align:center;">M${i+1}</span>`).join('')}
         </div>
         ${gantt.map(g => `
-          <div style="margin-bottom:14px;">
-            <div style="display:grid;grid-template-columns:230px repeat(12,1fr);gap:4px;align-items:center;">
-              <div style="font-size:14.5px;color:#E2E8F0;padding-right:8px;font-weight:500;">${esc(g.label)}</div>
-              <div style="grid-column:${g.start + 1} / span ${g.span};height:24px;border-radius:4px;background:${esc(g.color || '#2997FF')};opacity:0.90;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:12.5px;color:#050B14;font-weight:600;white-space:nowrap;">${esc(g.short || g.milestone || '')}</div>
+          <div style="margin-bottom:22px;">
+            <div style="display:grid;grid-template-columns:224px repeat(12,1fr);gap:4px;align-items:center;">
+              <div style="font-size:15.5px;color:${inkMain};padding-right:8px;font-weight:500;">${esc(g.label)}</div>
+              <div style="grid-column:${g.start + 1} / span ${g.span};height:28px;border-radius:4px;background:${esc(g.color || '#2563EB')};display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:13px;color:${esc(g.text_color || '#FFFFFF')};font-weight:600;white-space:nowrap;">${esc(g.short || g.milestone || '')}</div>
             </div>
-            ${g.detail ? `<div style="margin-left:234px;margin-top:4px;font-size:13px;color:#94A3B8;">${esc(g.detail)}</div>` : ''}
+            ${g.detail ? `<div style="margin-left:228px;margin-top:6px;font-size:14px;color:${inkSub};line-height:1.45;">${esc(g.detail)}</div>` : ''}
           </div>`).join('')}
       </div>
 
-      <!-- Right: Hairline Swiss Budget Table (NO red-bordered rounded card!) -->
-      <div class="fade-in" style="position:absolute;right:84px;top:216px;width:640px;">
-        <div style="font-family:var(--font-mono);font-size:13px;color:var(--c-cyan);letter-spacing:0.1em;margin-bottom:12px;">BUDGET · 北科校级启动经费 2,000 元明细</div>
+      <!-- Right: Swiss Architectural Hairline Budget Ledger (strictly aligned with bottom of Gantt!) -->
+      <div class="fade-in" style="position:absolute;right:84px;top:214px;width:648px;">
+        <div style="font-family:var(--font-mono);font-size:13.5px;color:${accentHead};font-weight:600;letter-spacing:0.08em;margin-bottom:14px;">BUDGET · 北科校级启动经费 2,000 元明细</div>
         <table class="swiss-table">
           <thead><tr><th>预算科目</th><th>金额</th><th>占比</th><th>用途说明</th></tr></thead>
           <tbody>
             ${budget.map(b => `
               <tr>
-                <td style="color:#FFFFFF;font-weight:500;">${esc(b.name)}</td>
-                <td style="font-family:var(--font-mono);color:${esc(b.color || '#64D2FF')};white-space:nowrap;">${fmtVal(b.amount)}</td>
+                <td style="color:${inkMain};font-weight:500;">${esc(b.name)}</td>
+                <td style="font-family:var(--font-mono);color:${isLight ? '#1E40AF' : esc(b.color || '#7CC2E8')};font-weight:600;white-space:nowrap;">${fmtVal(b.amount)}</td>
                 <td style="font-family:var(--font-mono);">${b.pct}%</td>
-                <td style="font-size:13.5px;color:#94A3B8;">${esc(b.note || '')}</td>
+                <td style="font-size:14px;color:${inkSub};">${esc(b.note || '')}</td>
               </tr>`).join('')}
+            <tr class="highlight-row">
+              <td style="font-weight:600;">经费合计</td>
+              <td style="font-family:var(--font-mono);font-weight:700;">${fmtVal('2,000 元')}</td>
+              <td style="font-family:var(--font-mono);font-weight:700;">100%</td>
+              <td style="font-size:13.5px;">校级启动标准，各项允许 10% 内调剂</td>
+            </tr>
           </tbody>
         </table>
-        <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.14);font-size:14.5px;color:#9CA3AF;line-height:1.68;">
+        <div style="margin-top:28px;padding-top:22px;border-top:1px solid ${ruleCol};font-size:15px;color:${inkSub};line-height:1.72;">
           ${beat.mentor || sc.mentor || ''}
         </div>
         ${(beat.feasibility_note || sc.feasibility_note) ? `
-          <div style="margin-top:16px;border-left:2px solid var(--c-verified);padding-left:14px;font-size:14.5px;color:#CBD5E1;line-height:1.6;">
+          <div style="margin-top:22px;border-left:3px solid ${isLight ? '#15803D' : '#4AB885'};padding:6px 0 6px 16px;font-size:15px;color:${inkMain};line-height:1.68;">
             ${beat.feasibility_note || sc.feasibility_note}
           </div>` : ''}
       </div>
@@ -2143,14 +2344,12 @@ function renderSceneOverlay() {
         <h1 class="c-headline fade-in">${beat.headline || ''}</h1>
         <p class="c-sub fade-in">${beat.sub || ''}</p>
         ${beat.image_uri ? `
-          <div class="glass-frame fade-in" style="position:absolute;left:84px;top:214px;width:960px;height:558px;overflow:hidden;">
-            <div class="mac-bar">
-              <span class="mac-dot" style="background:#FF5F56;"></span>
-              <span class="mac-dot" style="background:#FFBD2E;"></span>
-              <span class="mac-dot" style="background:#27C93F;"></span>
-              <span style="margin-left:8px;font-family:var(--font-mono);font-size:13px;color:#64D2FF;">${esc(beat.win_title || '前期原型仿真工具基础（立项期拓展 50 kg 模块）')}</span>
+          <div class="eng-frame fade-in" style="position:absolute;left:84px;top:214px;width:960px;height:558px;">
+            <div class="eng-bar">
+              <span>${esc(beat.win_title || 'PROTOTYPE V1.0 · 前期仿真工具工作区')}</span>
+              <span style="color:#64748B;">PYTHON / TKINTER WORKSPACE</span>
             </div>
-            <div style="height:520px;padding:10px;display:flex;align-items:center;justify-content:center;background:#080C14;">
+            <div style="height:524px;padding:10px;display:flex;align-items:center;justify-content:center;background:#06090F;">
               <img src="${beat.image_uri}" style="max-width:100%;max-height:100%;object-fit:contain;" />
             </div>
           </div>` : ''}
@@ -2419,19 +2618,21 @@ function tick(now) {
   const sc = DECK.scenes[state.sceneIdx];
   const beat = sc.beats[state.beatIdx] || sc.beats[0];
 
-  let glMode = 1;
-  if (sc.scene_type === 'boring-shatter-chamber') {
-    glMode = (beat.mode === 'boring' || beat.hero_image_uri) ? 4 : 0;
-    const hp = document.getElementById('hero-parallax');
-    if (hp) {
-      const dx = (state.mouseX - 0.5) * -14;
-      const dy = (state.mouseY - 0.5) * -10;
-      hp.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.02)`;
+  let glMode = sc.polarity === 'light' ? 5 : 1;
+  if (sc.polarity !== 'light') {
+    if (sc.scene_type === 'boring-shatter-chamber') {
+      glMode = (beat.mode === 'boring' || beat.hero_image_uri) ? 4 : 0;
+      const hp = document.getElementById('hero-parallax');
+      if (hp) {
+        const dx = (state.mouseX - 0.5) * -14;
+        const dy = (state.mouseY - 0.5) * -10;
+        hp.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.02)`;
+      }
     }
+    else if (sc.scene_type === 'titanium-eclipse-finale') glMode = beat.outcomes_mode ? 1 : 2;
+    else if (sc.scene_type === 'split-worlds-drag') glMode = 3;
+    else if (sc.scene_type === 'retort-flow-3d' || sc.scene_type === 'radial-flux-eds' || sc.scene_type === 'scaleup-cascade' || sc.scene_type === 'dark-figure-stage') glMode = 4;
   }
-  else if (sc.scene_type === 'titanium-eclipse-finale') glMode = beat.outcomes_mode ? 1 : 2;
-  else if (sc.scene_type === 'split-worlds-drag') glMode = 3;
-  else if (sc.scene_type === 'retort-flow-3d' || sc.scene_type === 'radial-flux-eds' || sc.scene_type === 'scaleup-cascade' || sc.scene_type === 'dark-figure-stage') glMode = 4;
 
   if (webglReady && gl && glProg) {
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);

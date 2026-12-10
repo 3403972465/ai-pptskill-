@@ -819,6 +819,11 @@ class TestV2EcosystemUpgrades(unittest.TestCase):
         self.assertIn("blackout-curtain", html_out)
         self.assertIn("Q 专家备答", html_out)
         self.assertIn("hotspot_bias", html_out)
+        # v3.2.0 art-director polish tokens (light/dark ceramic polarity, borderless transparent figures, depth-fog wireframe)
+        self.assertIn("renderCeramicLight", html_out)
+        self.assertIn("light-slide", html_out)
+        self.assertIn("floating-fig", html_out)
+        self.assertIn("eng-frame", html_out)
 
         # 2. E1 / E2 / E3 / E5 story_gate.audit_cinema_spec catches hype, timeline contradiction, & red misuse
         bad_spec = {

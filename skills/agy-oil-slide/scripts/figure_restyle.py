@@ -27,29 +27,30 @@ from PIL import Image
 
 
 STAGE_PALETTE = {
-    "bg": "#080C14",
-    "surface": "#0E1420",
+    "bg": "#06090F",
+    "surface": "#0B101A",
     "grid": "#1E293B",
     "axis": "#64748B",
-    "ink": "#F1F5F9",
-    "muted": "#94A3B8",
-    "problem": "#E8453C",
-    "warn": "#FF8A3D",
-    "solution": "#2997FF",
-    "verified": "#30D158",
-    "cyan": "#64D2FF",
-    "neutral": "#64748B",
+    "ink": "#E8EDF5",
+    "muted": "#8F9CAE",
+    "problem": "#D65A54",
+    "warn": "#DE8A52",
+    "solution": "#4C8EDA",
+    "verified": "#4AB885",
+    "cyan": "#7CC2E8",
+    "purple": "#8275AD",
+    "neutral": "#627285",
 }
 
 
-def apply_stage_mpl_theme(plt_module: Any, *, dark: bool = True) -> dict[str, str]:
-    """Configure Matplotlib rcParams for high-legibility projection charts."""
+def apply_stage_mpl_theme(plt_module: Any, *, dark: bool = True, transparent: bool = False) -> dict[str, str]:
+    """Configure Matplotlib rcParams for restrained museum-grade projection charts."""
     pal = dict(STAGE_PALETTE)
     if not dark:
         pal.update({
-            "bg": "#F8FAFC",
+            "bg": "#F5F7FA",
             "surface": "#FFFFFF",
-            "grid": "#E2E8F0",
+            "grid": "#CBD5E1",
             "axis": "#475569",
             "ink": "#0F172A",
             "muted": "#475569",
@@ -61,8 +62,8 @@ def apply_stage_mpl_theme(plt_module: Any, *, dark: bool = True) -> dict[str, st
         "DejaVu Sans",
     ]
     plt_module.rcParams["axes.unicode_minus"] = False
-    plt_module.rcParams["figure.facecolor"] = pal["bg"]
-    plt_module.rcParams["axes.facecolor"] = pal["surface"]
+    plt_module.rcParams["figure.facecolor"] = "none" if transparent else pal["bg"]
+    plt_module.rcParams["axes.facecolor"] = "none" if transparent else pal["surface"]
     plt_module.rcParams["axes.edgecolor"] = pal["grid"]
     plt_module.rcParams["axes.labelcolor"] = pal["ink"]
     plt_module.rcParams["axes.titlecolor"] = pal["ink"]
@@ -70,7 +71,7 @@ def apply_stage_mpl_theme(plt_module: Any, *, dark: bool = True) -> dict[str, st
     plt_module.rcParams["ytick.color"] = pal["muted"]
     plt_module.rcParams["text.color"] = pal["ink"]
     plt_module.rcParams["grid.color"] = pal["grid"]
-    plt_module.rcParams["grid.alpha"] = 0.65
+    plt_module.rcParams["grid.alpha"] = 0.45
     plt_module.rcParams["axes.spines.top"] = False
     plt_module.rcParams["axes.spines.right"] = False
     return pal
