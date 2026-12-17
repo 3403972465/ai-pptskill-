@@ -1,0 +1,4 @@
+interface:
+  display_name: "i北科风格 PPT 制作"
+  short_description: "Build i北科-style PPT decks"
+  default_prompt: "Use $ibeike-ppt-design to build or adapt a PPTX in the i北科 campus, technology, or defense-deck style."
